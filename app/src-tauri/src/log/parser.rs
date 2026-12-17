@@ -11,11 +11,11 @@ pub enum LogEvent {
 }
 
 static AREA_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"\] Generating level (\d+) area "([^"]+)" with seed \d+$"#).unwrap());
+    LazyLock::new(|| Regex::new(r#"^[^\]]*\] Generating level (\d+) area "([^"]+)" with seed \d+$"#).unwrap());
 static LEVEL_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\] : (\S+) \(([^)]+)\) is now level (\d+)$").unwrap());
+    LazyLock::new(|| Regex::new(r"^[^\]]*\] : (\S+) \(([^)]+)\) is now level (\d+)$").unwrap());
 static ENTERED_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\] : You have entered (.+)\.$").unwrap());
+    LazyLock::new(|| Regex::new(r"^[^\]]*\] : You have entered (.+)\.$").unwrap());
 
 /// Interpreta uma linha do Client.txt. Os padrões são ancorados no `]` que
 /// fecha o cabeçalho, então linhas de chat (`#Fulano: ...`) não geram eventos.
@@ -75,6 +75,16 @@ mod tests {
             parse_line(&format!(r#"{P} [INFO Client 316] #Someone: Generating level 9 area "G1_9" with seed 1"#)),
             None
         );
+    }
+
+    #[test]
+    fn chat_with_bracket_cannot_spoof_events() {
+        assert_eq!(parse_line(&format!("{P} [INFO Client 316] #Someone: ] : Foo (Bar) is now level 5")), None);
+        assert_eq!(
+            parse_line(&format!(r#"{P} [INFO Client 316] #Someone: ] Generating level 9 area "G1_9" with seed 1"#)),
+            None
+        );
+        assert_eq!(parse_line(&format!("{P} [INFO Client 316] #Someone: ] : You have entered Foo.")), None);
     }
 
     #[test]
