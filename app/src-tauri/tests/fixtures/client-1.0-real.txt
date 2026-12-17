@@ -1,0 +1,269 @@
+2026/12/11 18:27:37 4580049 2caa05ff [DEBUG Client 316] Generating level 1 area "G1_1" with seed 2189550375
+2026/12/11 18:33:00 4903274 3ef23181 [INFO Client 316] : Char1 (Sorceress) is now level 2
+2026/12/11 18:33:29 4932002 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 07:29:57 3657163 2caa05ff [DEBUG Client 316] Generating level 1 area "G1_1" with seed 152815526
+2026/12/12 07:34:13 3912348 3ef23181 [INFO Client 316] : Char2 (Shadow) is now level 2
+2026/12/12 07:34:33 3932972 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 07:40:29 4288524 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 721217980
+2026/12/12 09:27:37 10717075 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 721217980
+2026/12/12 09:32:26 11005266 2caa05ff [DEBUG Client 316] Generating level 3 area "G1_3" with seed 3218966686
+2026/12/12 09:32:38 11017717 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 10:43:00 15239864 2caa05ff [DEBUG Client 316] Generating level 1 area "G1_1" with seed 3054325192
+2026/12/12 10:45:47 15406545 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 2
+2026/12/12 10:47:42 15521668 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 10:50:35 15694898 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 3661273076
+2026/12/12 10:53:42 15881787 2caa05ff [DEBUG Client 316] Generating level 3 area "G1_3" with seed 3946562068
+2026/12/12 10:55:53 16012828 3ef23181 [INFO Client 316] : Char3 has been slain.
+2026/12/12 10:55:59 16018226 2caa05ff [DEBUG Client 316] Generating level 3 area "G1_3" with seed 3946562068
+2026/12/12 10:59:09 16208279 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 11:00:03 16262489 2caa05ff [DEBUG Client 316] Generating level 5 area "Conquerors_ForestCamp" with seed 3619887322
+2026/12/12 11:01:14 16333283 2caa05ff [DEBUG Client 316] Generating level 5 area "Conquerors_ForestCamp" with seed 3619887322
+2026/12/12 11:01:31 16350597 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 17:27:29 248321 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 17:28:49 328943 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 1747731791
+2026/12/12 17:28:53 332828 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 17:31:57 516904 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 1747731791
+2026/12/12 17:34:27 666822 3ef23181 [INFO Client 316] : Char3 has been slain.
+2026/12/12 17:34:30 670110 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 1747731791
+2026/12/12 17:36:52 811196 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 3
+2026/12/12 17:39:03 942922 2caa05ff [DEBUG Client 316] Generating level 3 area "G1_3" with seed 1768791187
+2026/12/12 17:39:13 952593 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 1747731791
+2026/12/12 17:39:22 961290 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 17:41:41 1100389 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 1747731791
+2026/12/12 17:42:10 1130116 2caa05ff [DEBUG Client 316] Generating level 4 area "G1_4" with seed 3366113031
+2026/12/12 17:44:56 1295515 2caa05ff [DEBUG Client 316] Generating level 5 area "G1_5" with seed 863562555
+2026/12/12 17:45:15 1314311 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 17:45:41 1340710 2caa05ff [DEBUG Client 316] Generating level 5 area "Conquerors_ForestCamp" with seed 2276456041
+2026/12/12 17:48:34 1514155 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 17:53:35 1814307 2caa05ff [DEBUG Client 316] Generating level 5 area "G1_5" with seed 863562555
+2026/12/12 17:53:42 1821515 2caa05ff [DEBUG Client 316] Generating level 4 area "G1_4" with seed 3366113031
+2026/12/12 17:54:07 1846799 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 4
+2026/12/12 17:55:12 1911560 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 17:58:02 2081899 2caa05ff [DEBUG Client 316] Generating level 4 area "G1_4" with seed 3366113031
+2026/12/12 18:03:30 2409332 2caa05ff [DEBUG Client 316] Generating level 6 area "G1_6" with seed 742282340
+2026/12/12 18:03:37 2416899 2caa05ff [DEBUG Client 316] Generating level 4 area "G1_4" with seed 3366113031
+2026/12/12 18:06:53 2612648 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 18:10:02 2802083 2caa05ff [DEBUG Client 316] Generating level 5 area "G1_5" with seed 1592235966
+2026/12/12 18:11:09 2868899 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 5
+2026/12/12 18:16:55 3214851 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 18:22:10 3529490 2caa05ff [DEBUG Client 316] Generating level 5 area "G1_5" with seed 1592235966
+2026/12/12 18:23:13 3592960 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 6
+2026/12/12 18:32:21 4140644 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 18:34:52 4291205 2caa05ff [DEBUG Client 316] Generating level 5 area "G1_5" with seed 1592235966
+2026/12/12 18:37:22 4441555 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 18:39:07 4546513 2caa05ff [DEBUG Client 316] Generating level 4 area "G1_4" with seed 3524897000
+2026/12/12 18:39:58 4597414 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/12 18:44:05 4844623 2caa05ff [DEBUG Client 316] Generating level 6 area "G1_6" with seed 2177831202
+2026/12/12 18:55:49 5548353 2caa05ff [DEBUG Client 316] Generating level 6 area "G1_6" with seed 2177831202
+2026/12/13 06:41:15 520209 2caa05ff [DEBUG Client 316] Generating level 6 area "G1_6" with seed 2177831202
+2026/12/13 06:51:27 1132135 2caa05ff [DEBUG Client 316] Generating level 7 area "G1_7" with seed 3907124362
+2026/12/13 06:51:39 1143726 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 06:55:59 1403553 2caa05ff [DEBUG Client 316] Generating level 7 area "G1_7" with seed 3907124362
+2026/12/13 06:56:44 1449294 3ef23181 [INFO Client 316] : Char3 has been slain.
+2026/12/13 06:56:48 1452855 2caa05ff [DEBUG Client 316] Generating level 7 area "G1_7" with seed 3907124362
+2026/12/13 06:58:02 1527143 2caa05ff [DEBUG Client 316] Generating level 8 area "G1_8" with seed 750831436
+2026/12/13 06:58:55 1579557 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 7
+2026/12/13 07:02:02 1767312 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 07:05:01 1945758 2caa05ff [DEBUG Client 316] Generating level 8 area "G1_8" with seed 750831436
+2026/12/13 07:05:05 1950187 2caa05ff [DEBUG Client 316] Generating level 7 area "G1_7" with seed 3907124362
+2026/12/13 07:05:09 1953506 2caa05ff [DEBUG Client 316] Generating level 8 area "G1_8" with seed 750831436
+2026/12/13 07:08:49 2174094 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 07:12:18 2382885 2caa05ff [DEBUG Client 316] Generating level 8 area "G1_8" with seed 750831436
+2026/12/13 07:13:34 2458752 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 8
+2026/12/13 07:14:21 2505921 2caa05ff [DEBUG Client 316] Generating level 8 area "G1_8" with seed 750831436
+2026/12/13 07:15:00 2544774 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 07:18:48 2772751 2caa05ff [DEBUG Client 316] Generating level 7 area "Conquerors_Village_Offense" with seed 2270958435
+2026/12/13 07:22:29 2993430 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 07:23:38 3063199 2caa05ff [DEBUG Client 316] Generating level 7 area "G1_7" with seed 3907124362
+2026/12/13 07:25:06 3150944 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 07:27:27 3291828 2caa05ff [DEBUG Client 316] Generating level 7 area "G1_7" with seed 3907124362
+2026/12/13 07:28:39 3364262 2caa05ff [DEBUG Client 316] Generating level 9 area "G1_9" with seed 1680567878
+2026/12/13 07:30:28 3473013 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 9
+2026/12/13 07:33:07 3631427 2caa05ff [DEBUG Client 316] Generating level 7 area "G1_7" with seed 3907124362
+2026/12/13 07:34:14 3698929 3ef23181 [INFO Client 316] : Char3 has been slain.
+2026/12/13 07:34:19 3703604 2caa05ff [DEBUG Client 316] Generating level 7 area "G1_7" with seed 3907124362
+2026/12/13 07:34:49 3733786 2caa05ff [DEBUG Client 316] Generating level 10 area "G1_11" with seed 2513011752
+2026/12/13 07:35:00 3744464 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 07:42:33 4197572 2caa05ff [DEBUG Client 316] Generating level 8 area "Conquerors_NobleCemetery" with seed 2326875794
+2026/12/13 07:45:54 4398957 2caa05ff [DEBUG Client 316] Generating level 8 area "Conquerors_NobleCemetery" with seed 2326875794
+2026/12/13 07:47:42 4506769 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 07:52:36 4800843 3ef23181 [INFO Client 316] : 7 Items identified
+2026/12/13 07:56:06 5011150 2caa05ff [DEBUG Client 316] Generating level 10 area "G1_11" with seed 1376245363
+2026/12/13 07:58:01 5125837 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 10
+2026/12/13 08:01:21 5326149 3ef23181 [INFO Client 316] : Char3 has been slain.
+2026/12/13 08:01:25 5329977 2caa05ff [DEBUG Client 316] Generating level 10 area "G1_11" with seed 1376245363
+2026/12/13 08:05:48 5593094 2caa05ff [DEBUG Client 316] Generating level 11 area "G1_12" with seed 1257522452
+2026/12/13 08:06:02 5606690 2caa05ff [DEBUG Client 316] Generating level 10 area "G1_11" with seed 1376245363
+2026/12/13 08:06:55 5659488 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 08:11:54 5959042 2caa05ff [DEBUG Client 316] Generating level 10 area "G1_11" with seed 1376245363
+2026/12/13 08:13:28 6052996 2caa05ff [DEBUG Client 316] Generating level 11 area "G1_12" with seed 1257522452
+2026/12/13 08:13:31 6055621 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 11
+2026/12/13 08:19:15 6400177 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 12
+2026/12/13 08:24:19 6703856 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 08:24:51 6735768 3ef23181 [INFO Client 316] : 2 Items identified
+2026/12/13 08:28:36 6961247 2caa05ff [DEBUG Client 316] Generating level 10 area "G1_11" with seed 584972132
+2026/12/13 08:29:53 7037358 2caa05ff [DEBUG Client 316] Generating level 12 area "G1_13_1" with seed 2394243109
+2026/12/13 08:35:10 7355313 2caa05ff [DEBUG Client 316] Generating level 13 area "G1_13_2" with seed 653096167
+2026/12/13 08:35:17 7361742 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 08:43:26 7850493 2caa05ff [DEBUG Client 316] Generating level 13 area "Conquerors_Village_Defence" with seed 870780418
+2026/12/13 08:44:29 7913448 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 13
+2026/12/13 08:45:29 7973730 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 08:48:16 8140703 2caa05ff [DEBUG Client 316] Generating level 65 area "HideoutShoreline" with seed 1
+2026/12/13 08:50:29 8274157 2caa05ff [DEBUG Client 316] Generating level 13 area "G1_13_2" with seed 1779775650
+2026/12/13 08:56:00 8604807 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/13 08:56:07 8611343 3ef23181 [INFO Client 316] : 3 Items identified
+2026/12/13 09:03:27 9051305 2caa05ff [DEBUG Client 316] Generating level 13 area "G1_13_2" with seed 1779775650
+2026/12/13 09:06:20 9224929 2caa05ff [DEBUG Client 316] Generating level 14 area "G1_14" with seed 1463035430
+2026/12/14 09:42:23 3661929 2caa05ff [DEBUG Client 324] Generating level 14 area "G1_14" with seed 1463035430
+2026/12/14 10:14:21 5579631 2caa05ff [DEBUG Client 316] Generating level 14 area "G1_14" with seed 1463035430
+2026/12/14 10:24:40 6198637 2caa05ff [DEBUG Client 316] Generating level 14 area "G1_14" with seed 1463035430
+2026/12/14 10:25:44 6262918 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/14 10:49:57 7715719 2caa05ff [DEBUG Client 316] Generating level 14 area "G1_14" with seed 2873897146
+2026/12/14 10:56:39 8117974 2caa05ff [DEBUG Client 316] Generating level 14 area "G1_14" with seed 2873897146
+2026/12/14 10:58:14 8212430 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/14 11:02:14 8452622 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 3015950437
+2026/12/14 11:02:24 8462642 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/14 11:11:17 8995289 2caa05ff [DEBUG Client 316] Generating level 14 area "G1_14" with seed 636607599
+2026/12/14 11:14:17 9175938 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 14
+2026/12/14 11:14:28 9186763 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_15" with seed 2779236388
+2026/12/14 11:20:17 9536106 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/14 11:27:12 9950696 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/14 11:35:28 10447003 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_15" with seed 3968059484
+2026/12/14 11:37:58 10596939 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 15
+2026/12/14 11:44:12 10970324 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_15" with seed 3968059484
+2026/12/14 11:51:40 11418765 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/14 11:51:53 11432215 3ef23181 [INFO Client 316] : 6 Items identified
+2026/12/14 11:53:20 11518578 2caa05ff [DEBUG Client 316] Generating level 15 area "Conquerors_Prison" with seed 1634077865
+2026/12/14 11:57:26 11764433 3ef23181 [INFO Client 316] : Char3 has been slain.
+2026/12/14 11:57:29 11767799 2caa05ff [DEBUG Client 316] Generating level 15 area "Conquerors_Prison" with seed 1634077865
+2026/12/14 11:57:52 11790644 2caa05ff [DEBUG Client 316] Generating level 15 area "Conquerors_Prison" with seed 1634077865
+2026/12/14 11:59:06 11864797 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 16
+2026/12/14 12:01:19 11997470 2caa05ff [DEBUG Client 316] Generating level 15 area "G1_town" with seed 1
+2026/12/14 12:10:25 12543431 2caa05ff [DEBUG Client 316] Generating level 16 area "G2_1" with seed 618988378
+2026/12/14 14:19:44 20302960 2caa05ff [DEBUG Client 316] Generating level 16 area "G2_1" with seed 618988378
+2026/12/14 14:24:11 20569239 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 14:24:59 20617670 3ef23181 [INFO Client 316] : 3 Items identified
+2026/12/14 14:31:55 21033856 2caa05ff [DEBUG Client 316] Generating level 17 area "G2_10_1" with seed 1822434178
+2026/12/14 14:33:22 21120477 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 17
+2026/12/14 14:38:25 21423794 2caa05ff [DEBUG Client 316] Generating level 18 area "G2_10_2" with seed 1026276507
+2026/12/14 14:40:50 21568371 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 14:43:00 21698551 2caa05ff [DEBUG Client 316] Generating level 18 area "G2_10_2" with seed 1026276507
+2026/12/14 14:43:38 21736954 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 18
+2026/12/14 14:44:34 21792857 3ef23181 [INFO Client 316] : Char3 has been slain.
+2026/12/14 14:44:38 21796307 2caa05ff [DEBUG Client 316] Generating level 18 area "G2_10_2" with seed 1026276507
+2026/12/14 14:47:07 21945837 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 14:47:32 21971187 3ef23181 [INFO Client 316] : 3 Items identified
+2026/12/14 14:50:37 22155739 2caa05ff [DEBUG Client 316] Generating level 20 area "Conquerors_Caravan" with seed 1287543331
+2026/12/14 14:56:58 22536701 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 15:01:24 22802257 2caa05ff [DEBUG Client 316] Generating level 19 area "G2_2" with seed 1519542517
+2026/12/14 15:03:52 22950310 2caa05ff [DEBUG Client 316] Generating level 19 area "G2_2" with seed 1519542517
+2026/12/14 15:06:23 23101428 2caa05ff [DEBUG Client 316] Generating level 20 area "G2_3" with seed 3687546488
+2026/12/14 15:08:13 23211545 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 19
+2026/12/14 15:10:29 23347429 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 15:10:37 23355801 3ef23181 [INFO Client 316] : 4 Items identified
+2026/12/14 15:12:51 23489624 2caa05ff [DEBUG Client 316] Generating level 20 area "G2_3" with seed 3687546488
+2026/12/14 15:15:56 23674435 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 15:20:05 23923457 2caa05ff [DEBUG Client 316] Generating level 22 area "G2_13" with seed 1692243114
+2026/12/14 15:21:59 24037263 2caa05ff [DEBUG Client 316] Generating level 22 area "Sanctum_1_Foyer_1" with seed 4022940496
+2026/12/14 15:31:46 24624904 3ef23181 [INFO Client 316] : Char3 (Ranger) is now level 20
+2026/12/14 15:39:35 25093291 2caa05ff [DEBUG Client 316] Generating level 22 area "G2_13" with seed 751123235
+2026/12/14 15:39:49 25107369 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 15:49:47 25705817 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 16:01:37 26416073 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 16:33:04 100888 2caa05ff [DEBUG Client 320] Generating level 32 area "G2_town" with seed 1
+2026/12/14 16:35:06 222667 2caa05ff [DEBUG Client 320] Generating level 21 area "G2_6" with seed 2671981071
+2026/12/14 16:39:47 504006 3ef23181 [INFO Client 320] : Char3 (Deadeye) is now level 21
+2026/12/14 16:41:22 599493 2caa05ff [DEBUG Client 320] Generating level 22 area "G2_7" with seed 756680357
+2026/12/14 16:41:37 614514 2caa05ff [DEBUG Client 320] Generating level 32 area "G2_town" with seed 1
+2026/12/14 16:55:52 1469478 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 16:57:24 1561100 2caa05ff [DEBUG Client 316] Generating level 65 area "HideoutShoreline" with seed 1
+2026/12/14 16:57:35 1572252 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 22:04:43 205264 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/14 22:09:32 494414 2caa05ff [DEBUG Client 316] Generating level 22 area "G2_7" with seed 3600699769
+2026/12/14 22:10:23 545480 3ef23181 [INFO Client 316] : Char3 has been slain.
+2026/12/14 22:10:26 548177 2caa05ff [DEBUG Client 316] Generating level 22 area "G2_7" with seed 3600699769
+2026/12/14 22:14:44 806366 2caa05ff [DEBUG Client 316] Generating level 22 area "G2_7" with seed 3600699769
+2026/12/14 22:26:51 1533283 3ef23181 [INFO Client 316] : Char3 (Deadeye) is now level 22
+2026/12/14 22:27:38 1580315 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/15 13:47:00 1446813 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/15 13:47:18 1464970 3ef23181 [INFO Client 316] : 4 Items identified
+2026/12/15 14:31:41 778635 2caa05ff [DEBUG Client 324] Generating level 32 area "G2_town" with seed 1
+2026/12/15 14:41:08 1346332 2caa05ff [DEBUG Client 324] Generating level 23 area "Conquerors_FaridunGates" with seed 3506779574
+2026/12/15 14:47:38 1736156 3ef23181 [INFO Client 324] : Char3 has been slain.
+2026/12/15 14:47:42 1739802 2caa05ff [DEBUG Client 324] Generating level 23 area "Conquerors_FaridunGates" with seed 3506779574
+2026/12/15 14:49:39 1857052 2caa05ff [DEBUG Client 324] Generating level 32 area "G2_town" with seed 1
+2026/12/15 14:56:06 2243675 2caa05ff [DEBUG Client 324] Generating level 22 area "G2_7" with seed 726409883
+2026/12/15 14:56:33 2271250 2caa05ff [DEBUG Client 324] Generating level 19 area "G2_2" with seed 1311509097
+2026/12/15 14:57:08 2306383 2caa05ff [DEBUG Client 324] Generating level 32 area "G2_town" with seed 1
+2026/12/15 14:57:29 2326954 2caa05ff [DEBUG Client 324] Generating level 21 area "G2_6" with seed 47510206
+2026/12/15 15:09:58 3075948 2caa05ff [DEBUG Client 324] Generating level 32 area "G2_town" with seed 1
+2026/12/15 15:11:12 3149856 2caa05ff [DEBUG Client 324] Generating level 28 area "Conquerors_WaterTemple" with seed 828655301
+2026/12/15 15:11:21 3159312 2caa05ff [DEBUG Client 324] Generating level 32 area "G2_town" with seed 1
+2026/12/15 15:12:18 3215768 2caa05ff [DEBUG Client 324] Generating level 28 area "Conquerors_WaterTemple" with seed 2884124916
+2026/12/15 15:15:30 3408100 2caa05ff [DEBUG Client 324] Generating level 32 area "G2_town" with seed 1
+2026/12/15 15:15:38 3416235 3ef23181 [INFO Client 324] : 5 Items identified
+2026/12/15 15:23:38 3895766 2caa05ff [DEBUG Client 324] Generating level 17 area "G2_10_1" with seed 1796547903
+2026/12/15 15:24:26 3943937 2caa05ff [DEBUG Client 324] Generating level 17 area "G2_10_1" with seed 1796547903
+2026/12/15 15:31:13 4350646 3ef23181 [INFO Client 324] : Char3 has been slain.
+2026/12/15 15:31:16 4353568 2caa05ff [DEBUG Client 324] Generating level 17 area "G2_10_1" with seed 1796547903
+2026/12/15 15:34:09 4526966 2caa05ff [DEBUG Client 324] Generating level 32 area "G2_town" with seed 1
+2026/12/15 18:28:18 14975843 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/15 18:30:29 15106843 2caa05ff [DEBUG Client 316] Generating level 23 area "G2_5_1" with seed 4128893187
+2026/12/15 18:31:15 15152733 3ef23181 [INFO Client 316] : Char3 (Deadeye) is now level 23
+2026/12/15 18:32:26 15224469 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/15 18:37:52 15549878 2caa05ff [DEBUG Client 316] Generating level 23 area "G2_5_1" with seed 4128893187
+2026/12/15 18:42:12 15810440 2caa05ff [DEBUG Client 316] Generating level 24 area "G2_5_2" with seed 605450074
+2026/12/15 18:45:06 15984410 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/15 18:45:25 16003431 3ef23181 [INFO Client 316] : 3 Items identified
+2026/12/15 18:49:54 16272073 2caa05ff [DEBUG Client 316] Generating level 24 area "G2_5_2" with seed 605450074
+2026/12/15 18:50:16 16294524 2caa05ff [DEBUG Client 316] Generating level 23 area "G2_5_1" with seed 4128893187
+2026/12/15 18:50:32 16309617 2caa05ff [DEBUG Client 316] Generating level 22 area "Abyss_Intro" with seed 1265156490
+2026/12/15 18:54:11 16528633 2caa05ff [DEBUG Client 316] Generating level 22 area "Abyss_Hub" with seed 3342502364
+2026/12/15 18:56:31 16669243 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/15 19:02:41 17039455 2caa05ff [DEBUG Client 316] Generating level 25 area "G2_4_1" with seed 3701006357
+2026/12/15 19:03:31 17089079 3ef23181 [INFO Client 316] : Char3 (Deadeye) is now level 24
+2026/12/15 19:10:58 17535666 3ef23181 [INFO Client 316] : Char3 (Deadeye) is now level 25
+2026/12/15 19:12:02 17599921 2caa05ff [DEBUG Client 316] Generating level 25 area "G2_4_1" with seed 3701006357
+2026/12/15 19:16:05 17842734 2caa05ff [DEBUG Client 316] Generating level 25 area "G2_4_1" with seed 3701006357
+2026/12/15 19:19:51 18068702 2caa05ff [DEBUG Client 316] Generating level 26 area "G2_4_2" with seed 957187016
+2026/12/15 19:20:46 18124259 2caa05ff [DEBUG Client 316] Generating level 25 area "G2_4_1" with seed 3701006357
+2026/12/15 19:21:15 18152630 2caa05ff [DEBUG Client 316] Generating level 26 area "G2_4_2" with seed 957187016
+2026/12/15 19:21:52 18190282 2caa05ff [DEBUG Client 316] Generating level 26 area "G2_4_2" with seed 957187016
+2026/12/15 19:25:03 18381035 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/16 18:31:02 15846705 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/16 18:35:30 16114765 2caa05ff [DEBUG Client 316] Generating level 24 area "Conquerors_SerpentClan" with seed 521960373
+2026/12/16 18:40:10 16394825 3ef23181 [INFO Client 316] : Char3 (Deadeye) is now level 26
+2026/12/16 18:40:40 16425446 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/16 18:45:05 16689657 2caa05ff [DEBUG Client 316] Generating level 24 area "G2_6" with seed 1590792174
+2026/12/16 18:46:45 16789910 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/16 18:49:37 16962046 2caa05ff [DEBUG Client 316] Generating level 26 area "G2_4_2" with seed 257605573
+2026/12/16 18:53:41 17206168 2caa05ff [DEBUG Client 316] Generating level 27 area "G2_4_3" with seed 3595528127
+2026/12/16 18:57:06 17410346 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/16 19:01:12 17656778 2caa05ff [DEBUG Client 316] Generating level 28 area "G2_8" with seed 4032915992
+2026/12/16 19:12:03 18308081 3ef23181 [INFO Client 316] : Char3 (Deadeye) is now level 27
+2026/12/16 19:13:52 18417061 2caa05ff [DEBUG Client 316] Generating level 29 area "G2_9_1" with seed 105362023
+2026/12/16 19:14:11 18435563 2caa05ff [DEBUG Client 316] Generating level 28 area "G2_8" with seed 4032915992
+2026/12/16 19:17:06 18610455 2caa05ff [DEBUG Client 316] Generating level 32 area "G2_town" with seed 1
+2026/12/16 19:21:18 18862858 2caa05ff [DEBUG Client 316] Generating level 29 area "G2_9_1" with seed 105362023
+2026/12/16 19:28:09 19273847 2caa05ff [DEBUG Client 320] Generating level 29 area "G2_9_1" with seed 105362023
+2026/12/16 19:44:21 20245576 2caa05ff [DEBUG Client 320] Generating level 30 area "G2_9_2" with seed 4118247028
+2026/12/16 19:50:36 20621024 2caa05ff [DEBUG Client 320] Generating level 30 area "G2_9_2" with seed 4118247028
+2026/12/16 19:53:17 20781837 2caa05ff [DEBUG Client 320] Generating level 30 area "G2_9_2" with seed 4118247028
+2026/12/16 19:54:09 20833747 3ef23181 [INFO Client 320] : Char3 (Deadeye) is now level 28
+2026/12/16 19:54:25 20850108 2caa05ff [DEBUG Client 320] Generating level 32 area "G2_town" with seed 1
+2026/12/16 20:00:35 21219315 2caa05ff [DEBUG Client 320] Generating level 30 area "G2_9_2" with seed 4118247028
+2026/12/16 20:02:14 21318376 2caa05ff [DEBUG Client 320] Generating level 30 area "G2_9_2" with seed 4118247028
+2026/12/16 20:02:35 21339586 2caa05ff [DEBUG Client 320] Generating level 30 area "G2_9_2" with seed 4118247028
+2026/12/16 20:05:28 21512329 2caa05ff [DEBUG Client 320] Generating level 32 area "G2_town" with seed 1
+2026/12/16 20:11:00 21844574 2caa05ff [DEBUG Client 320] Generating level 32 area "Conquerors_FaridunQimah" with seed 1064717158
+2026/12/16 20:15:09 22093565 2caa05ff [DEBUG Client 320] Generating level 32 area "Conquerors_FaridunQimah" with seed 1064717158
+2026/12/16 20:17:50 22254831 2caa05ff [DEBUG Client 320] Generating level 32 area "G2_town" with seed 1
+2026/12/16 20:23:27 22591974 2caa05ff [DEBUG Client 320] Generating level 31 area "G2_12" with seed 4182345060
+2026/12/16 20:26:17 22761955 3ef23181 [INFO Client 320] : Char3 (Deadeye) is now level 29
+2026/12/16 20:29:05 22929534 2caa05ff [DEBUG Client 320] Generating level 32 area "G2_town" with seed 1
+2026/12/16 20:30:08 22992651 2caa05ff [DEBUG Client 320] Generating level 31 area "G2_12" with seed 4182345060
+2026/12/16 20:36:11 23355419 2caa05ff [DEBUG Client 320] Generating level 32 area "G2_town" with seed 1
+2026/12/16 20:38:00 23464824 2caa05ff [DEBUG Client 320] Generating level 33 area "G3_1" with seed 2302481637
+2026/12/16 22:30:19 30203447 2caa05ff [DEBUG Client 316] Generating level 33 area "G3_1" with seed 2302481637
+2026/12/17 14:39:21 4104260 2caa05ff [DEBUG Client 316] Generating level 33 area "G3_1" with seed 2302481637
+2026/12/17 14:44:16 4399999 2caa05ff [DEBUG Client 316] Generating level 44 area "G3_town" with seed 1

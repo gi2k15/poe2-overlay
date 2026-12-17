@@ -1,10 +1,10 @@
-mod config;
-mod core;
+pub mod config;
+pub mod core;
 mod hotkeys;
-mod log;
+pub mod log;
 mod paths;
-mod route;
-mod state;
+pub mod route;
+pub mod state;
 mod storage;
 mod watcher;
 
