@@ -25,6 +25,12 @@ const GUIDE: &str = "guide";
 /// Se o conteúdo do guia está visível (F10). Não desmapeia a janela: no X11 isso deixa frame parcial.
 struct Visible(AtomicBool);
 
+/// Serializa o registro do Esc: `registered` só muda sob `lock`.
+struct EscKey {
+    lock: Mutex<()>,
+    registered: AtomicBool,
+}
+
 fn lock_core(app: &AppHandle) -> std::sync::MutexGuard<'_, AppCore> {
     app.state::<Mutex<AppCore>>().inner().lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -71,16 +77,12 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
 }
 
 fn set_edit_mode(app: &AppHandle, on: bool) {
-    let edit_key = {
-        let mut core = lock_core(app);
-        core.edit_mode = on;
-        core.config.hotkeys.edit_mode.clone()
-    };
+    lock_core(app).edit_mode = on;
     let visible = app.state::<Visible>().0.load(Ordering::SeqCst);
     let Some(window) = guide_window(app) else { return };
     let _ = window.set_ignore_cursor_events(!(on && visible));
     let _ = app.emit_to(GUIDE, "edit-mode", on);
-    toggle_exit_key(app, on, edit_key);
+    sync_exit_key(app);
     if !on {
         if let (Ok(pos), Ok(size)) = (window.outer_position(), window.inner_size()) {
             let effects = lock_core(app).set_guide_geometry(pos.x, pos.y, size.width, size.height);
@@ -90,27 +92,43 @@ fn set_edit_mode(app: &AppHandle, on: bool) {
 }
 
 /// Esc é atalho global só enquanto o modo edição está ativo. Roda fora da thread do handler
-/// para não esperar a thread principal de dentro dela.
-fn toggle_exit_key(app: &AppHandle, register: bool, edit_key: String) {
+/// para não esperar a thread principal de dentro dela. As threads são serializadas por
+/// `EscKey::lock` e decidem pelo estado ATUAL de `edit_mode`, de forma idempotente: F9 F9
+/// rápido nunca deixa o Esc preso.
+fn sync_exit_key(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
+        let esc = app.state::<EscKey>();
+        let _guard = esc.lock.lock().unwrap_or_else(|e| e.into_inner());
+        let (edit, edit_key) = {
+            let core = lock_core(&app);
+            (core.edit_mode, core.config.hotkeys.edit_mode.clone())
+        };
+        let registered = esc.registered.load(Ordering::SeqCst);
         let gs = app.global_shortcut();
-        let result = if register {
-            gs.on_shortcut(EXIT_EDIT_KEY, |app, _, event| {
+        let result = if edit && !registered {
+            let r = gs.on_shortcut(EXIT_EDIT_KEY, |app, _, event| {
                 if event.state() == ShortcutState::Pressed {
                     dispatch(app, HotkeyAction::ExitEdit);
                 }
-            })
-        } else {
+            });
+            if r.is_ok() {
+                esc.registered.store(true, Ordering::SeqCst);
+            }
+            r
+        } else if !edit && registered {
             let r = gs.unregister(EXIT_EDIT_KEY);
+            esc.registered.store(false, Ordering::SeqCst);
             // O global-hotkey 0.8 (X11) não dá flush depois do ungrab: sem isto o Esc ficaria
             // preso no servidor X. Registrar de novo um atalho já ativo faz grab + check(), que
             // esvazia o buffer; o erro AlreadyRegistered é esperado e ignorado.
             let _ = gs.register(edit_key.as_str());
             r
+        } else {
+            Ok(())
         };
         if let Err(e) = result {
-            eprintln!("Esc (registrar={register}): {e}");
+            eprintln!("Esc (edição={edit}): {e}");
             lock_core(&app).warnings.push(format!("Falha ao ajustar o atalho {EXIT_EDIT_KEY}: {e}"));
             run_effects(&app, vec![Effect::EmitView]);
         }
@@ -139,8 +157,7 @@ fn select_character(app: AppHandle, name: String) {
     run_effects(&app, effects);
 }
 
-fn create_window(app: &AppHandle, core: &AppCore) -> tauri::Result<()> {
-    let g = &core.config.guide;
+fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<()> {
     let window = WebviewWindowBuilder::new(app, GUIDE, WebviewUrl::App("index.html".into()))
         .title("poe2-overlay")
         .transparent(true)
@@ -149,19 +166,28 @@ fn create_window(app: &AppHandle, core: &AppCore) -> tauri::Result<()> {
         .skip_taskbar(true)
         .shadow(false)
         .resizable(true)
-        .inner_size(g.width as f64, g.height as f64)
         .focusable(false)
         .visible(false)
         .build()?;
 
+    // Regra: com posição salva (x e y), a geometria foi gravada em pixels físicos (ver
+    // set_edit_mode) e é usada como está. Sem posição salva, largura/altura são o padrão
+    // em pixels lógicos e são convertidas pelo scale do monitor atual.
+    let monitor = window.current_monitor()?;
+    let scale = monitor.as_ref().map_or(1.0, |m| m.scale_factor());
     match (g.x, g.y) {
-        (Some(x), Some(y)) => window.set_position(tauri::PhysicalPosition::new(x, y))?,
+        (Some(x), Some(y)) => {
+            window.set_size(tauri::PhysicalSize::new(g.width, g.height))?;
+            window.set_position(tauri::PhysicalPosition::new(x, y))?;
+        }
         _ => {
-            if let Some(monitor) = window.current_monitor()? {
-                let scale = monitor.scale_factor();
+            let w = (g.width as f64 * scale).round();
+            let h = (g.height as f64 * scale).round();
+            window.set_size(tauri::PhysicalSize::new(w as u32, h as u32))?;
+            if let Some(monitor) = monitor {
                 let pos = monitor.position();
                 let size = monitor.size();
-                let x = pos.x as f64 + size.width as f64 - (g.width as f64 + MARGIN) * scale;
+                let x = pos.x as f64 + size.width as f64 - w - MARGIN * scale;
                 let y = pos.y as f64 + MARGIN * scale;
                 window.set_position(tauri::PhysicalPosition::new(x as i32, y as i32))?;
             }
@@ -173,8 +199,8 @@ fn create_window(app: &AppHandle, core: &AppCore) -> tauri::Result<()> {
     Ok(())
 }
 
-fn register_hotkeys(app: &AppHandle, core: &mut AppCore) {
-    let (list, mut warnings) = bindings(&core.config.hotkeys);
+fn register_hotkeys(app: &AppHandle) {
+    let (list, mut warnings) = bindings(&lock_core(app).config.hotkeys);
     for (shortcut, action) in list {
         let result = app.global_shortcut().on_shortcut(shortcut, move |app, _, event| {
             if event.state() == ShortcutState::Pressed {
@@ -185,7 +211,7 @@ fn register_hotkeys(app: &AppHandle, core: &mut AppCore) {
             warnings.push(format!("Não foi possível registrar o atalho de {action:?}: {e}"));
         }
     }
-    core.warnings.extend(warnings);
+    lock_core(app).warnings.extend(warnings);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -200,10 +226,13 @@ pub fn run() {
             let (route, areas) = load_embedded();
             let mut core = AppCore::new(route, areas, progress, config, config_warning.is_none());
             core.warnings.extend(config_warning.into_iter().chain(progress_warning));
-            register_hotkeys(&handle, &mut core);
-            create_window(&handle, &core)?;
+            let guide = core.config.guide.clone();
+            // Estado gerenciado antes da janela e dos atalhos: nada pode chamar state() cedo demais.
             app.manage(Visible(AtomicBool::new(true)));
+            app.manage(EscKey { lock: Mutex::new(()), registered: AtomicBool::new(false) });
             app.manage(Mutex::new(core));
+            create_window(&handle, &guide)?;
+            register_hotkeys(&handle);
             watcher::spawn_watcher(handle);
             Ok(())
         })
