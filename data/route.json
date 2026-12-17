@@ -1,0 +1,58 @@
+{
+  "gameVersion": "1.0.x",
+  "generatedAt": "exemplo-manual",
+  "sources": [
+    { "id": "exemplo", "name": "exemplo manual (substituir pelo pipeline)", "url": "", "license": "n/a" }
+  ],
+  "acts": [
+    {
+      "act": 1,
+      "zones": [
+        {
+          "areaId": "G1_1",
+          "skippable": false,
+          "steps": [
+            { "text": "(exemplo) Você começa em {area:The Riverbank}.", "kind": "info", "optional": false, "sources": ["exemplo"] },
+            { "text": "Siga para {area:Clearfell}.", "kind": "move", "optional": false, "sources": ["exemplo"] }
+          ],
+          "tips": [
+            { "text": "{dica:Exemplo} Esta rota é só uma demonstração do formato.", "kind": "info", "sources": ["exemplo"] }
+          ]
+        },
+        {
+          "areaId": "G1_2",
+          "skippable": false,
+          "steps": [
+            { "text": "(exemplo) Pegue o waypoint de {area:Clearfell}.", "kind": "waypoint", "optional": false, "sources": ["exemplo"] },
+            { "text": "Entre em {area:Mud Burrow}.", "kind": "move", "optional": false, "sources": ["exemplo"] },
+            { "text": "Explore a região e fale com o NPC da {quest:missão de exemplo}.", "kind": "quest", "optional": true, "sources": ["exemplo"] }
+          ]
+        },
+        {
+          "areaId": "G1_3",
+          "skippable": false,
+          "steps": [
+            { "text": "(exemplo) Derrote o {boss:chefe de exemplo} no fim da área.", "kind": "boss", "optional": false, "sources": ["exemplo"] },
+            { "text": "Volte para {area:Clearfell}.", "kind": "move", "optional": false, "sources": ["exemplo"] }
+          ]
+        },
+        {
+          "areaId": "G1_2",
+          "skippable": false,
+          "steps": [
+            { "text": "(exemplo) Entregue a {quest:missão de exemplo}.", "kind": "quest", "optional": false, "sources": ["exemplo"] },
+            { "text": "Siga para {area:The Grelwood}.", "kind": "move", "optional": false, "sources": ["exemplo"] }
+          ]
+        },
+        {
+          "areaId": "G1_4",
+          "skippable": false,
+          "steps": [
+            { "text": "(exemplo) Pegue o waypoint de {area:The Grelwood}.", "kind": "waypoint", "optional": false, "sources": ["exemplo"] },
+            { "text": "{dica:Exemplo} Fim da rota de demonstração.", "kind": "info", "optional": false, "sources": ["exemplo"] }
+          ]
+        }
+      ]
+    }
+  ]
+}
