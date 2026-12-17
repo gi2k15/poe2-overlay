@@ -1,7 +1,7 @@
 # Overlay de campanha do PoE2: design
 
 Data: 2026-12-16 · Versão do jogo alvo: 1.0 (lançada em 11/12/2026, 6 atos, sem Interlúdios)
-Mockup: [overlay.mockup.html](overlay.mockup.html), aprovado
+Mockup: [overlay.mockup.html](overlay.mockup.html), aprovado · **Design aprovado em 2026-12-16**
 
 ## Por quê
 
