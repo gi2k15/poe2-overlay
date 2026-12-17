@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>spike</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: transparent; }
+      body {
+        box-sizing: border-box;
+        padding: 16px;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        font: 18px sans-serif;
+      }
+      p { margin: 0 0 12px; }
+      button { font: inherit; padding: 6px 12px; }
+    </style>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body>
+    <p id="last-key">último atalho: nenhum</p>
+    <p id="click-through">click-through: ligado</p>
+    <button id="btn">clique aqui</button>
+    <p id="clicks">cliques: 0</p>
+  </body>
+</html>
