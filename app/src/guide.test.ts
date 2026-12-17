@@ -1,0 +1,93 @@
+// @vitest-environment jsdom
+import { beforeEach, expect, test } from 'vitest';
+import { renderGuide } from './guide';
+import type { GuideView } from './types';
+
+const base: GuideView = {
+  zoneName: 'Clearfell',
+  act: 1,
+  stepIndex: 2,
+  stepCount: 5,
+  areaLevel: 3,
+  charLevel: 5,
+  character: 'Bruno',
+  characters: ['Bruno'],
+  offRoute: null,
+  steps: [
+    { text: 'Pegue o {area:waypoint}', optional: false },
+    { text: 'Siga a estrada', optional: false },
+    { text: 'Mate {boss:Beira} → {buff:+10% frio}', optional: false },
+    { text: 'Opcional: limpe o acampamento', optional: true },
+    { text: 'Saia para {area:The Grelwood}', optional: false },
+  ],
+  tips: ['venda os itens azuis'],
+  sourcesLabel: 'dados: poe2wiki',
+  hotkeyHint: 'Alt+↓ avança',
+  notice: null,
+};
+
+let root: HTMLElement;
+beforeEach(() => {
+  root = document.createElement('div');
+});
+const render = (over: Partial<GuideView> = {}) => renderGuide(root, { ...base, ...over });
+const q = (s: string) => root.querySelector(s)!;
+const lis = () => [...root.querySelectorAll('li')];
+
+test('cabeçalho', () => {
+  render();
+  expect(q('.zona').textContent).toBe('Clearfell');
+  expect(q('.ato').textContent).toBe('Ato 1 · passo 3/5');
+});
+
+test('classes dos passos', () => {
+  render();
+  expect(lis().map((l) => l.className)).toEqual(['feito', 'feito', 'atual', 'opc', '']);
+});
+
+test('marcação dentro do passo', () => {
+  render();
+  expect(lis()[2].querySelector('span.boss')).not.toBeNull();
+});
+
+test('nível ok e baixo', () => {
+  render();
+  expect(q('.nivel').textContent).toBe('Nível da área 3 · você 5');
+  expect(q('.nivel .ok').textContent).toBe('5');
+  render({ areaLevel: 6 });
+  expect(q('.nivel .baixo').textContent).toBe('5');
+  expect(root.querySelector('.nivel .ok')).toBeNull();
+});
+
+test('nível parcial ou ausente', () => {
+  render({ charLevel: null });
+  expect(q('.nivel').textContent).toBe('Nível da área 3');
+  render({ areaLevel: null });
+  expect(q('.nivel').textContent).toBe('você 5');
+  render({ areaLevel: null, charLevel: null });
+  expect(root.querySelector('.nivel')).toBeNull();
+});
+
+test('fora da rota', () => {
+  render({ offRoute: 'Abyss_Hub' });
+  expect(q('.fora').textContent).toContain('fora da rota: Abyss_Hub');
+  render();
+  expect(root.querySelector('.fora')).toBeNull();
+});
+
+test('dica, rodapé e aviso', () => {
+  render({ notice: 'Client.txt não encontrado' });
+  expect(q('.prox').textContent).toBe('Dica: venda os itens azuis');
+  expect(q('.rodape').children[0].textContent).toBe('Alt+↓ avança');
+  expect(q('.rodape').children[1].textContent).toBe('dados: poe2wiki');
+  expect(q('.aviso').textContent).toBe('Client.txt não encontrado');
+  render({ tips: [] });
+  expect(root.querySelector('.prox')).toBeNull();
+  expect(root.querySelector('.aviso')).toBeNull();
+});
+
+test('re-render substitui o conteúdo', () => {
+  render();
+  render();
+  expect(root.querySelectorAll('.cab').length).toBe(1);
+});

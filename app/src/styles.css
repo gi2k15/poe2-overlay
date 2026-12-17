@@ -18,3 +18,29 @@
 .trial { color: var(--trial); }
 .opcional { color: var(--opcional); font-style: italic; }
 .dica { color: var(--dica); }
+
+:root { --op: 0.82; }
+* { box-sizing: border-box; }
+html, body { background: transparent; margin: 0; height: 100%; }
+body { font-family: "Inter", "Noto Sans", sans-serif; }
+
+.guia {
+  width: 100%; height: 100%; overflow-y: auto; padding: 12px 14px;
+  background: rgba(0,0,0,var(--op)); color: var(--texto); font-size: 14px; line-height: 1.45;
+  border-radius: 4px;
+}
+.cab { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #ffffff22; padding-bottom: 6px; margin-bottom: 8px; }
+.cab .zona { font-weight: 600; font-size: 15px; color: var(--area); }
+.cab .ato { font-size: 12px; color: var(--opcional); }
+.fora { font-size: 12px; margin-bottom: 6px; color: var(--dica); }
+.nivel { font-size: 12px; margin-bottom: 8px; }
+.nivel .ok { color: var(--buff); }
+.nivel .baixo { color: var(--boss); }
+.guia ol { margin: 0; padding-left: 20px; }
+.guia li { margin: 3px 0; }
+li.feito { color: var(--feito); text-decoration: line-through; }
+li.atual { background: #ffffff14; margin-left: -20px; padding-left: 20px; border-left: 3px solid var(--quest); }
+li.opc { font-style: italic; color: var(--opcional); }
+.prox { margin-top: 10px; padding-top: 6px; border-top: 1px solid #ffffff22; font-size: 13px; }
+.rodape { margin-top: 6px; font-size: 11px; color: var(--rodape); display: flex; justify-content: space-between; }
+.aviso { margin-top: 6px; font-size: 12px; color: var(--dica); }
