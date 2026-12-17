@@ -33,10 +33,14 @@ fn handle_shortcut(app: &AppHandle, name: &str) {
         return;
     };
     match name {
-        "edit-mode" => {
+        "exit-edit" if state.click_through.load(Ordering::SeqCst) => {}
+        "edit-mode" | "exit-edit" => {
             let enabled = !state.click_through.fetch_xor(true, Ordering::SeqCst);
             let _ = window.set_ignore_cursor_events(enabled);
             let _ = app.emit("spike-clickthrough", enabled);
+            if !use_portal() {
+                toggle_escape(app, !enabled);
+            }
         }
         "toggle-visible" => {
             if window.is_visible().unwrap_or(true) {
@@ -47,6 +51,20 @@ fn handle_shortcut(app: &AppHandle, name: &str) {
         }
         _ => {}
     }
+}
+
+/// Item 7 do checklist: Esc é atalho global só enquanto o click-through está desligado.
+/// Registra fora da thread do handler para não esperar a thread principal de dentro dela.
+fn toggle_escape(app: &AppHandle, register: bool) {
+    use tauri_plugin_global_shortcut::GlobalShortcutExt;
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let gs = app.global_shortcut();
+        let result = if register { gs.register("Escape") } else { gs.unregister("Escape") };
+        if let Err(e) = result {
+            eprintln!("[spike] Esc (registrar={register}): erro: {e}");
+        }
+    });
 }
 
 fn use_portal() -> bool {
@@ -127,6 +145,7 @@ pub fn run() {
             (Shortcut::new(Some(Modifiers::ALT), Code::ArrowRight), "next-layout"),
             (Shortcut::new(None, Code::F9), "edit-mode"),
             (Shortcut::new(None, Code::F10), "toggle-visible"),
+            (Shortcut::new(None, Code::Escape), "exit-edit"),
         ];
         let plugin = tauri_plugin_global_shortcut::Builder::new()
             .with_shortcuts(["Alt+ArrowDown", "Alt+ArrowUp", "Alt+ArrowRight", "F9", "F10"])

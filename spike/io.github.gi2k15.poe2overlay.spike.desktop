@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=poe2-overlay spike
+Comment=Spike de janela e atalhos do poe2-overlay
+Exec=spike
+NoDisplay=true
