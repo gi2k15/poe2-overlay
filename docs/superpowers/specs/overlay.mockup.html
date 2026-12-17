@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Overlay PoE2: mockup</title>
+<style>
+  :root {
+    --texto: #FFFFFF; --buff: #7CFC8A; --quest: #FFD75F; --area: #6FD3FF;
+    --boss: #FF8A8A; --trial: #D7A8FF; --opcional: #B8B8B8; --dica: #FFB86B;
+    --op: 0.82;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", "Noto Sans", sans-serif; background: #111; color: #ddd; }
+  h2 { font-weight: 500; font-size: 14px; margin: 24px 24px 8px; color: #aaa; letter-spacing: .04em; text-transform: uppercase; }
+  .cena {
+    position: relative; margin: 0 24px; height: 620px; border-radius: 6px; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 30% 60%, #3b4a2a 0%, transparent 55%),
+      radial-gradient(ellipse at 70% 30%, #4a3a26 0%, transparent 50%),
+      linear-gradient(160deg, #2a2f22, #1a1712 70%);
+  }
+  .cena::after { content: "jogo (PoE2 em janela sem borda)"; position: absolute; left: 40%; top: 50%; color: #ffffff22; font-size: 28px; }
+  .hud { position: absolute; bottom: 0; left: 0; right: 0; height: 70px; background: linear-gradient(transparent, #000a); }
+
+  /* Janela guia */
+  .guia {
+    position: absolute; top: 24px; right: 24px; width: 380px; padding: 12px 14px;
+    background: rgba(0,0,0,var(--op)); color: var(--texto); font-size: 14px; line-height: 1.45;
+    border-radius: 4px;
+  }
+  .cab { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #ffffff22; padding-bottom: 6px; margin-bottom: 8px; }
+  .cab .zona { font-weight: 600; font-size: 15px; color: var(--area); }
+  .cab .ato { font-size: 12px; color: var(--opcional); }
+  .nivel { font-size: 12px; margin-bottom: 8px; }
+  .nivel .ok { color: var(--buff); }
+  ol { margin: 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  li.feito { color: #777; text-decoration: line-through; }
+  li.atual { background: #ffffff14; margin-left: -20px; padding-left: 20px; border-left: 3px solid var(--quest); }
+  li.opc { font-style: italic; color: var(--opcional); }
+  .prox { margin-top: 10px; padding-top: 6px; border-top: 1px solid #ffffff22; font-size: 13px; }
+  .rodape { margin-top: 6px; font-size: 11px; color: #888; display: flex; justify-content: space-between; }
+  .buff { color: var(--buff); } .quest { color: var(--quest); } .area { color: var(--area); }
+  .boss { color: var(--boss); } .trial { color: var(--trial); } .dica { color: var(--dica); }
+
+  /* Janela mapa */
+  .mapa {
+    position: absolute; top: 24px; right: 420px; width: 300px; padding: 8px;
+    background: rgba(0,0,0,var(--op)); border-radius: 4px; color: var(--texto); font-size: 12px;
+  }
+  .mapa .img {
+    height: 220px; border-radius: 3px; position: relative;
+    background: repeating-linear-gradient(45deg, #2b2b2b 0 10px, #252525 10px 20px);
+  }
+  .mapa svg { position: absolute; inset: 0; }
+  .mapa .leg { display: flex; justify-content: space-between; margin-top: 6px; color: var(--opcional); }
+
+  /* Modo edição */
+  .edicao .guia, .edicao .mapa { outline: 2px dashed var(--quest); }
+  .alca { position: absolute; width: 10px; height: 10px; background: var(--quest); }
+  .barra {
+    position: absolute; left: 0; right: 0; top: -30px; height: 26px; background: #1d1d1d; color: #fff;
+    font-size: 12px; display: flex; align-items: center; gap: 10px; padding: 0 8px; border-radius: 3px;
+  }
+  .barra input { width: 90px; }
+
+  .paleta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 24px 40px; }
+  .paleta div { background: #000; padding: 6px 10px; border-radius: 3px; font-size: 13px; }
+  .notas { margin: 8px 24px; font-size: 13px; color: #aaa; max-width: 900px; }
+</style>
+</head>
+<body>
+
+<h2>1. Modo normal: o clique passa para o jogo</h2>
+<p class="notas">Conteúdo de exemplo, ilustrativo. O texto real vem do <code>route.json</code> gerado pelo pipeline.</p>
+<div class="cena">
+  <div class="mapa">
+    <div class="img">
+      <svg viewBox="0 0 284 220">
+        <path d="M20 190 C 70 170, 90 120, 140 110 S 220 60, 260 30" stroke="#7CFC8A" stroke-width="4" fill="none" stroke-dasharray="8 5"/>
+        <circle cx="20" cy="190" r="7" fill="#6FD3FF"/>
+        <circle cx="140" cy="110" r="7" fill="#FF8A8A"/>
+        <circle cx="260" cy="30" r="7" fill="#FFD75F"/>
+      </svg>
+    </div>
+    <div class="leg"><span>Layout 2/3 · <span class="area">Clearfell</span></span><span>Alt+→ troca</span></div>
+  </div>
+
+  <div class="guia">
+    <div class="cab"><span class="zona">Clearfell</span><span class="ato">Ato 1 · passo 3/5</span></div>
+    <div class="nivel">Nível da área 3 · você <span class="ok">5</span></div>
+    <ol>
+      <li class="feito">Pegue o <span class="area">waypoint</span> na entrada</li>
+      <li class="feito">Siga a estrada principal para o norte</li>
+      <li class="atual">Mate <span class="boss">Beira of the Rotten Pack</span> → <span class="buff">+10% resistência a frio</span></li>
+      <li class="opc">Opcional: limpe o acampamento para XP extra</li>
+      <li>Saia para <span class="area">The Grelwood</span></li>
+    </ol>
+    <div class="prox"><span class="dica">Dica:</span> venda os itens azuis antes de seguir; o vendor da cidade tem botas com velocidade de movimento.</div>
+    <div class="rodape"><span>Alt+↓ avança · Alt+↑ volta · F9 edição</span><span>dados: poe2wiki + guias</span></div>
+  </div>
+  <div class="hud"></div>
+</div>
+
+<h2>2. Modo edição (atalho): mover, redimensionar, opacidade</h2>
+<div class="cena edicao">
+  <div class="mapa" style="top:60px">
+    <div class="barra">Mapa · opacidade <input type="range" value="82"> 82%</div>
+    <div class="img"></div>
+    <div class="alca" style="right:-5px;bottom:-5px"></div>
+  </div>
+  <div class="guia" style="top:60px">
+    <div class="barra">Guia · opacidade <input type="range" value="82"> 82% · fonte 14px · Esc sai</div>
+    <div class="cab"><span class="zona">Clearfell</span><span class="ato">Ato 1</span></div>
+    <ol><li class="atual">…</li></ol>
+    <div class="alca" style="right:-5px;bottom:-5px"></div>
+  </div>
+</div>
+
+<h2>3. Paleta (contraste ≥ 7:1 sobre preto)</h2>
+<div class="paleta">
+  <div>texto padrão</div>
+  <div class="buff">buff permanente</div>
+  <div class="quest">quest / NPC</div>
+  <div class="area">zona / waypoint</div>
+  <div class="boss">chefe</div>
+  <div class="trial">Trial de Ascensão</div>
+  <div style="color:var(--opcional);font-style:italic">opcional</div>
+  <div class="dica">dica de vendor / crafting</div>
+</div>
+
+</body>
+</html>
