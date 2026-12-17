@@ -1,0 +1,8 @@
+2026/12/11 18:27:37 4580049 2caa05ff [DEBUG Client 316] Generating level 1 area "G1_1" with seed 2189550375
+2026/12/11 18:27:37 4580049 2caa05ff [INFO Client 316] : You have entered Clearfell.
+2026/12/11 18:27:37 4580049 2caa05ff [INFO Client 316] : Fixture_Char (Sorceress) is now level 2
+2026/12/11 18:27:37 4580049 2caa05ff [INFO Client 316] : Fixture_Char has been slain.
+2026/12/11 18:27:37 4580049 2caa05ff [INFO Client 316] #Someone: Foo (Bar) is now level 5
+2026/12/11 18:27:37 4580049 2caa05ff [INFO Client 316] #Someone: Generating level 9 area "G1_9" with seed 1
+2026/12/11 18:27:37 4580049 2caa05ff [INFO Client 316] : Português: texto com acentuação não é evento
+2026/12/11 18:27:37 4580049 2caa05ff [DEBUG Client 316] Generating level 2 area "G1_2" with seed 77
