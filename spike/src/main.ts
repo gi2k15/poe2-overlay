@@ -10,6 +10,10 @@ listen<boolean>("spike-clickthrough", (e) => {
   byId("click-through").textContent = `click-through: ${e.payload ? "ligado" : "desligado"}`;
 });
 
+listen<boolean>("spike-visible", (e) => {
+  document.body.style.visibility = e.payload ? "visible" : "hidden";
+});
+
 let clicks = 0;
 byId("btn").addEventListener("click", () => {
   clicks += 1;

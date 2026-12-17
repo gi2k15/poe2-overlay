@@ -15,6 +15,7 @@ struct KeyPayload {
 
 struct SpikeState {
     click_through: AtomicBool,
+    visible: AtomicBool,
     count: AtomicU32,
 }
 
@@ -22,6 +23,7 @@ struct SpikeState {
 fn handle_shortcut(app: &AppHandle, name: &str) {
     let state = app.state::<SpikeState>();
     let count = state.count.fetch_add(1, Ordering::SeqCst) + 1;
+    eprintln!("[spike] atalho: {name} ({count})");
     let _ = app.emit(
         "spike-key",
         KeyPayload {
@@ -42,6 +44,14 @@ fn handle_shortcut(app: &AppHandle, name: &str) {
                 toggle_escape(app, !enabled);
             }
         }
+        "toggle-visible" if std::env::var("SPIKE_HIDE").as_deref() != Ok("unmap") => {
+            // Esconde só o conteúdo (CSS) sem desmapear a janela: no X11, hide()/show()
+            // perde o conteúdo e o WebKit só repinta o que mudou (frame parcial).
+            let visible = !state.visible.fetch_xor(true, Ordering::SeqCst);
+            let ignore = !visible || state.click_through.load(Ordering::SeqCst);
+            let _ = window.set_ignore_cursor_events(ignore);
+            let _ = app.emit("spike-visible", visible);
+        }
         "toggle-visible" => {
             if window.is_visible().unwrap_or(true) {
                 let _ = window.hide();
@@ -60,7 +70,17 @@ fn toggle_escape(app: &AppHandle, register: bool) {
     let app = app.clone();
     std::thread::spawn(move || {
         let gs = app.global_shortcut();
-        let result = if register { gs.register("Escape") } else { gs.unregister("Escape") };
+        let result = if register {
+            gs.register("Escape")
+        } else {
+            let r = gs.unregister("Escape");
+            // global-hotkey 0.8 (x11) não dá flush depois do ungrab: o Esc continuaria
+            // capturado no servidor X. Registrar de novo um atalho já ativo faz o grab
+            // + check(), o que esvazia o buffer; o erro AlreadyRegistered é esperado.
+            let _ = gs.register("F9");
+            r
+        };
+        eprintln!("[spike] Esc registrar={register} -> {result:?} registrado_agora={}", gs.is_registered("Escape"));
         if let Err(e) = result {
             eprintln!("[spike] Esc (registrar={register}): erro: {e}");
         }
@@ -135,6 +155,7 @@ pub fn run() {
 
     let mut builder = tauri::Builder::default().manage(SpikeState {
         click_through: AtomicBool::new(true),
+        visible: AtomicBool::new(true),
         count: AtomicU32::new(0),
     });
 
