@@ -44,3 +44,14 @@ li.opc { font-style: italic; color: var(--opcional); }
 .prox { margin-top: 10px; padding-top: 6px; border-top: 1px solid #ffffff22; font-size: 13px; }
 .rodape { margin-top: 6px; font-size: 11px; color: var(--rodape); display: flex; justify-content: space-between; }
 .aviso { margin-top: 6px; font-size: 12px; color: var(--dica); }
+
+/* Modo edição */
+.guia.edicao { outline: 2px dashed var(--quest); outline-offset: -2px; }
+.barra {
+  position: sticky; top: 0; z-index: 2; margin-bottom: 8px; min-height: 26px; background: #1d1d1d; color: #fff;
+  font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 2px 8px; border-radius: 3px;
+  cursor: move; user-select: none;
+}
+.barra input[type=range] { width: 90px; }
+.barra input[type=number] { width: 52px; }
+.alca { position: fixed; right: 0; bottom: 0; width: 12px; height: 12px; background: var(--quest); cursor: se-resize; z-index: 3; }
