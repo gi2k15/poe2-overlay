@@ -1,4 +1,6 @@
 mod config;
+mod core;
+mod hotkeys;
 mod log;
 mod paths;
 mod route;

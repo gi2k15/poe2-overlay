@@ -1,0 +1,280 @@
+//! Núcleo do app: estado e regras, sem depender do Tauri. Devolve `Effect`s para a camada Tauri executar.
+
+use crate::config::{Config, FONT_SIZE_RANGE, OPACITY_RANGE};
+use crate::hotkeys::{hotkey_label, HotkeyAction};
+use crate::log::parser::parse_line;
+use crate::route::{Areas, Route};
+use crate::state::{GuideView, Progress, Tracker};
+use serde::Serialize;
+use std::path::PathBuf;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Effect {
+    EmitView,
+    SaveProgress,
+    SaveConfig,
+    SetEditMode(bool),
+    ToggleVisible,
+    EmitAppearance,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum LogStatus {
+    Searching,
+    NotFound { manual: Option<PathBuf> },
+    Watching(PathBuf),
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Appearance {
+    pub opacity: f64,
+    pub font_size: u32,
+    pub font_family: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Snapshot {
+    pub view: GuideView,
+    pub appearance: Appearance,
+    pub edit_mode: bool,
+}
+
+pub struct AppCore {
+    pub route: Route,
+    pub areas: Areas,
+    pub tracker: Tracker,
+    pub config: Config,
+    pub config_writable: bool,
+    pub edit_mode: bool,
+    pub log_status: LogStatus,
+    pub warnings: Vec<String>,
+}
+
+impl AppCore {
+    pub fn new(route: Route, areas: Areas, progress: Progress, config: Config, config_writable: bool) -> AppCore {
+        let tracker = Tracker::new(progress, &route);
+        AppCore {
+            route,
+            areas,
+            tracker,
+            config,
+            config_writable,
+            edit_mode: false,
+            log_status: LogStatus::Searching,
+            warnings: Vec::new(),
+        }
+    }
+
+    /// `SaveConfig` só existe quando o config pode ser gravado.
+    fn save_config_effect(&self, effects: &mut Vec<Effect>) {
+        if self.config_writable {
+            effects.push(Effect::SaveConfig);
+        }
+    }
+
+    fn changed(changed: bool) -> Vec<Effect> {
+        if changed { vec![Effect::EmitView, Effect::SaveProgress] } else { vec![] }
+    }
+
+    pub fn on_log_line(&mut self, line: &str) -> Vec<Effect> {
+        let Some(ev) = parse_line(line) else { return vec![] };
+        Self::changed(self.tracker.apply(&ev, &self.route, &self.areas))
+    }
+
+    pub fn on_action(&mut self, a: HotkeyAction) -> Vec<Effect> {
+        match a {
+            HotkeyAction::StepNext => Self::changed(self.tracker.step_next(&self.route)),
+            HotkeyAction::StepPrev => Self::changed(self.tracker.step_prev()),
+            HotkeyAction::ToggleEdit => vec![Effect::SetEditMode(!self.edit_mode)],
+            HotkeyAction::ExitEdit if self.edit_mode => vec![Effect::SetEditMode(false)],
+            HotkeyAction::ExitEdit => vec![],
+            HotkeyAction::ToggleVisible => vec![Effect::ToggleVisible],
+            // Até existir a janela do mapa.
+            HotkeyAction::NextLayout => vec![],
+        }
+    }
+
+    pub fn set_appearance(&mut self, opacity: f64, font_size: u32) -> Vec<Effect> {
+        let opacity = if opacity.is_nan() {
+            *OPACITY_RANGE.end()
+        } else {
+            opacity.clamp(*OPACITY_RANGE.start(), *OPACITY_RANGE.end())
+        };
+        self.config.guide.opacity = opacity;
+        self.config.font_size = font_size.clamp(*FONT_SIZE_RANGE.start(), *FONT_SIZE_RANGE.end());
+        let mut effects = vec![Effect::EmitAppearance];
+        self.save_config_effect(&mut effects);
+        effects
+    }
+
+    pub fn set_guide_geometry(&mut self, x: i32, y: i32, width: u32, height: u32) -> Vec<Effect> {
+        let g = &mut self.config.guide;
+        g.x = Some(x);
+        g.y = Some(y);
+        g.width = width;
+        g.height = height;
+        let mut effects = Vec::new();
+        self.save_config_effect(&mut effects);
+        effects
+    }
+
+    pub fn select_character(&mut self, name: &str) -> Vec<Effect> {
+        Self::changed(self.tracker.select_character(name))
+    }
+
+    pub fn set_log_status(&mut self, s: LogStatus) -> Vec<Effect> {
+        if self.log_status == s {
+            return vec![];
+        }
+        self.log_status = s;
+        vec![Effect::EmitView]
+    }
+
+    pub fn view(&self) -> GuideView {
+        let mut v = self.tracker.view(&self.route, &self.areas);
+        let h = &self.config.hotkeys;
+        v.hotkey_hint = format!(
+            "{} avança · {} volta · {} edição",
+            hotkey_label(&h.step_next),
+            hotkey_label(&h.step_prev),
+            hotkey_label(&h.edit_mode)
+        );
+        let mut parts: Vec<String> = Vec::new();
+        match &self.log_status {
+            LogStatus::Watching(_) => {}
+            LogStatus::Searching => parts.push("Procurando o Client.txt do PoE2…".into()),
+            LogStatus::NotFound { manual: None } => parts.push(
+                "Client.txt não encontrado. Defina log_path em ~/.config/poe2-overlay/config.toml.".into(),
+            ),
+            LogStatus::NotFound { manual: Some(p) } => {
+                parts.push(format!("Client.txt não encontrado em {}.", p.display()))
+            }
+        }
+        if !self.config_writable {
+            parts.push("config.toml inválido; usando padrões e sem salvar mudanças.".into());
+        }
+        parts.extend(self.warnings.iter().cloned());
+        v.notice = if parts.is_empty() { None } else { Some(parts.join("\n")) };
+        v
+    }
+
+    pub fn appearance(&self) -> Appearance {
+        Appearance {
+            opacity: self.config.guide.opacity,
+            font_size: self.config.font_size,
+            font_family: self.config.font_family.clone(),
+        }
+    }
+
+    pub fn snapshot(&self) -> Snapshot {
+        Snapshot { view: self.view(), appearance: self.appearance(), edit_mode: self.edit_mode }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::route::load_embedded;
+
+    fn core_with(writable: bool) -> AppCore {
+        let (route, areas) = load_embedded();
+        AppCore::new(route, areas, Progress::default(), Config::default(), writable)
+    }
+    fn core() -> AppCore { core_with(true) }
+
+    const GEN: &str = "2024/12/01 10:00:00 123 abc [DEBUG Client 1] Generating level 1 area \"G1_2\" with seed 1";
+
+    #[test]
+    fn log_line_moves_and_saves() {
+        let mut c = core();
+        assert_eq!(c.on_log_line(GEN), vec![Effect::EmitView, Effect::SaveProgress]);
+        assert_eq!(c.view().zone_name, "Clearfell");
+    }
+
+    #[test]
+    fn irrelevant_line_has_no_effect() {
+        let mut c = core();
+        assert_eq!(c.on_log_line("linha qualquer"), vec![]);
+    }
+
+    #[test]
+    fn toggle_edit_and_exit() {
+        let mut c = core();
+        assert_eq!(c.on_action(HotkeyAction::ExitEdit), vec![]);
+        assert_eq!(c.on_action(HotkeyAction::ToggleEdit), vec![Effect::SetEditMode(true)]);
+        c.edit_mode = true;
+        assert_eq!(c.on_action(HotkeyAction::ExitEdit), vec![Effect::SetEditMode(false)]);
+        c.edit_mode = false;
+        assert_eq!(c.on_action(HotkeyAction::ExitEdit), vec![]);
+    }
+
+    #[test]
+    fn step_actions() {
+        let mut c = core();
+        assert_eq!(c.on_action(HotkeyAction::StepNext), vec![Effect::EmitView, Effect::SaveProgress]);
+        assert_eq!(c.tracker.cursor().step, 1);
+        assert_eq!(c.on_action(HotkeyAction::StepPrev), vec![Effect::EmitView, Effect::SaveProgress]);
+        assert_eq!(c.on_action(HotkeyAction::StepPrev), vec![]);
+        assert_eq!(c.on_action(HotkeyAction::ToggleVisible), vec![Effect::ToggleVisible]);
+        assert_eq!(c.on_action(HotkeyAction::NextLayout), vec![]);
+    }
+
+    #[test]
+    fn hotkey_hint_in_view() {
+        assert_eq!(core().view().hotkey_hint, "Alt+↓ avança · Alt+↑ volta · F9 edição");
+    }
+
+    #[test]
+    fn log_not_found_sets_notice() {
+        let mut c = core();
+        assert_eq!(c.view().notice.as_deref(), Some("Procurando o Client.txt do PoE2…"));
+        assert_eq!(c.set_log_status(LogStatus::NotFound { manual: None }), vec![Effect::EmitView]);
+        assert_eq!(
+            c.view().notice.as_deref(),
+            Some("Client.txt não encontrado. Defina log_path em ~/.config/poe2-overlay/config.toml.")
+        );
+        assert_eq!(c.set_log_status(LogStatus::NotFound { manual: None }), vec![]);
+        c.set_log_status(LogStatus::NotFound { manual: Some("/x/Client.txt".into()) });
+        assert_eq!(c.view().notice.as_deref(), Some("Client.txt não encontrado em /x/Client.txt."));
+        c.set_log_status(LogStatus::Watching("/x/Client.txt".into()));
+        assert_eq!(c.view().notice, None);
+    }
+
+    #[test]
+    fn save_config_skipped_when_config_invalid() {
+        let mut c = core_with(false);
+        assert_eq!(c.set_appearance(0.5, 16), vec![Effect::EmitAppearance]);
+        assert_eq!(c.set_guide_geometry(1, 2, 300, 400), vec![]);
+        assert_eq!(
+            c.view().notice.as_deref(),
+            Some("Procurando o Client.txt do PoE2…\nconfig.toml inválido; usando padrões e sem salvar mudanças.")
+        );
+    }
+
+    #[test]
+    fn appearance_is_clamped() {
+        let mut c = core();
+        assert_eq!(c.set_appearance(2.0, 99), vec![Effect::EmitAppearance, Effect::SaveConfig]);
+        let a = c.appearance();
+        assert_eq!((a.opacity, a.font_size), (1.0, 24));
+        assert_eq!(a.font_family, Config::default().font_family);
+    }
+
+    #[test]
+    fn guide_geometry_is_saved() {
+        let mut c = core();
+        assert_eq!(c.set_guide_geometry(1, 2, 300, 400), vec![Effect::SaveConfig]);
+        let g = &c.config.guide;
+        assert_eq!((g.x, g.y, g.width, g.height), (Some(1), Some(2), 300, 400));
+    }
+
+    #[test]
+    fn warnings_are_appended_to_notice() {
+        let mut c = core();
+        c.set_log_status(LogStatus::Watching("/x".into()));
+        c.warnings.push("aviso".into());
+        assert_eq!(c.view().notice.as_deref(), Some("aviso"));
+    }
+}
