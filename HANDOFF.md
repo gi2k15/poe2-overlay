@@ -2,15 +2,17 @@
 
 **Objetivo:** overlay para Linux (CachyOS/KDE Wayland) que guia a campanha do Path of Exile 2 1.0 com o máximo de dicas e com layouts de mapa. Ele lê o `Client.txt` e mostra o guia da zona atual.
 
-**Feito:** brainstorming completo (via skill superpowers), design em `docs/superpowers/specs/2026-12-16-overlay-campanha-design.md`, mockup aprovado em `docs/superpowers/specs/overlay.mockup.html` e builder check incorporado. Repositório agora público.
+**Feito:** design aprovado (`docs/superpowers/specs/2026-12-16-overlay-campanha-design.md`) com mockup (`overlay.mockup.html`). Plano das fases 1 e 2 (spike + núcleo local) em `docs/superpowers/plans/2026-12-16-spike-e-nucleo-local.md`, com 16 tarefas e o rascunho do pedido de permissão dos layouts no Apêndice A. Licença MIT adicionada.
 
-**Decisões principais:** Tauri 2 + TS sobre XWayland, com o jogo em janela sem borda. Click-through; atalhos Alt+↓/↑ para os passos, Alt+→ para o layout, F9 para o modo edição e F10 para mostrar/ocultar. Rota gerada automaticamente: GitHub Action + API do Claude com web search, usando só fatos reescritos e confirmados em pelo menos duas fontes, poe2wiki e repositórios OSS, com pipeline incremental que abre PR. Layouts dos Atos 1–4 do Path of Levelling 2, condicionados a permissão; os Atos 5–6 entram quando surgir fonte licenciada.
+**Decisões principais:** Tauri 2 + TS sobre XWayland, com o jogo em janela sem borda. Click-through; Alt+↓/↑ passos (presos à visita atual), Alt+→ layout, F9 modo edição (Esc só dentro dele), F10 mostrar/ocultar. Cinza `#999999` no lugar do `#777`/`#888` do mockup, por causa do contraste de 7:1. Rota gerada pelo pipeline (GitHub Action + API do Claude), fatos em ≥2 fontes, PR incremental. Layouts dos Atos 1–4 do Path of Levelling 2 só com permissão.
 
-**Estado atual:** design aprovado em 2026-12-16. Ainda não há código.
+**Descobertas:** o `Client.txt` da 1.0 já existe em `~/Games/Steam/steamapps/common/Path of Exile 2/logs/` e foi autorizado como fixture (anonimizado). Ele não tem a linha `You have entered` e usa CRLF. Há áreas `Conquerors_*`, `Abyss_*` e `Sanctum_*` para conferir no plano do pipeline.
+
+**Estado atual:** plano escrito, ainda sem código.
 
 **Próximos passos:**
-1. Escrever o plano (`superpowers:writing-plans`) numa sessão nova.
-2. Jogar alguns minutos do PoE2 1.0 para gerar um `Client.txt` real, que vai virar fixture.
-3. Enviar o pedido de permissão dos layouts (rascunho virá no plano).
+1. Executar o plano numa sessão nova (recomendado: subagent-driven), começando pelo spike (Tasks 1–2, que precisam do jogo aberto).
+2. Revisar e enviar o pedido de permissão (Apêndice A do plano).
+3. Depois: planos das fases 3 (pipeline), 4 (data loader), 5 (janela mapa) e 6 (empacotamento).
 
 **Como rodar:** ainda não há nada para rodar.
