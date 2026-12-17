@@ -1,0 +1,223 @@
+//! Configuração do usuário em `config.toml`.
+
+use serde::{Deserialize, Serialize};
+use std::ops::RangeInclusive;
+use std::path::{Path, PathBuf};
+
+pub const FONT_SIZE_RANGE: RangeInclusive<u32> = 10..=24;
+pub const OPACITY_RANGE: RangeInclusive<f64> = 0.3..=1.0;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Config {
+    pub log_path: Option<PathBuf>,
+    pub font_family: String,
+    pub font_size: u32,
+    pub guide: WindowGeometry,
+    pub map: WindowGeometry,
+    pub hotkeys: HotkeysConfig,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WindowGeometry {
+    pub x: Option<i32>,
+    pub y: Option<i32>,
+    pub width: u32,
+    pub height: u32,
+    pub opacity: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HotkeysConfig {
+    pub step_next: String,
+    pub step_prev: String,
+    pub next_layout: String,
+    pub edit_mode: String,
+    pub toggle_visible: String,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config {
+            log_path: None,
+            font_family: "Inter, Noto Sans, sans-serif".into(),
+            font_size: 14,
+            guide: WindowGeometry { x: None, y: None, width: 380, height: 520, opacity: 0.82 },
+            map: WindowGeometry { x: None, y: None, width: 300, height: 300, opacity: 0.82 },
+            hotkeys: HotkeysConfig::default(),
+        }
+    }
+}
+
+impl Default for WindowGeometry {
+    fn default() -> Self {
+        Config::default().guide
+    }
+}
+
+impl Default for HotkeysConfig {
+    fn default() -> Self {
+        HotkeysConfig {
+            step_next: "Alt+ArrowDown".into(),
+            step_prev: "Alt+ArrowUp".into(),
+            next_layout: "Alt+ArrowRight".into(),
+            edit_mode: "F9".into(),
+            toggle_visible: "F10".into(),
+        }
+    }
+}
+
+impl Config {
+    /// Força tamanho de fonte e opacidades para dentro dos limites permitidos.
+    pub fn clamped(mut self) -> Config {
+        self.font_size = self.font_size.clamp(*FONT_SIZE_RANGE.start(), *FONT_SIZE_RANGE.end());
+        for g in [&mut self.guide, &mut self.map] {
+            g.opacity = if g.opacity.is_nan() {
+                *OPACITY_RANGE.end()
+            } else {
+                g.opacity.clamp(*OPACITY_RANGE.start(), *OPACITY_RANGE.end())
+            };
+        }
+        self
+    }
+}
+
+/// Carrega o config. Inexistente: grava os padrões e devolve `(default, None)`.
+/// Inválido ou ilegível: devolve `(default, Some(aviso))` sem tocar no arquivo.
+pub fn load_config(path: &Path) -> (Config, Option<String>) {
+    match std::fs::read_to_string(path) {
+        Ok(text) => match toml::from_str::<Config>(&text) {
+            Ok(cfg) => (cfg.clamped(), None),
+            Err(e) => (
+                Config::default(),
+                Some(format!(
+                    "config.toml inválido ({}): usando os padrões; o arquivo não foi alterado. {}",
+                    path.display(),
+                    e
+                )),
+            ),
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            let cfg = Config::default();
+            if let Err(e) = save_config(path, &cfg) {
+                eprintln!("não foi possível gravar o config padrão em {}: {e}", path.display());
+            }
+            (cfg, None)
+        }
+        Err(e) => (
+            Config::default(),
+            Some(format!(
+                "não foi possível ler {} ({e}): usando os padrões; o arquivo não foi alterado.",
+                path.display()
+            )),
+        ),
+    }
+}
+
+/// Grava o config em TOML, criando a pasta pai se preciso.
+pub fn save_config(path: &Path, cfg: &Config) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let text = toml::to_string(cfg)
+        .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+    std::fs::write(path, text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("poe2cfg-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        d
+    }
+
+    #[test]
+    fn defaults_match_spec() {
+        let c = Config::default();
+        assert_eq!((c.guide.width, c.guide.opacity), (380, 0.82));
+        assert_eq!(c.guide.height, 520);
+        assert_eq!((c.map.width, c.map.opacity), (300, 0.82));
+        assert_eq!(c.font_size, 14);
+        assert_eq!(c.font_family, "Inter, Noto Sans, sans-serif");
+        assert_eq!(c.hotkeys.step_next, "Alt+ArrowDown");
+        assert_eq!(c.hotkeys.step_prev, "Alt+ArrowUp");
+        assert_eq!(c.hotkeys.next_layout, "Alt+ArrowRight");
+        assert_eq!(c.hotkeys.edit_mode, "F9");
+        assert_eq!(c.hotkeys.toggle_visible, "F10");
+        assert!(c.log_path.is_none());
+        assert!(c.guide.x.is_none());
+    }
+
+    #[test]
+    fn partial_toml_fills_defaults() {
+        let c: Config = toml::from_str("font_size = 16\n[guide]\nopacity = 0.5").unwrap();
+        assert_eq!(c.font_size, 16);
+        assert_eq!(c.guide.opacity, 0.5);
+        assert_eq!(c.guide.width, 380);
+        assert_eq!(c.hotkeys, HotkeysConfig::default());
+    }
+
+    #[test]
+    fn missing_file_writes_defaults() {
+        let d = tmp("missing");
+        let p = d.join("sub").join("config.toml");
+        let (c, w) = load_config(&p);
+        assert_eq!(c, Config::default());
+        assert!(w.is_none());
+        assert!(p.exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn invalid_toml_returns_defaults_and_warning() {
+        let d = tmp("invalid");
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("config.toml");
+        std::fs::write(&p, "font_size = \"grande\"").unwrap();
+        let (c, w) = load_config(&p);
+        assert_eq!(c, Config::default());
+        assert!(w.is_some());
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), "font_size = \"grande\"");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn values_are_clamped() {
+        let d = tmp("clamp");
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("config.toml");
+        std::fs::write(&p, "font_size = 99\n[guide]\nopacity = 0.05\n[map]\nopacity = 7.0").unwrap();
+        let (c, w) = load_config(&p);
+        assert!(w.is_none());
+        assert_eq!(c.font_size, 24);
+        assert_eq!(c.guide.opacity, 0.3);
+        assert_eq!(c.map.opacity, 1.0);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn roundtrip() {
+        let d = tmp("roundtrip");
+        let p = d.join("config.toml");
+        for with_some in [false, true] {
+            let mut c = Config::default();
+            if with_some {
+                c.log_path = Some(PathBuf::from("/tmp/Client.txt"));
+                c.guide.x = Some(-10);
+                c.guide.y = Some(20);
+                c.map.x = Some(5);
+                c.font_size = 18;
+            }
+            save_config(&p, &c).unwrap();
+            let (loaded, w) = load_config(&p);
+            assert!(w.is_none());
+            assert_eq!(loaded, c);
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}
