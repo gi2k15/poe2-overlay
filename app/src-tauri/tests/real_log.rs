@@ -36,9 +36,14 @@ fn every_level_line_parses() {
 fn replay_through_core_does_not_panic() {
     let (route, areas) = load_embedded();
     let mut core = AppCore::new(route, areas, Progress::default(), Config::default(), true);
+    let mut with_effects = 0;
     for line in lines() {
-        core.on_log_line(line);
+        if !core.on_log_line(line).is_empty() {
+            with_effects += 1;
+        }
     }
+    // O núcleo precisa ter sido alimentado de fato, não só ter evitado o pânico.
+    assert!(with_effects > 0, "nenhuma linha gerou efeitos");
     assert!(core.tracker.cursor().visit < core.route.visits().len());
 }
 
@@ -55,4 +60,26 @@ fn towns_seen_in_real_log() {
         }
     }
     assert!(towns > 0, "a fixture não tem cidades");
+
+    // Lado negativo: áreas de endgame não são cidade nem hideout.
+    let mut others = 0;
+    for line in lines() {
+        if let Some(LogEvent::AreaGenerated { area_id, .. }) = parse_line(line) {
+            if ["Abyss_", "Conquerors_", "Sanctum_"].iter().any(|p| area_id.starts_with(p)) {
+                assert!(!areas.is_town_or_hideout(&area_id), "não deveria ser cidade/hideout: {area_id}");
+                others += 1;
+            }
+        }
+    }
+    assert!(others > 0, "a fixture não tem ids Abyss_/Conquerors_/Sanctum_");
+}
+
+#[test]
+fn noise_lines_do_not_parse() {
+    let mut n = 0;
+    for line in lines().filter(|l| l.contains("Items identified") || l.contains("has been slain")) {
+        assert_eq!(parse_line(line), None, "ruído virou evento: {line}");
+        n += 1;
+    }
+    assert!(n > 0, "a fixture não tem linhas de ruído");
 }
