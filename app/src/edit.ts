@@ -16,7 +16,7 @@ export interface EditState {
 export function applyAppearance(root: HTMLElement, a: Appearance): void {
   root.style.setProperty('--op', String(a.opacity));
   root.style.fontSize = `${a.fontSize}px`;
-  root.style.fontFamily = `"${a.fontFamily}", "Noto Sans", sans-serif`;
+  root.style.fontFamily = a.fontFamily;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {

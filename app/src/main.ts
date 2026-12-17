@@ -9,10 +9,36 @@ async function start(): Promise<void> {
   const root = document.getElementById('guia');
   if (!root) return;
 
-  const snap = await invoke<Snapshot>('get_snapshot');
-  let view: GuideView = snap.view;
-  let appearance: Appearance = snap.appearance;
-  let editing = snap.editMode;
+  // Os listen são registrados antes do get_snapshot para não perder eventos. Um evento que
+  // chegue antes do snapshot é mais novo para aquele campo, então o snapshot só preenche o que falta.
+  let view: GuideView | null = null;
+  let appearance: Appearance | null = null;
+  let editing: boolean | null = null;
+  let ready = false;
+
+  const refresh = () => {
+    if (!ready || !view || !appearance) return;
+    // renderGuide apaga os filhos do root, então a barra e a alça são recriadas a cada render.
+    renderGuide(root, view);
+    applyAppearance(root, appearance);
+    setEditMode(root, editing ?? false, { appearance, characters: view.characters, current: view.character }, cb);
+  };
+
+  await listen<GuideView>('guide-view', (e) => {
+    view = e.payload;
+    refresh();
+  });
+  await listen<boolean>('edit-mode', (e) => {
+    editing = e.payload;
+    refresh();
+  });
+  await listen<Appearance>('appearance', (e) => {
+    appearance = e.payload;
+    if (ready) applyAppearance(root, appearance);
+  });
+  await listen<boolean>('visible', (e) => {
+    root.style.visibility = e.payload ? '' : 'hidden';
+  });
 
   const cb: EditCallbacks = {
     onAppearance: ({ opacity, fontSize }) => {
@@ -29,29 +55,12 @@ async function start(): Promise<void> {
     },
   };
 
-  // renderGuide apaga os filhos do root, então a barra e a alça são recriadas a cada render.
-  const refresh = () => {
-    renderGuide(root, view);
-    applyAppearance(root, appearance);
-    setEditMode(root, editing, { appearance, characters: view.characters, current: view.character }, cb);
-  };
+  const snap = await invoke<Snapshot>('get_snapshot');
+  view ??= snap.view;
+  appearance ??= snap.appearance;
+  editing ??= snap.editMode;
+  ready = true;
   refresh();
-
-  await listen<GuideView>('guide-view', (e) => {
-    view = e.payload;
-    refresh();
-  });
-  await listen<boolean>('edit-mode', (e) => {
-    editing = e.payload;
-    refresh();
-  });
-  await listen<Appearance>('appearance', (e) => {
-    appearance = e.payload;
-    applyAppearance(root, appearance);
-  });
-  await listen<boolean>('visible', (e) => {
-    root.style.visibility = e.payload ? '' : 'hidden';
-  });
 }
 
 window.addEventListener('DOMContentLoaded', () => {

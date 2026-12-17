@@ -82,6 +82,11 @@ test('alça e barra', () => {
   expect(cb.onStartMove).toHaveBeenCalledTimes(1);
 });
 
+test('applyAppearance mantém a lista de fontes sem aspas globais', () => {
+  applyAppearance(root, { opacity: 0.5, fontSize: 16, fontFamily: 'Inter, Noto Sans, sans-serif' });
+  expect(root.style.fontFamily).toBe('Inter, Noto Sans, sans-serif');
+});
+
 test('applyAppearance', () => {
   applyAppearance(root, { opacity: 0.5, fontSize: 16, fontFamily: 'Inter' });
   expect(root.style.getPropertyValue('--op')).toBe('0.5');

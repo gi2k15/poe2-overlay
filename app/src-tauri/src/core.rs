@@ -48,6 +48,10 @@ pub struct AppCore {
     pub config: Config,
     pub config_writable: bool,
     pub edit_mode: bool,
+    /// Conteúdo do guia visível (F10).
+    pub visible: bool,
+    /// `false` quando o progresso existente não pôde ser lido: não sobrescrever nesta sessão.
+    pub progress_writable: bool,
     pub log_status: LogStatus,
     pub warnings: Vec<String>,
 }
@@ -62,6 +66,8 @@ impl AppCore {
             config,
             config_writable,
             edit_mode: false,
+            visible: true,
+            progress_writable: true,
             log_status: LogStatus::Searching,
             warnings: Vec::new(),
         }
@@ -90,7 +96,15 @@ impl AppCore {
             HotkeyAction::ToggleEdit => vec![Effect::SetEditMode(!self.edit_mode)],
             HotkeyAction::ExitEdit if self.edit_mode => vec![Effect::SetEditMode(false)],
             HotkeyAction::ExitEdit => vec![],
-            HotkeyAction::ToggleVisible => vec![Effect::ToggleVisible],
+            HotkeyAction::ToggleVisible => {
+                self.visible = !self.visible;
+                // Ocultar sai do modo edição, senão o Esc global ficaria preso com a janela invisível.
+                if !self.visible && self.edit_mode {
+                    vec![Effect::ToggleVisible, Effect::SetEditMode(false)]
+                } else {
+                    vec![Effect::ToggleVisible]
+                }
+            }
             // Até existir a janela do mapa.
             HotkeyAction::NextLayout => vec![],
         }
@@ -208,6 +222,18 @@ mod tests {
         assert_eq!(c.on_action(HotkeyAction::ExitEdit), vec![Effect::SetEditMode(false)]);
         c.edit_mode = false;
         assert_eq!(c.on_action(HotkeyAction::ExitEdit), vec![]);
+    }
+
+    #[test]
+    fn hiding_in_edit_mode_exits_edit() {
+        let mut c = core();
+        c.edit_mode = true;
+        assert_eq!(c.on_action(HotkeyAction::ToggleVisible), vec![Effect::ToggleVisible, Effect::SetEditMode(false)]);
+        assert!(!c.visible);
+        // Mostrar de novo não mexe no modo edição.
+        c.edit_mode = true;
+        assert_eq!(c.on_action(HotkeyAction::ToggleVisible), vec![Effect::ToggleVisible]);
+        assert!(c.visible);
     }
 
     #[test]

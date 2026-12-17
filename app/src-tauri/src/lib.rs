@@ -17,13 +17,16 @@ use crate::storage::{load_progress, save_progress};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 const MARGIN: f64 = 24.0;
 const GUIDE: &str = "guide";
 
-/// Se o conteúdo do guia está visível (F10). Não desmapeia a janela: no X11 isso deixa frame parcial.
-struct Visible(AtomicBool);
+/// Atalho efetivo da ação `ToggleEdit` (já com o fallback de `bindings`), usado no flush do Esc.
+struct EditShortcut(Option<Shortcut>);
+
+/// Serializa a gravação de progresso e config (threads do watcher e principal).
+struct SaveLock(Mutex<()>);
 
 /// Serializa o registro do Esc: `registered` só muda sob `lock`.
 struct EscKey {
@@ -48,13 +51,23 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                 let _ = app.emit_to(GUIDE, "guide-view", view);
             }
             Effect::SaveProgress => {
-                let progress = lock_core(app).tracker.progress().clone();
+                let (progress, writable) = {
+                    let core = lock_core(app);
+                    (core.tracker.progress().clone(), core.progress_writable)
+                };
+                if !writable {
+                    continue;
+                }
+                let save_lock = app.state::<SaveLock>();
+                let _save = save_lock.0.lock().unwrap_or_else(|e| e.into_inner());
                 if let Err(e) = save_progress(&progress_path(), &progress) {
                     eprintln!("não foi possível salvar o progresso: {e}");
                 }
             }
             Effect::SaveConfig => {
                 let config = lock_core(app).config.clone();
+                let save_lock = app.state::<SaveLock>();
+                let _save = save_lock.0.lock().unwrap_or_else(|e| e.into_inner());
                 if let Err(e) = save_config(&config_path(), &config) {
                     eprintln!("não foi possível salvar o config: {e}");
                 }
@@ -64,8 +77,10 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                 let _ = app.emit_to(GUIDE, "appearance", appearance);
             }
             Effect::ToggleVisible => {
-                let visible = !app.state::<Visible>().0.fetch_xor(true, Ordering::SeqCst);
-                let edit = lock_core(app).edit_mode;
+                let (visible, edit) = {
+                    let core = lock_core(app);
+                    (core.visible, core.edit_mode)
+                };
                 if let Some(w) = guide_window(app) {
                     let _ = w.set_ignore_cursor_events(!visible || !edit);
                 }
@@ -77,8 +92,11 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
 }
 
 fn set_edit_mode(app: &AppHandle, on: bool) {
-    lock_core(app).edit_mode = on;
-    let visible = app.state::<Visible>().0.load(Ordering::SeqCst);
+    let visible = {
+        let mut core = lock_core(app);
+        core.edit_mode = on;
+        core.visible
+    };
     let Some(window) = guide_window(app) else { return };
     let _ = window.set_ignore_cursor_events(!(on && visible));
     let _ = app.emit_to(GUIDE, "edit-mode", on);
@@ -100,10 +118,8 @@ fn sync_exit_key(app: &AppHandle) {
     std::thread::spawn(move || {
         let esc = app.state::<EscKey>();
         let _guard = esc.lock.lock().unwrap_or_else(|e| e.into_inner());
-        let (edit, edit_key) = {
-            let core = lock_core(&app);
-            (core.edit_mode, core.config.hotkeys.edit_mode.clone())
-        };
+        let edit = lock_core(&app).edit_mode;
+        let edit_key = app.state::<EditShortcut>().0;
         let registered = esc.registered.load(Ordering::SeqCst);
         let gs = app.global_shortcut();
         let result = if edit && !registered {
@@ -122,7 +138,9 @@ fn sync_exit_key(app: &AppHandle) {
             // O global-hotkey 0.8 (X11) não dá flush depois do ungrab: sem isto o Esc ficaria
             // preso no servidor X. Registrar de novo um atalho já ativo faz grab + check(), que
             // esvazia o buffer; o erro AlreadyRegistered é esperado e ignorado.
-            let _ = gs.register(edit_key.as_str());
+            if let Some(key) = edit_key {
+                let _ = gs.register(key);
+            }
             r
         } else {
             Ok(())
@@ -173,7 +191,11 @@ fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<(
     // Regra: com posição salva (x e y), a geometria foi gravada em pixels físicos (ver
     // set_edit_mode) e é usada como está. Sem posição salva, largura/altura são o padrão
     // em pixels lógicos e são convertidas pelo scale do monitor atual.
-    let monitor = window.current_monitor()?;
+    // Monitor principal (o atual pode ser o secundário em +0+0 antes do show).
+    let monitor = match window.primary_monitor()? {
+        Some(m) => Some(m),
+        None => window.current_monitor()?,
+    };
     let scale = monitor.as_ref().map_or(1.0, |m| m.scale_factor());
     match (g.x, g.y) {
         (Some(x), Some(y)) => {
@@ -199,8 +221,7 @@ fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<(
     Ok(())
 }
 
-fn register_hotkeys(app: &AppHandle) {
-    let (list, mut warnings) = bindings(&lock_core(app).config.hotkeys);
+fn register_hotkeys(app: &AppHandle, list: Vec<(Shortcut, HotkeyAction)>, mut warnings: Vec<String>) {
     for (shortcut, action) in list {
         let result = app.global_shortcut().on_shortcut(shortcut, move |app, _, event| {
             if event.state() == ShortcutState::Pressed {
@@ -222,17 +243,22 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             let (config, config_warning) = load_config(&config_path());
-            let (progress, progress_warning) = load_progress(&progress_path());
+            let (progress, progress_warning, progress_writable) = load_progress(&progress_path());
             let (route, areas) = load_embedded();
             let mut core = AppCore::new(route, areas, progress, config, config_warning.is_none());
+            core.progress_writable = progress_writable;
+            let (list, hotkey_warnings) = bindings(&core.config.hotkeys);
+            let edit_shortcut = list.iter().find(|(_, a)| *a == HotkeyAction::ToggleEdit).map(|(s, _)| *s);
+            core.warnings.extend(hotkey_warnings.iter().cloned());
             core.warnings.extend(config_warning.into_iter().chain(progress_warning));
             let guide = core.config.guide.clone();
             // Estado gerenciado antes da janela e dos atalhos: nada pode chamar state() cedo demais.
-            app.manage(Visible(AtomicBool::new(true)));
+            app.manage(EditShortcut(edit_shortcut));
+            app.manage(SaveLock(Mutex::new(())));
             app.manage(EscKey { lock: Mutex::new(()), registered: AtomicBool::new(false) });
             app.manage(Mutex::new(core));
             create_window(&handle, &guide)?;
-            register_hotkeys(&handle);
+            register_hotkeys(&handle, list, Vec::new());
             watcher::spawn_watcher(handle);
             Ok(())
         })

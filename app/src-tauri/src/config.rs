@@ -118,12 +118,9 @@ pub fn load_config(path: &Path) -> (Config, Option<String>) {
 
 /// Grava o config em TOML, criando a pasta pai se preciso.
 pub fn save_config(path: &Path, cfg: &Config) -> std::io::Result<()> {
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
     let text = toml::to_string(cfg)
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-    std::fs::write(path, text)
+    crate::storage::write_atomic(path, text.as_bytes())
 }
 
 #[cfg(test)]
