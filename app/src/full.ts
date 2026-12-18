@@ -50,6 +50,11 @@ async function start(): Promise<void> {
   });
   await listen('full-guide-shown', () => {
     scrollToCurrent(root);
+    // A janela transparente é mapeada depois do evento e abria em branco até o mouse passar:
+    // simula a exposição (o repaint em rajada escuta `pageshow`), de novo logo depois.
+    const expose = () => window.dispatchEvent(new Event('pageshow'));
+    expose();
+    window.setTimeout(expose, 150);
   });
 
   let snap: FullGuide;

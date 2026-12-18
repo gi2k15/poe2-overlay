@@ -2,10 +2,15 @@
 //! Sem decoração e semitransparente, como o overlay; arrastar e redimensionar vêm da página.
 
 use crate::config::WindowGeometry;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 pub const FULL_GUIDE: &str = "full-guide";
 pub const FULL_GUIDE_TITLE: &str = "Guia completo — poe2-overlay";
+
+/// Estado de visibilidade controlado por nós: `is_visible()` do tao devolve `true` para a janela
+/// recém-criada e oculta, e o primeiro F8 ocultava em vez de mostrar.
+static SHOWN: AtomicBool = AtomicBool::new(false);
 
 /// Cria a janela oculta. Fechar só oculta, para reabrir rápido com F8.
 pub fn create_full_guide_window(app: &AppHandle, g: &WindowGeometry) -> tauri::Result<()> {
@@ -33,6 +38,7 @@ pub fn create_full_guide_window(app: &AppHandle, g: &WindowGeometry) -> tauri::R
             api.prevent_close();
             // Lê a geometria aqui (thread da janela) e grava em outra thread: não bloqueia o evento.
             let geometry = physical_geometry(&hidden);
+            SHOWN.store(false, Ordering::SeqCst);
             let _ = hidden.hide();
             if let Some(geometry) = geometry {
                 let app = handle.clone();
@@ -59,6 +65,7 @@ fn save_geometry(app: &AppHandle, (x, y, w, h): (i32, i32, u32, u32)) {
 pub fn hide_full_guide(app: &AppHandle) {
     let Some(window) = app.get_webview_window(FULL_GUIDE) else { return };
     let geometry = physical_geometry(&window);
+    SHOWN.store(false, Ordering::SeqCst);
     if let Err(e) = window.hide() {
         eprintln!("guia completo: não foi possível ocultar: {e}");
     }
@@ -74,10 +81,11 @@ pub fn toggle_full_guide(app: &AppHandle) {
         return;
     };
     // A regra do KWin mantém a janela por cima do jogo; visível e não minimizada, F8 sempre oculta.
-    if window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false) {
+    if SHOWN.load(Ordering::SeqCst) && !window.is_minimized().unwrap_or(false) {
         hide_full_guide(app);
         return;
     }
+    SHOWN.store(true, Ordering::SeqCst);
     if let Err(e) = window.show() {
         eprintln!("guia completo: não foi possível mostrar: {e}");
     }
