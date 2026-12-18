@@ -1,0 +1,27 @@
+- id: repoe
+  name: RePoE (dados do jogo)
+  url: https://repoe-fork.github.io/poe2/world_areas.json
+  license: "MIT (repoe-fork/repoe); dados do jogo © Grinding Gear Games, usados só como fatos"
+  kind: repoe_areas
+  domain: repoe-fork.github.io
+  authoritative_for: [move, waypoint]
+- id: wiki
+  name: poe2wiki
+  url: https://www.poe2wiki.net
+  license: CC BY-NC-SA 3.0
+  kind: wiki_pages
+  domain: poe2wiki.net
+- id: domistae
+  name: domistae/poe2-leveling
+  url: https://github.com/domistae/poe2-leveling
+  license: MIT
+  kind: github_raw
+  domain: github.com/domistae
+  acts: [1, 2, 3, 4]
+  game_version: "0.5.5"
+- id: web
+  name: guias públicos (links em cada passo)
+  url: ""
+  license: "só fatos, reescritos; links guardados"
+  kind: web_search
+  domain: ""

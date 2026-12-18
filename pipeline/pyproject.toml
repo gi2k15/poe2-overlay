@@ -1,0 +1,30 @@
+[project]
+name = "poe2route"
+version = "0.1.0"
+description = "Pipeline que gera a rota de campanha do PoE2 a partir de fontes públicas"
+readme = "README.md"
+authors = [
+    { name = "gi2k15", email = "gendouikari2015@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "anthropic>=2.22.0",
+    "httpx>=0.29.0",
+    "jsonschema>=4.26.0",
+    "pyyaml>=6.0.5",
+]
+
+[project.scripts]
+poe2route = "poe2route.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
