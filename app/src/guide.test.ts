@@ -86,6 +86,14 @@ test('dica, rodapé e aviso', () => {
   expect(root.querySelector('.aviso')).toBeNull();
 });
 
+test('dica com marcação vira span colorido e HTML não é interpretado', () => {
+  render({ tips: ['Fale com {quest:Renly} <b>agora</b>'] });
+  const prox = q('.prox');
+  expect(prox.textContent).toBe('Dica: Fale com Renly <b>agora</b>');
+  expect(prox.querySelector('span.quest')!.textContent).toBe('Renly');
+  expect(prox.querySelector('b')).toBeNull();
+});
+
 test('re-render substitui o conteúdo', () => {
   render();
   render();

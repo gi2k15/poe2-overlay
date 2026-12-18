@@ -47,7 +47,7 @@ export function renderGuide(root: HTMLElement, view: GuideView): void {
 
   if (view.tips.length > 0) {
     const prox = el('div', 'prox');
-    prox.append(el('span', 'dica', 'Dica:'), ` ${view.tips[0]}`);
+    prox.append(el('span', 'dica', 'Dica:'), ' ', renderMarkup(view.tips[0], document));
     nodes.push(prox);
   }
 

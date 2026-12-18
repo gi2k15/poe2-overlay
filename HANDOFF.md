@@ -23,7 +23,7 @@
 **Estado atual:** todo o código está pronto, revisado e na `main`. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho.
 
 **Próximos passos:**
-1. Pendências menores do teste: as `tips` da rota aparecem com a marcação crua (`{dica:Exemplo}`); passá-las por `renderMarkup`. Conferir também persistência de posição, tamanho, opacidade e fonte ao reabrir, e a posição padrão no monitor principal.
+1. Conferir (teste manual do Bruno): persistência de posição, tamanho, opacidade e fonte ao reabrir, e a posição padrão no monitor principal.
 2. Revisar e enviar o pedido de permissão dos layouts (Apêndice A do plano).
 3. Planos das fases 3 (pipeline), 4 (data loader), 5 (janela mapa) e 6 (empacotamento).
 
