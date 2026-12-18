@@ -136,7 +136,7 @@ def research_act(
         messages.append({"role": "assistant", "content": r.content})
         if r.stop_reason == "pause_turn":
             continue
-        if r.stop_reason == "tool_use":
+        if r.stop_reason == "tool_use" and recorded:
             messages.append({
                 "role": "user",
                 "content": [
