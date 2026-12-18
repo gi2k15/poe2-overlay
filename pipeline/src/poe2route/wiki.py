@@ -10,9 +10,12 @@ def fetch_wikitext(fetcher: Fetcher, page: str) -> str:
         WIKI_API,
         {"action": "parse", "page": page, "prop": "wikitext", "format": "json"},
     )
-    if "error" in data:
-        raise FetchError(f"wiki: erro ao ler a página {page!r}: {data['error']}")
-    return data["parse"]["wikitext"]["*"]
+    if not isinstance(data, dict) or "error" in data:
+        raise FetchError(f"wiki: erro ao ler a página {page!r}: {data!r:.200}")
+    try:
+        return data["parse"]["wikitext"]["*"]
+    except (KeyError, TypeError) as e:
+        raise FetchError(f"wiki: resposta inesperada para a página {page!r}") from e
 
 
 def quest_section(text: str, act: int) -> str | None:
