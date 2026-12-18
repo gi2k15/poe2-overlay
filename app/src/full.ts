@@ -50,11 +50,11 @@ async function start(): Promise<void> {
   });
   await listen('full-guide-shown', () => {
     scrollToCurrent(root);
-    // A janela transparente é mapeada depois do evento e abria em branco até o mouse passar:
-    // simula a exposição (o repaint em rajada escuta `pageshow`), de novo logo depois.
+    // A janela transparente é mapeada (e exposta pelo KWin) algum tempo depois do evento, e abria
+    // só com a barra de rolagem pintada até o mouse passar. Simula a exposição (o repaint em
+    // rajada escuta `pageshow`) a cada 100ms durante ~2s, em vez de uma tentativa só.
     const expose = () => window.dispatchEvent(new Event('pageshow'));
-    expose();
-    window.setTimeout(expose, 150);
+    for (let t = 0; t <= 2000; t += 100) window.setTimeout(expose, t);
   });
 
   let snap: FullGuide;
