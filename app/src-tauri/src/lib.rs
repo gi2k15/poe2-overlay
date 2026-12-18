@@ -1,6 +1,7 @@
 pub mod config;
 pub mod core;
 pub mod full_guide;
+pub mod focus;
 mod full_window;
 mod hotkeys;
 pub mod log;
@@ -93,14 +94,14 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                 let _ = app.emit_to(GUIDE, "appearance", appearance);
             }
             Effect::ToggleVisible => {
-                let (visible, edit) = {
+                let (visible, effective, edit) = {
                     let core = lock_core(app);
-                    (core.visible, core.edit_mode)
+                    (core.visible, core.effective_visible(), core.edit_mode)
                 };
                 if let Some(w) = guide_window(app) {
                     let _ = w.set_ignore_cursor_events(!visible || !edit);
                 }
-                let _ = app.emit_to(GUIDE, "visible", visible);
+                let _ = app.emit_to(GUIDE, "visible", effective);
             }
             Effect::SetEditMode(on) => set_edit_mode(app, on),
             Effect::ToggleFullGuide => full_window::toggle_full_guide(app),
@@ -109,14 +110,16 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
 }
 
 fn set_edit_mode(app: &AppHandle, on: bool) {
-    let visible = {
+    let (visible, effective) = {
         let mut core = lock_core(app);
         core.edit_mode = on;
-        core.visible
+        (core.visible, core.effective_visible())
     };
     let Some(window) = guide_window(app) else { return };
     let _ = window.set_ignore_cursor_events(!(on && visible));
     let _ = app.emit_to(GUIDE, "edit-mode", on);
+    // Entrar/sair da edição muda a visibilidade efetiva quando o jogo não está em foco.
+    let _ = app.emit_to(GUIDE, "visible", effective);
     sync_exit_key(app);
     if !on {
         if let (Ok(pos), Ok(size)) = (window.outer_position(), window.inner_size()) {
@@ -334,6 +337,11 @@ pub fn run() {
             create_window(&handle, &guide)?;
             create_full_guide_window(&handle, &full)?;
             register_hotkeys(&handle, list, Vec::new());
+            #[cfg(target_os = "linux")]
+            if lock_core(&handle).config.only_when_game_focused {
+                let h = handle.clone();
+                focus::spawn_poller(move |active| dispatch(&h, HotkeyAction::GameActive(active)));
+            }
             watcher::spawn_watcher(handle);
             Ok(())
         })

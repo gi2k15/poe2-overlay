@@ -52,6 +52,8 @@ pub struct AppCore {
     pub edit_mode: bool,
     /// Conteúdo do guia visível (F10).
     pub visible: bool,
+    /// O jogo (ou o próprio app) é a janela ativa. Começa `true`.
+    pub game_active: bool,
     /// `false` quando o progresso existente não pôde ser lido: não sobrescrever nesta sessão.
     pub progress_writable: bool,
     pub log_status: LogStatus,
@@ -69,10 +71,17 @@ impl AppCore {
             config_writable,
             edit_mode: false,
             visible: true,
+            game_active: true,
             progress_writable: true,
             log_status: LogStatus::Searching,
             warnings: Vec::new(),
         }
+    }
+
+    /// Visibilidade efetiva do overlay: F10 e (jogo em foco ou modo edição). Com
+    /// `only_when_game_focused = false` o foco é ignorado.
+    pub fn effective_visible(&self) -> bool {
+        self.visible && (self.game_active || self.edit_mode || !self.config.only_when_game_focused)
     }
 
     /// `SaveConfig` só existe quando o config pode ser gravado.
@@ -108,6 +117,11 @@ impl AppCore {
                 }
             }
             HotkeyAction::ToggleFullGuide => vec![Effect::ToggleFullGuide],
+            HotkeyAction::GameActive(active) if active != self.game_active => {
+                self.game_active = active;
+                vec![Effect::ToggleVisible]
+            }
+            HotkeyAction::GameActive(_) => vec![],
             // Até existir a janela do mapa.
             HotkeyAction::NextLayout => vec![],
         }
@@ -281,6 +295,48 @@ mod tests {
         c.edit_mode = true;
         assert_eq!(c.on_action(HotkeyAction::ToggleVisible), vec![Effect::ToggleVisible]);
         assert!(c.visible);
+    }
+
+    fn leave_game(c: &mut AppCore) {
+        assert_eq!(c.on_action(HotkeyAction::GameActive(false)), vec![Effect::ToggleVisible]);
+    }
+
+    #[test]
+    fn leaving_game_hides_and_returning_shows() {
+        let mut c = core();
+        assert!(c.game_active && c.effective_visible());
+        leave_game(&mut c);
+        assert!(!c.effective_visible());
+        assert_eq!(c.on_action(HotkeyAction::GameActive(true)), vec![Effect::ToggleVisible]);
+        assert!(c.effective_visible());
+        assert_eq!(c.on_action(HotkeyAction::GameActive(true)), vec![]);
+    }
+
+    #[test]
+    fn f10_hidden_stays_hidden_on_return_to_game() {
+        let mut c = core();
+        c.on_action(HotkeyAction::ToggleVisible);
+        leave_game(&mut c);
+        c.on_action(HotkeyAction::GameActive(true));
+        assert!(!c.effective_visible());
+    }
+
+    #[test]
+    fn edit_mode_stays_visible_without_game() {
+        let mut c = core();
+        leave_game(&mut c);
+        c.edit_mode = true;
+        assert!(c.effective_visible());
+        c.edit_mode = false;
+        assert!(!c.effective_visible());
+    }
+
+    #[test]
+    fn focus_flag_off_ignores_game_state() {
+        let mut c = core();
+        c.config.only_when_game_focused = false;
+        leave_game(&mut c);
+        assert!(c.effective_visible());
     }
 
     #[test]

@@ -17,6 +17,8 @@ pub struct Config {
     pub map: WindowGeometry,
     pub full_guide_window: WindowGeometry,
     pub hotkeys: HotkeysConfig,
+    /// Overlay só aparece com o jogo (ou o próprio app) em foco.
+    pub only_when_game_focused: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -50,6 +52,7 @@ impl Default for Config {
             map: WindowGeometry { x: None, y: None, width: 300, height: 300, opacity: 0.82 },
             full_guide_window: WindowGeometry { x: None, y: None, width: 760, height: 860, opacity: 0.9 },
             hotkeys: HotkeysConfig::default(),
+            only_when_game_focused: true,
         }
     }
 }
@@ -153,6 +156,14 @@ mod tests {
         assert_eq!(c.hotkeys.full_guide, "F8");
         assert!(c.log_path.is_none());
         assert!(c.guide.x.is_none());
+    }
+
+    #[test]
+    fn old_config_without_focus_flag_defaults_true() {
+        let c: Config = toml::from_str("font_size = 16").unwrap();
+        assert!(c.only_when_game_focused);
+        let c: Config = toml::from_str("only_when_game_focused = false").unwrap();
+        assert!(!c.only_when_game_focused);
     }
 
     #[test]

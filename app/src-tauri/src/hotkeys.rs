@@ -12,6 +12,8 @@ pub enum HotkeyAction {
     ToggleVisible,
     ExitEdit,
     ToggleFullGuide,
+    /// Mudança de foco: `true` quando o jogo (ou o próprio app) é a janela ativa. Vem do poller, não de atalho.
+    GameActive(bool),
 }
 
 /// Tecla que sai do modo edição; registrada só enquanto o modo estiver ativo.
