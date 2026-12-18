@@ -1,11 +1,27 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { renderFullGuide, scrollToCurrent } from './full-guide';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guide';
+import { installFullRepaint } from './repaint';
 import type { FullGuide } from './types';
 
 async function start(): Promise<void> {
   const root = document.getElementById('completo');
   if (!root) return;
+  installFullRepaint(document, root);
+
+  bindHeaderActions(root, {
+    onStartMove: () => void getCurrentWindow().startDragging(),
+    // O Rust oculta e grava a geometria (mesmo caminho do F8).
+    onClose: () => void invoke('hide_full_guide').catch((e) => console.error(e)),
+  });
+  document.getElementById('alca')?.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    void getCurrentWindow().startResizeDragging('SouthEast');
+  });
+  invoke<number>('get_full_opacity')
+    .then((op) => document.documentElement.style.setProperty('--op', String(op)))
+    .catch((e) => console.error(e));
 
   // Os listen são registrados antes do get_full_guide para não perder eventos. Um evento que
   // chegue antes do snapshot é mais novo, então o snapshot só preenche se ainda não houver guia.

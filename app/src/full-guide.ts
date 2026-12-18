@@ -18,7 +18,10 @@ export function renderFullGuide(
   const nodes: Node[] = [];
 
   const cab = el('div', 'cab');
-  cab.append(el('span', 'zona', 'Guia completo'), el('span', 'ato', guide.character ?? 'sem personagem'));
+  const fechar = el('button', 'fechar', '✕');
+  fechar.type = 'button';
+  fechar.title = 'Fechar (F8)';
+  cab.append(el('span', 'zona', 'Guia completo'), el('span', 'ato', guide.character ?? 'sem personagem'), fechar);
   nodes.push(cab);
 
   if (guide.acts.length === 0) {
@@ -74,4 +77,16 @@ export function renderFullGuide(
 export function scrollToCurrent(root: HTMLElement): void {
   const alvo = root.querySelector('li.atual') ?? root.querySelector('details.visita.atual');
   alvo?.scrollIntoView({ block: 'center' });
+}
+
+// Delegação em `root`, uma vez: sobrevive aos re-renders (que só trocam os filhos) sem acumular listeners.
+export function bindHeaderActions(root: HTMLElement, actions: { onStartMove: () => void; onClose: () => void }): void {
+  root.addEventListener('mousedown', (e) => {
+    const target = e.target as HTMLElement;
+    if (e.button !== 0 || !target.closest('.cab') || target.closest('button')) return;
+    actions.onStartMove();
+  });
+  root.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('.cab button.fechar')) actions.onClose();
+  });
 }

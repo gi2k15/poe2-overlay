@@ -1,11 +1,34 @@
 html,
 body {
-  background: #141414;
+  background: transparent;
 }
 
 .completo {
-  --op: 1;
+  background: rgba(20, 20, 20, var(--op));
   border-radius: 0;
+}
+
+.cab {
+  cursor: move;
+  align-items: center;
+  gap: 8px;
+}
+
+.cab .zona {
+  flex: 1;
+}
+
+.cab .fechar {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: var(--opcional);
+  font-size: 14px;
+  padding: 0 4px;
+}
+
+.cab .fechar:hover {
+  color: var(--texto);
 }
 
 section.ato-sec h2 {

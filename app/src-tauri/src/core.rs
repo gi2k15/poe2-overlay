@@ -137,6 +137,20 @@ impl AppCore {
         effects
     }
 
+    pub fn set_full_guide_geometry(&mut self, x: i32, y: i32, width: u32, height: u32) -> Vec<Effect> {
+        let g = &mut self.config.full_guide_window;
+        if (g.x, g.y, g.width, g.height) == (Some(x), Some(y), width, height) {
+            return Vec::new();
+        }
+        g.x = Some(x);
+        g.y = Some(y);
+        g.width = width;
+        g.height = height;
+        let mut effects = Vec::new();
+        self.save_config_effect(&mut effects);
+        effects
+    }
+
     pub fn select_character(&mut self, name: &str) -> Vec<Effect> {
         Self::changed(self.tracker.select_character(name))
     }
@@ -327,6 +341,16 @@ mod tests {
         assert_eq!(c.set_guide_geometry(1, 2, 300, 400), vec![Effect::SaveConfig]);
         let g = &c.config.guide;
         assert_eq!((g.x, g.y, g.width, g.height), (Some(1), Some(2), 300, 400));
+    }
+
+    #[test]
+    fn full_guide_geometry_is_saved_once() {
+        let mut c = core();
+        assert_eq!(c.set_full_guide_geometry(1, 2, 500, 600), vec![Effect::SaveConfig]);
+        assert_eq!(c.set_full_guide_geometry(1, 2, 500, 600), vec![]);
+        let g = &c.config.full_guide_window;
+        assert_eq!((g.x, g.y, g.width, g.height), (Some(1), Some(2), 500, 600));
+        assert_eq!(c.config.guide.x, None);
     }
 
     #[test]

@@ -217,6 +217,16 @@ fn get_full_guide(core: tauri::State<Mutex<AppCore>>) -> FullGuide {
 }
 
 #[tauri::command]
+fn get_full_opacity(core: tauri::State<Mutex<AppCore>>) -> f64 {
+    core.lock().unwrap_or_else(|e| e.into_inner()).config.full_guide_window.opacity
+}
+
+#[tauri::command]
+fn hide_full_guide(app: AppHandle) {
+    full_window::hide_full_guide(&app);
+}
+
+#[tauri::command]
 fn goto_step(app: AppHandle, visit: usize, step: usize) -> Result<(), String> {
     let effects = lock_core(&app).goto_step(visit, step)?;
     run_effects(&app, effects);
@@ -297,7 +307,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![get_snapshot, set_appearance, select_character,
-            get_full_guide,
+            get_full_guide, get_full_opacity, hide_full_guide,
             goto_step
         ])
         .setup(|app| {
@@ -312,6 +322,7 @@ pub fn run() {
             core.warnings.extend(hotkey_warnings.iter().cloned());
             core.warnings.extend(config_warning.into_iter().chain(progress_warning));
             let guide = core.config.guide.clone();
+            let full = core.config.full_guide_window.clone();
             // Estado gerenciado antes da janela e dos atalhos: nada pode chamar state() cedo demais.
             let (action_tx, action_rx) = std::sync::mpsc::channel();
             app.manage(Dispatcher(Mutex::new(action_tx)));
@@ -321,7 +332,7 @@ pub fn run() {
             app.manage(EscKey { lock: Mutex::new(()), registered: AtomicBool::new(false) });
             app.manage(Mutex::new(core));
             create_window(&handle, &guide)?;
-            create_full_guide_window(&handle)?;
+            create_full_guide_window(&handle, &full)?;
             register_hotkeys(&handle, list, Vec::new());
             watcher::spawn_watcher(handle);
             Ok(())

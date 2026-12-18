@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest';
-import { renderFullGuide, scrollToCurrent } from './full-guide';
+import { bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guide';
 import type { FullGuide } from './types';
 
 const base: FullGuide = {
@@ -118,4 +118,25 @@ test('scrollToCurrent centraliza o passo atual', () => {
   }
   expect(spy).toHaveBeenCalledWith({ block: 'center' });
   expect(spy.mock.contexts[0]).toBe(root.querySelector('li.atual'));
+});
+
+test('botão fechar no cabeçalho, só com textContent', () => {
+  render();
+  const b = root.querySelector<HTMLButtonElement>('.cab button.fechar')!;
+  expect([b.textContent, b.title, b.type]).toEqual(['✕', 'Fechar (F8)', 'button']);
+});
+test('arrastar e fechar por delegação sobrevivem a re-render sem duplicar', () => {
+  const onStartMove = vi.fn();
+  const onClose = vi.fn();
+  bindHeaderActions(root, { onStartMove, onClose });
+  render();
+  render();
+  const down = (n: Element) => n.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+  down(root.querySelector('.cab .zona')!);
+  expect(onStartMove).toHaveBeenCalledTimes(1);
+  down(root.querySelector('.cab button.fechar')!);
+  down(root.querySelector('details')!);
+  expect(onStartMove).toHaveBeenCalledTimes(1);
+  root.querySelector<HTMLElement>('.cab button.fechar')!.click();
+  expect(onClose).toHaveBeenCalledTimes(1);
 });

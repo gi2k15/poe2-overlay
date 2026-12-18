@@ -15,6 +15,7 @@ pub struct Config {
     pub font_size: u32,
     pub guide: WindowGeometry,
     pub map: WindowGeometry,
+    pub full_guide_window: WindowGeometry,
     pub hotkeys: HotkeysConfig,
 }
 
@@ -47,6 +48,7 @@ impl Default for Config {
             font_size: 14,
             guide: WindowGeometry { x: None, y: None, width: 380, height: 520, opacity: 0.82 },
             map: WindowGeometry { x: None, y: None, width: 300, height: 300, opacity: 0.82 },
+            full_guide_window: WindowGeometry { x: None, y: None, width: 760, height: 860, opacity: 0.9 },
             hotkeys: HotkeysConfig::default(),
         }
     }
@@ -75,7 +77,7 @@ impl Config {
     /// Força tamanho de fonte e opacidades para dentro dos limites permitidos.
     pub fn clamped(mut self) -> Config {
         self.font_size = self.font_size.clamp(*FONT_SIZE_RANGE.start(), *FONT_SIZE_RANGE.end());
-        for g in [&mut self.guide, &mut self.map] {
+        for g in [&mut self.guide, &mut self.map, &mut self.full_guide_window] {
             g.opacity = if g.opacity.is_nan() {
                 *OPACITY_RANGE.end()
             } else {
@@ -160,6 +162,15 @@ mod tests {
         assert_eq!(c.guide.opacity, 0.5);
         assert_eq!(c.guide.width, 380);
         assert_eq!(c.hotkeys, HotkeysConfig::default());
+    }
+
+    #[test]
+    fn old_config_without_full_guide_window_gets_defaults_and_clamps() {
+        let c: Config = toml::from_str("font_size = 16\n").unwrap();
+        let g = &c.full_guide_window;
+        assert_eq!((g.x, g.y, g.width, g.height, g.opacity), (None, None, 760, 860, 0.9));
+        let c: Config = toml::from_str("[full_guide_window]\nopacity = 9.0\n").unwrap();
+        assert_eq!(c.clamped().full_guide_window.opacity, 1.0);
     }
 
     #[test]
