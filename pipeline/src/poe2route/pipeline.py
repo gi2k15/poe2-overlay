@@ -110,7 +110,8 @@ def run_pipeline(
         summary.regenerated = todo
         return RunResult(False, False, summary, [])
 
-    assert client is not None, "client é obrigatório fora do dry-run"
+    if client is None:
+        raise RuntimeError("cliente do Claude ausente fora do dry-run")
     sample = current is None or current.get("generatedAt") == SAMPLE
     approved_acts = {} if sample else {a["act"]: a for a in current.get("acts", [])}
     area_names = {r["id"]: r["name"] for r in rows}
@@ -147,6 +148,9 @@ def run_pipeline(
             break
         except WriterError as e:
             summary.failed[act] = str(e)
+            continue
+        except (KeyError, TypeError) as e:
+            summary.failed[act] = f"rascunho malformado: {type(e).__name__} {e}"
             continue
         errs = [i for i in issues if i.level == "error"]
         if errs:

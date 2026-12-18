@@ -23,12 +23,16 @@ def _fetcher(root, cfg) -> Fetcher:
     return Fetcher(paths.cache_dir(root) / "http", cfg.user_agent)
 
 
-def _run(args) -> int:
+def _build_deps(root, cfg, dry_run: bool):
+    """Fetcher e cliente do Claude; os testes substituem esta função."""
+    client = None if dry_run else AnthropicClient(cfg.refusal_fallback)
+    return _fetcher(root, cfg), client
+
+
+def _run(args, acts: set[int]) -> int:
     root = paths.repo_root()
     cfg = load_config(root / "pipeline" / "config.yaml")
-    fetcher = _fetcher(root, cfg)
-    client = None if args.dry_run else AnthropicClient(cfg.refusal_fallback)
-    acts = {int(x) for x in args.acts.split(",") if x.strip()} if args.acts else set()
+    fetcher, client = _build_deps(root, cfg, args.dry_run)
     now = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
     try:
         res = run_pipeline(root, cfg, fetcher, client, acts, args.force, args.dry_run, now)
@@ -58,7 +62,11 @@ def _validate(args) -> int:
     root = paths.repo_root()
     cfg = load_config(root / "pipeline" / "config.yaml")
     fetcher = _fetcher(root, cfg)
-    route = json.loads((paths.data_dir(root) / "route.json").read_text(encoding="utf-8"))
+    route_path = paths.data_dir(root) / "route.json"
+    if not route_path.exists():
+        print(f"erro: {route_path} não encontrado; rode `poe2route run` primeiro", file=sys.stderr)
+        return 1
+    route = json.loads(route_path.read_text(encoding="utf-8"))
     if route.get("generatedAt") == SAMPLE:
         print("rota de exemplo; nada a validar")
         return 0
@@ -97,4 +105,10 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("validate", help="valida data/route.json")
     v.add_argument("--offline", action="store_true", help="usa data/areas.json em vez do cache")
     args = ap.parse_args(argv)
-    return _run(args) if args.cmd == "run" else _validate(args)
+    if args.cmd == "validate":
+        return _validate(args)
+    try:
+        acts = {int(x) for x in args.acts.split(",") if x.strip()} if args.acts else set()
+    except ValueError:
+        ap.error(f"--acts inválido: {args.acts!r}; use inteiros separados por vírgula, ex.: 1,3")
+    return _run(args, acts)

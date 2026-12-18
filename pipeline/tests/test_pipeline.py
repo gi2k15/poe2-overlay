@@ -145,6 +145,52 @@ def test_failed_act_keeps_previous_version(env):
     assert list(res.summary.failed) == [1] and "max_tokens" in res.summary.failed[1]
     assert (env / "data/route.json").read_bytes() == before
     assert 1 not in load_state(env / "pipeline/state/state.json").acts
+    body = (env / "pipeline/out/pr-body.md").read_text(encoding="utf-8")
+    assert "max_tokens" in body
+
+
+def test_malformed_draft_fails_only_that_act(env):
+    before = (env / "data/route.json").read_bytes()
+    urls = URLS[1]
+    fake = FakeClient([
+        search_block_resp(urls, stop="pause_turn"),
+        record_resp([fact("Fato um inventado.", urls), fact("Fato dois inventado.", urls)], stop="tool_use"),
+        text_resp("fim", stop="end_turn"),
+        text_resp("{}", stop="end_turn"),
+    ])
+    res = run(env, make_fetcher(env), fake, {1})
+    assert 1 in res.summary.failed and "rascunho malformado" in res.summary.failed[1]
+    assert (env / "data/route.json").read_bytes() == before
+
+
+def test_cli_acts_not_integer_is_clean_error(env, capsys):
+    with pytest.raises(SystemExit) as e:
+        main(["run", "--acts", "x"])
+    assert e.value.code == 2
+    assert "--acts" in capsys.readouterr().err
+
+
+def test_cli_validate_without_route_exits_1(env, capsys):
+    (env / "data/route.json").unlink()
+    assert main(["validate"]) == 1
+    assert "route.json" in capsys.readouterr().err
+
+
+def test_cli_run_fetch_error_exits_2(env, monkeypatch, capsys):
+    import poe2route.cli as cli
+    monkeypatch.setattr(cli, "_build_deps", lambda root, cfg, dry: (make_fetcher(root, fail_wiki=True), FakeClient([])))
+    assert main(["run", "--acts", "1"]) == 2
+    assert "erro de coleta" in capsys.readouterr().err
+
+
+def test_cli_run_success_writes_github_output(env, monkeypatch, tmp_path, capsys):
+    import poe2route.cli as cli
+    gh = tmp_path / "gh_output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(gh))
+    monkeypatch.setattr(cli, "_build_deps", lambda root, cfg, dry: (make_fetcher(root), fake_for_act1()))
+    assert main(["run", "--acts", "1"]) == 0
+    text = gh.read_text()
+    assert "changed=true" in text and "large=true" in text
 
 
 def test_old_act_failing_new_rules_is_warning(env):
