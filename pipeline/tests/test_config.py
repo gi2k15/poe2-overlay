@@ -5,9 +5,7 @@ from poe2route.sources import load_sources
 
 def test_config_defaults():
     c = load_config()
-    assert c.models["research"] == "claude-sonnet-5-5" and c.budget_usd_per_run == 5.0
-    assert c.web_search["tool_type"] == "web_search_20250305"
-    assert "domistae.github.io" in c.web_search["blocked_domains"]
+    assert c.user_agent.startswith("poe2-overlay-pipeline/")
 
 
 def test_sources_have_license_and_domain():

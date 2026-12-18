@@ -1,8 +1,13 @@
 """areas.json e grupos de cobertura a partir do world_areas do RePoE."""
+import json
 import re
 from dataclasses import dataclass
+from pathlib import Path
+
+from .fetch import FetchError, Fetcher
 
 REPOE_INDEX_URL = "https://repoe-fork.github.io/poe2/"
+WORLD_URL = "https://repoe-fork.github.io/poe2/world_areas.json"
 
 _TITLE_RE = re.compile(r"<title>RePoE - PoE2 version ([^<]+?)</title>")
 
@@ -65,3 +70,21 @@ def coverage_groups(world: dict) -> dict[int, list[AreaGroup]]:
     for groups in out.values():
         groups.sort(key=lambda g: natural_key(g.canonical))
     return out
+
+
+def dump_json(data) -> str:
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
+def areas_command(fetcher: Fetcher, areas_path: Path, dry_run: bool) -> tuple[str, list[dict]]:
+    """Baixa o RePoE, grava areas.json (salvo em dry-run) e devolve (versão, linhas)."""
+    world = fetcher.get_json(WORLD_URL)
+    try:
+        version = game_version(fetcher.get_text(REPOE_INDEX_URL))
+    except ValueError as e:
+        raise FetchError(f"índice do RePoE inesperado: {e}") from e
+    rows = build_areas(world)
+    if not dry_run:
+        areas_path.parent.mkdir(parents=True, exist_ok=True)
+        areas_path.write_text(dump_json(rows), encoding="utf-8")
+    return version, rows

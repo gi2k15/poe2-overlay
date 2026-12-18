@@ -1,37 +1,9 @@
-"""Resolução de fontes e montagem incremental da rota."""
+"""Utilitários de montagem da rota (ids alternativos e montagem incremental)."""
 from __future__ import annotations
 
 import copy
-import re
 
 from .areas import AreaGroup
-from .research import Fact
-from .writer import WriterError
-
-_FACT_ID = re.compile(r"F\d+-\d+$")
-
-
-def resolve_sources(draft: dict, facts: list[Fact], registry) -> dict:
-    by_id = {f.id: f for f in facts}
-
-    def resolve(items: list[str]) -> list[str]:
-        out: list[str] = []
-        for s in items:
-            if _FACT_ID.match(s):
-                if s not in by_id:
-                    raise WriterError(f"id de fato inexistente: {s}")
-                new = by_id[s].urls
-            else:
-                new = [s]
-            out += [u for u in new if u not in out]
-        return out
-
-    res = copy.deepcopy(draft)
-    for z in res["zones"]:
-        for item in [*z.get("steps", []), *z.get("tips", [])]:
-            item["sources"] = resolve(item["sources"])
-    return res
-
 
 def add_alt_ids(zones: list[dict], groups: list[AreaGroup]) -> list[dict]:
     canon: dict[str, AreaGroup] = {m: g for g in groups if len(g.members) > 1 for m in g.members}

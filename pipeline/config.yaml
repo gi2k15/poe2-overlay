@@ -1,19 +1,1 @@
-models: {research: "claude-sonnet-5-5", writer: "claude-sonnet-5-5"}
-max_tokens: {research: 16000, writer: 32000}
-effort: {research: "medium", writer: "medium"}
-web_search:
-  tool_type: "web_search_20250305"
-  max_uses: 15
-  blocked_domains: ["domistae.github.io"]
-max_research_turns: 8
-budget_usd_per_run: 5.0
-estimated_usd_per_act: 0.8
-# US$ por MTok; cache_read do Haiku = 10% da entrada (como no Opus); a confirmar na página de preços
-prices:
-  "claude-sonnet-5-5": {input: 2.0, output: 10.0, cache_read: 0.10}
-  "claude-opus-5-5": {input: 4.0, output: 20.0, cache_read: 0.20}
-  "claude-haiku-5-5": {input: 0.10, output: 0.50, cache_read: 0.01}
-web_search_usd_per_1000: 10.0
-refusal_fallback: true
-large_diff: {lines: 80, ratio: 0.3}
 user_agent: "poe2-overlay-pipeline/0.1 (+https://github.com/gi2k15/poe2-overlay)"

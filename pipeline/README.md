@@ -1,7 +1,14 @@
+# pipeline
 
-## Códigos de saída de `poe2route run`
+Utilitários determinísticos (sem LLM). A rota `data/route.json` é escrita à mão;
+as notas de pesquisa ficam em `pipeline/state/facts/act-N.json` (lista de
+`{id, statement, kind, area, urls}`), e toda URL citada num passo deve aparecer nelas.
 
-- 0: sucesso (inclui o caso de haver mudança com alguns atos falhos; o PR registra as falhas).
-- 1: erros de validação da rota.
-- 2: falha de coleta (rede, resposta inválida, índice do RePoE inesperado).
-- 3: houve atos com falha e nenhuma mudança foi gerada (sem PR); o job fica vermelho.
+- `poe2route areas [--dry-run]`: baixa o RePoE e grava `data/areas.json`.
+- `poe2route validate [--offline] [--acts 1,2]`: valida a rota (schema, cobertura, recompensas, marcações, fontes, cópia literal).
+
+## Códigos de saída
+
+- 0: sucesso (avisos não falham).
+- 1: erros de validação, ou `data/route.json` ausente.
+- 2: falha de coleta (rede, resposta inválida) ou argumento inválido.

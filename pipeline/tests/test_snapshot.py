@@ -7,7 +7,6 @@ import httpx
 from poe2route.fetch import Fetcher
 from poe2route.snapshot import ActBundle, collect_bundles, normalize, part_hashes, repoe_part
 from poe2route.sources import Source
-from poe2route.state import ActState, State, acts_to_regenerate, load_state, save_state
 
 FIX = Path(__file__).parent / "fixtures"
 W = json.loads((FIX / "world_areas.min.json").read_text(encoding="utf-8"))
@@ -58,25 +57,3 @@ def test_domistae_only_for_listed_acts(tmp_path):
     bundles = collect_bundles(_fetcher(tmp_path, Counter()), SRC, W)
     assert "domistae" in bundles[1].parts and "domistae" not in bundles[5].parts
     assert bundles[1].corpus["domistae"] == bundles[1].parts["domistae"]
-
-
-def test_acts_to_regenerate_rules():
-    st = State({1: ActState({"repoe": "a"}, "1", "t", "m"), 2: ActState({"repoe": "b"}, "1", "t", "m")})
-    h = {1: {"repoe": "a"}, 2: {"repoe": "X"}, 3: {"repoe": "c"}}
-    assert acts_to_regenerate(st, h, "1", set()) == [2, 3]
-    assert acts_to_regenerate(st, h, "1", {1}) == [1, 2, 3]
-    assert acts_to_regenerate(st, h, "2", set()) == [1, 2, 3]
-    st.acts[1] = ActState({"repoe": "a"}, "2", "t", "m")
-    assert acts_to_regenerate(st, h, "2", set()) == [2, 3]
-
-
-def test_state_roundtrip(tmp_path):
-    p = tmp_path / "s" / "state.json"
-    st = State({2: ActState({"repoe": "b"}, "1", "t", "m"), 1: ActState({}, "1", "t", "m")})
-    save_state(st, p)
-    assert '"1"' in p.read_text()
-    assert load_state(p) == st
-
-
-def test_missing_state_file_is_empty(tmp_path):
-    assert load_state(tmp_path / "nope.json").acts == {}
