@@ -1,0 +1,52 @@
+html,
+body {
+  background: #141414;
+}
+
+.completo {
+  --op: 1;
+  border-radius: 0;
+}
+
+section.ato-sec h2 {
+  margin: 12px 0 4px;
+  font-size: 1.2em;
+}
+
+details.visita {
+  margin: 4px 0;
+  padding-left: 6px;
+  border-left: 3px solid transparent;
+}
+
+details.visita.atual {
+  border-left-color: var(--quest);
+}
+
+details.visita summary {
+  cursor: pointer;
+  color: var(--area);
+}
+
+details.visita summary .nivel-area {
+  margin-left: 8px;
+  color: var(--opcional);
+  font-size: 12px;
+}
+
+details.visita.feita summary {
+  color: var(--feito);
+}
+
+.dica-clique {
+  color: var(--opcional);
+  font-size: 12px;
+}
+
+li[data-step] {
+  cursor: pointer;
+}
+
+li[data-step]:hover {
+  background: #ffffff0d;
+}
