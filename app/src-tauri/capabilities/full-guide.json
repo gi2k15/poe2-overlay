@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "full-guide",
+  "description": "Permissões da janela do guia completo",
+  "windows": ["full-guide"],
+  "permissions": ["core:default"]
+}

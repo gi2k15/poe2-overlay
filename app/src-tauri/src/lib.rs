@@ -1,6 +1,7 @@
 pub mod config;
 pub mod core;
 pub mod full_guide;
+mod full_window;
 mod hotkeys;
 pub mod log;
 mod paths;
@@ -11,6 +12,8 @@ mod watcher;
 
 use crate::config::{load_config, save_config};
 use crate::core::{AppCore, Effect, Snapshot};
+use crate::full_guide::FullGuide;
+use crate::full_window::{create_full_guide_window, FULL_GUIDE};
 use crate::hotkeys::{bindings, HotkeyAction, EXIT_EDIT_KEY};
 use crate::paths::{config_path, progress_path};
 use crate::route::load_embedded;
@@ -22,6 +25,7 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 const MARGIN: f64 = 24.0;
 const GUIDE: &str = "guide";
+pub(crate) const GUIDE_TITLE: &str = "poe2-overlay";
 
 /// Atalho efetivo da ação `ToggleEdit` (já com o fallback de `bindings`), usado no flush do Esc.
 struct EditShortcut(Option<Shortcut>);
@@ -55,8 +59,12 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
     for effect in effects {
         match effect {
             Effect::EmitView => {
-                let view = lock_core(app).view();
+                let (view, full) = {
+                    let core = lock_core(app);
+                    (core.view(), core.full_guide())
+                };
                 let _ = app.emit_to(GUIDE, "guide-view", view);
+                let _ = app.emit_to(FULL_GUIDE, "full-guide", full);
             }
             Effect::SaveProgress => {
                 let (progress, writable) = {
@@ -95,8 +103,7 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                 let _ = app.emit_to(GUIDE, "visible", visible);
             }
             Effect::SetEditMode(on) => set_edit_mode(app, on),
-            // Preenchido na Tarefa 6.
-            Effect::ToggleFullGuide => {}
+            Effect::ToggleFullGuide => full_window::toggle_full_guide(app),
         }
     }
 }
@@ -204,9 +211,21 @@ fn select_character(app: AppHandle, name: String) {
     run_effects(&app, effects);
 }
 
+#[tauri::command]
+fn get_full_guide(core: tauri::State<Mutex<AppCore>>) -> FullGuide {
+    core.lock().unwrap_or_else(|e| e.into_inner()).full_guide()
+}
+
+#[tauri::command]
+fn goto_step(app: AppHandle, visit: usize, step: usize) -> Result<(), String> {
+    let effects = lock_core(&app).goto_step(visit, step)?;
+    run_effects(&app, effects);
+    Ok(())
+}
+
 fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<()> {
     let window = WebviewWindowBuilder::new(app, GUIDE, WebviewUrl::App("index.html".into()))
-        .title("poe2-overlay")
+        .title(GUIDE_TITLE)
         .transparent(true)
         .decorations(false)
         .always_on_top(true)
@@ -268,7 +287,10 @@ fn register_hotkeys(app: &AppHandle, list: Vec<(Shortcut, HotkeyAction)>, mut wa
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![get_snapshot, set_appearance, select_character])
+        .invoke_handler(tauri::generate_handler![get_snapshot, set_appearance, select_character,
+            get_full_guide,
+            goto_step
+        ])
         .setup(|app| {
             let handle = app.handle().clone();
             let (config, config_warning) = load_config(&config_path());
@@ -290,6 +312,7 @@ pub fn run() {
             app.manage(EscKey { lock: Mutex::new(()), registered: AtomicBool::new(false) });
             app.manage(Mutex::new(core));
             create_window(&handle, &guide)?;
+            create_full_guide_window(&handle)?;
             register_hotkeys(&handle, list, Vec::new());
             watcher::spawn_watcher(handle);
             Ok(())
