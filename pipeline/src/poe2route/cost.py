@@ -20,13 +20,13 @@ class CostMeter:
             p = self.cfg.prices[model]
         except KeyError:
             raise KeyError(f"preço do modelo {model} ausente em config.yaml") from None
-        inp = usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0)
+        inp = (usage.get("input_tokens") or 0) + (usage.get("cache_creation_input_tokens") or 0)
         cost = (
             inp * p["input"]
-            + usage.get("output_tokens", 0) * p["output"]
-            + usage.get("cache_read_input_tokens", 0) * p["cache_read"]
+            + (usage.get("output_tokens") or 0) * p["output"]
+            + (usage.get("cache_read_input_tokens") or 0) * p["cache_read"]
         ) / 1_000_000
-        n = (usage.get("server_tool_use") or {}).get("web_search_requests", 0)
+        n = (usage.get("server_tool_use") or {}).get("web_search_requests") or 0
         cost += n * self.cfg.web_search_usd_per_1000 / 1000
         self.searches += n
         self.total += cost
