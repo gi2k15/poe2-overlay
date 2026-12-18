@@ -26,10 +26,10 @@
 
 **Ato 1 feito:** `data/route.json` tem só o Ato 1 (20 visitas, 5 recompensas permanentes, 5 áreas Conquerors e `G1_10` em `excluded`), validado online sem erros nem avisos. Fontes: poe2wiki, Maxroll e poe2db (Destructoid, Overgear, Mobalytics, game8 dão 403 ao leitor). **Falta revisar no jogo.**
 
-**Guia completo (design aprovado em 18/12):** `docs/superpowers/specs/2026-12-18-guia-completo-design.md` (janela normal F8 com a rota inteira; clicar num passo move a posição; atenção à regra do KWin, que casa a mesma classe e tiraria o foco da janela nova). Falta o plano de implementação, a escrever numa sessão nova com Opus (skill writing-plans).
+**Guia completo (design aprovado em 18/12):** `docs/superpowers/specs/2026-12-18-guia-completo-design.md` (janela normal F8 com a rota inteira; clicar num passo move a posição; atenção à regra do KWin, que casa a mesma classe e tiraria o foco da janela nova). Plano aprovado: `docs/superpowers/plans/2026-12-18-guia-completo.md` (7 tarefas; a 7 é manual: regra do KWin passa a casar também o título exato `poe2-overlay`, teste com o jogo). Execução por subagentes (implementador + revisor por tarefa) numa sessão com Sonnet.
 
 **Próximos passos:**
-0. Escrever o plano do Guia completo e executá-lo.
+0. Executar o plano do Guia completo (subagent-driven-development).
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
 2. Atos 2–6 (um por vez): pesquisar, escrever, `uv run --project pipeline poe2route validate --acts N`. Atos 5–6 não têm tabela de recompensas na wiki (aviso esperado).
 3. Layouts: os dois autores (Path of Levelling 2 e Lolcohol) autorizaram o uso das imagens dos Atos 1–4 (17/12). Confirmar o texto de crédito e se ficam no repositório ou são baixadas.
