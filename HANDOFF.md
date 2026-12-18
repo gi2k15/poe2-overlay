@@ -24,7 +24,7 @@
 
 **Próximos passos:**
 1. Conferir (teste manual do Bruno): o hover no slider e no select do modo edição não apaga mais o overlay. Persistência e posição padrão já foram conferidas.
-2. Revisar e enviar o pedido de permissão dos layouts (Apêndice A do plano).
+2. Layouts: os dois autores (do Path of Levelling 2 e o Lolcohol) já autorizaram o uso das imagens dos Atos 1–4, segundo o Bruno (17/12/2026). Não é preciso enviar o Apêndice A. Antes de incluir as imagens, confirmar com o Bruno o texto de crédito combinado e se elas ficam no repositório ou são baixadas do site.
 3. Planos das fases 3 (pipeline), 4 (data loader), 5 (janela mapa) e 6 (empacotamento).
 
 **Como rodar:**
