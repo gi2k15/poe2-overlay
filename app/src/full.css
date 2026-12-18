@@ -50,3 +50,15 @@ li[data-step] {
 li[data-step]:hover {
   background: #ffffff0d;
 }
+
+/* O número do passo atual não pode vazar sobre a faixa da visita (o li.atual do overlay usa margem negativa). */
+.completo li.atual {
+  margin-left: 0;
+  padding-left: 4px;
+  border-left: 0;
+}
+
+.completo li.atual::marker {
+  color: var(--quest);
+  font-weight: bold;
+}
