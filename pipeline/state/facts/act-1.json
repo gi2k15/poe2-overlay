@@ -1,0 +1,150 @@
+[
+  {
+    "id": "F1-1",
+    "statement": "The Riverbank: chefe The Bloated Miller, missão Reaching Clearfell; sem waypoint.",
+    "kind": "boss",
+    "area": "The Riverbank",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_1",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-2",
+    "statement": "Clearfell: Beira of the Rotten Pack dá +10% de resistência a frio.",
+    "kind": "reward",
+    "area": "Clearfell",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-3",
+    "statement": "Mud Burrow: sem waypoint; The Devourer e a missão Treacherous Ground são opcionais.",
+    "kind": "optional",
+    "area": "Mud Burrow",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Quest",
+      "https://www.poe2wiki.net/wiki/Act_1",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-4",
+    "statement": "The Grelwood: Secrets in the Dark leva a The Red Vale; The Brambleghast é opcional.",
+    "kind": "quest",
+    "area": "The Grelwood",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Quest",
+      "https://www.poe2wiki.net/wiki/Act_1",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F1-5",
+    "statement": "The Red Vale: três obeliscos de ferrugem e The Rust King; Renly dá as Runed Spikes.",
+    "kind": "quest",
+    "area": "The Red Vale",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_1",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-6",
+    "statement": "Na Tree of Souls (The Grelwood), as Runed Spikes abrem o caminho para The Grim Tangle.",
+    "kind": "quest",
+    "area": "The Grelwood",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-7",
+    "statement": "The Grim Tangle: The Rotten Druid é opcional; a zona leva ao Cemetery of the Eternals.",
+    "kind": "boss",
+    "area": "The Grim Tangle",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_1",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-8",
+    "statement": "Cemetery of the Eternals: duas tumbas (Asinia, Draven) dão as peças do portão de Lachlann.",
+    "kind": "quest",
+    "area": "Cemetery of the Eternals",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Quest",
+      "https://www.poe2wiki.net/wiki/Act_1",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-9",
+    "statement": "Hunting Grounds: The Crowbell dá +2 pontos de passiva do Weapon Set.",
+    "kind": "reward",
+    "area": "Hunting Grounds",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-10",
+    "statement": "Freythorn: The King in the Mists dá +30 Spirit; Ominous Altars é opcional.",
+    "kind": "reward",
+    "area": "Freythorn",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://www.poe2wiki.net/wiki/Quest",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-11",
+    "statement": "Ogham Farmlands: The Lost Lute (opcional) dá +2 pontos de passiva do Weapon Set.",
+    "kind": "reward",
+    "area": "Ogham Farmlands",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://www.poe2wiki.net/wiki/Quest",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-12",
+    "statement": "Ogham Village: The Executioner; Finding the Forge é opcional.",
+    "kind": "boss",
+    "area": "Ogham Village",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Quest",
+      "https://www.poe2wiki.net/wiki/Act_1",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-13",
+    "statement": "Ogham Manor: Candlemass dá +20 de vida máxima; Count Geonor encerra o ato.",
+    "kind": "reward",
+    "area": "Ogham Manor",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://www.poe2wiki.net/wiki/Act_1",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  }
+]

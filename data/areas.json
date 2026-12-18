@@ -1,7 +1,1234 @@
 [
-  { "id": "G1_1", "name": "The Riverbank", "act": 1, "level": 1, "isTown": false, "hasWaypoint": false },
-  { "id": "G1_town", "name": "Clearfell Encampment", "act": 1, "level": 15, "isTown": true, "hasWaypoint": true },
-  { "id": "G1_2", "name": "Clearfell", "act": 1, "level": 2, "isTown": false, "hasWaypoint": true },
-  { "id": "G1_3", "name": "Mud Burrow", "act": 1, "level": 3, "isTown": false, "hasWaypoint": false },
-  { "id": "G1_4", "name": "The Grelwood", "act": 1, "level": 4, "isTown": false, "hasWaypoint": true }
+  {
+    "id": "Conquerors_ForestCamp",
+    "name": "Forest Outpost",
+    "act": 1,
+    "level": 5,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_NobleCemetery",
+    "name": "Crimson Cemetery",
+    "act": 1,
+    "level": 8,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Prison",
+    "name": "Ogham Prison",
+    "act": 1,
+    "level": 15,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Village_Defence",
+    "name": "Threatened Village",
+    "act": 1,
+    "level": 13,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Village_Offense",
+    "name": "Corrupted Hamlet",
+    "act": 1,
+    "level": 7,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "ExpeditionSubArea_Kalguur_Act1",
+    "name": "Lost Catacombs",
+    "act": 1,
+    "level": 12,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G1_1",
+    "name": "The Riverbank",
+    "act": 1,
+    "level": 1,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G1_2",
+    "name": "Clearfell",
+    "act": 1,
+    "level": 2,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_3",
+    "name": "Mud Burrow",
+    "act": 1,
+    "level": 3,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G1_4",
+    "name": "The Grelwood",
+    "act": 1,
+    "level": 4,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_5",
+    "name": "The Red Vale",
+    "act": 1,
+    "level": 5,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_6",
+    "name": "The Grim Tangle",
+    "act": 1,
+    "level": 6,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_7",
+    "name": "Cemetery of the Eternals",
+    "act": 1,
+    "level": 7,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_8",
+    "name": "Mausoleum of the Praetor",
+    "act": 1,
+    "level": 8,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_9",
+    "name": "Tomb of the Consort",
+    "act": 1,
+    "level": 8,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_10",
+    "name": "Root Hollow",
+    "act": 1,
+    "level": 15,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G1_11",
+    "name": "Hunting Grounds",
+    "act": 1,
+    "level": 10,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_12",
+    "name": "Freythorn",
+    "act": 1,
+    "level": 11,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_13_1",
+    "name": "Ogham Farmlands",
+    "act": 1,
+    "level": 12,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_13_2",
+    "name": "Ogham Village",
+    "act": 1,
+    "level": 13,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_14",
+    "name": "The Manor Ramparts",
+    "act": 1,
+    "level": 14,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_15",
+    "name": "Ogham Manor",
+    "act": 1,
+    "level": 15,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G1_town",
+    "name": "Clearfell Encampment",
+    "act": 1,
+    "level": 15,
+    "isTown": true,
+    "hasWaypoint": true
+  },
+  {
+    "id": "Abyss_Hub",
+    "name": "The Well of Souls",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "Abyss_Intro",
+    "name": "Lightless Passage",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "Conquerors_Caravan",
+    "name": "Bandit Caravan",
+    "act": 2,
+    "level": 20,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_FaridunGates",
+    "name": "Fortified Gate",
+    "act": 2,
+    "level": 23,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_FaridunQimah",
+    "name": "Arid Reservoir",
+    "act": 2,
+    "level": 32,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_SerpentClan",
+    "name": "Serpent Clan Stronghold",
+    "act": 2,
+    "level": 24,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_WaterTemple",
+    "name": "Sacred Temple",
+    "act": 2,
+    "level": 28,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "ExpeditionSubArea_Kalguur_Act2",
+    "name": "Skull of the Titan",
+    "act": 2,
+    "level": 28,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_1",
+    "name": "Vastiri Outskirts",
+    "act": 2,
+    "level": 16,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_2",
+    "name": "Traitor's Passage",
+    "act": 2,
+    "level": 19,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_3",
+    "name": "The Halani Gates",
+    "act": 2,
+    "level": 20,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_3a",
+    "name": "The Halani Gates",
+    "act": 2,
+    "level": 20,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G2_3s",
+    "name": "The Halani Gates",
+    "act": 2,
+    "level": 20,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G2_4_1",
+    "name": "Keth",
+    "act": 2,
+    "level": 21,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_4_2",
+    "name": "The Lost City",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_4_3",
+    "name": "Buried Shrines",
+    "act": 2,
+    "level": 23,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_5_1",
+    "name": "Mastodon Badlands",
+    "act": 2,
+    "level": 21,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_5_2",
+    "name": "The Bone Pits",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_6",
+    "name": "Valley of the Titans",
+    "act": 2,
+    "level": 21,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_7",
+    "name": "The Titan Grotto",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_8",
+    "name": "Deshar",
+    "act": 2,
+    "level": 28,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_8a",
+    "name": "Deshar",
+    "act": 2,
+    "level": 28,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G2_9_1",
+    "name": "Path of Mourning",
+    "act": 2,
+    "level": 29,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_9_2",
+    "name": "The Spires of Deshar",
+    "act": 2,
+    "level": 30,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_10_1",
+    "name": "Mawdun Quarry",
+    "act": 2,
+    "level": 17,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_10_2",
+    "name": "Mawdun Mine",
+    "act": 2,
+    "level": 18,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_11",
+    "name": "The Dreadnought's Wake",
+    "act": 2,
+    "level": 30,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_12",
+    "name": "Dreadnought",
+    "act": 2,
+    "level": 31,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_13",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G2_town",
+    "name": "The Ardura Caravan",
+    "act": 2,
+    "level": 32,
+    "isTown": true,
+    "hasWaypoint": true
+  },
+  {
+    "id": "Sanctum_1",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_1_Foyer_1",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_1_Foyer_2",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_1_Foyer_3",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_2",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_2_Foyer_1",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_2_Foyer_2",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_2_Foyer_3",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_3",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_3_Foyer_1",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_3_Foyer_2",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_3_Foyer_3",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_4",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_4_Foyer_1",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_4_Foyer_2",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Sanctum_4_Foyer_3",
+    "name": "Trial of the Sekhemas",
+    "act": 2,
+    "level": 22,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Carver",
+    "name": "Azak Village",
+    "act": 3,
+    "level": 38,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Picts_Ritual",
+    "name": "Menacing Ritual Site",
+    "act": 3,
+    "level": 40,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Picts_Village",
+    "name": "Foreboding Village",
+    "act": 3,
+    "level": 44,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Picts_Village2",
+    "name": "Foreboding Village",
+    "act": 3,
+    "level": 44,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Ziggurat",
+    "name": "Imperilled Encampment",
+    "act": 3,
+    "level": 35,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "ExpeditionSubArea_Kalguur_Act3",
+    "name": "Mystic Refuge",
+    "act": 3,
+    "level": 35,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_1",
+    "name": "Sandswept Marsh",
+    "act": 3,
+    "level": 33,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_2_1",
+    "name": "Infested Barrens",
+    "act": 3,
+    "level": 35,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_2_2",
+    "name": "The Matlan Waterways",
+    "act": 3,
+    "level": 39,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_3",
+    "name": "Jungle Ruins",
+    "act": 3,
+    "level": 34,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_4",
+    "name": "The Venom Crypts",
+    "act": 3,
+    "level": 35,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_5",
+    "name": "Chimeral Wetlands",
+    "act": 3,
+    "level": 36,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_6_1",
+    "name": "Jiquani's Machinarium",
+    "act": 3,
+    "level": 37,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_6_2",
+    "name": "Jiquani's Sanctum",
+    "act": 3,
+    "level": 38,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_7",
+    "name": "The Azak Bog",
+    "act": 3,
+    "level": 40,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_8",
+    "name": "The Drowned City",
+    "act": 3,
+    "level": 40,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_9",
+    "name": "The Molten Vault",
+    "act": 3,
+    "level": 41,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_10",
+    "name": "The Trial of Chaos",
+    "act": 3,
+    "level": 38,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G3_10_Airlock",
+    "name": "The Temple of Chaos",
+    "act": 3,
+    "level": 38,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_11",
+    "name": "Apex of Filth",
+    "act": 3,
+    "level": 41,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_12",
+    "name": "Temple of Kopec",
+    "act": 3,
+    "level": 42,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G3_14",
+    "name": "Utzaal",
+    "act": 3,
+    "level": 43,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_15",
+    "name": "Library of Kamasa",
+    "act": 3,
+    "level": 43,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_16",
+    "name": "Aggorat",
+    "act": 3,
+    "level": 44,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_17",
+    "name": "The Black Chambers",
+    "act": 3,
+    "level": 45,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G3_town",
+    "name": "Ziggurat Encampment",
+    "act": 3,
+    "level": 44,
+    "isTown": true,
+    "hasWaypoint": true
+  },
+  {
+    "id": "Conquerors_GoblinCamp",
+    "name": "Kinfolk Bestiary",
+    "act": 4,
+    "level": 47,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Karui_Defence",
+    "name": "Embattled Tribe",
+    "act": 4,
+    "level": 47,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Karui_Offence",
+    "name": "Raider Village",
+    "act": 4,
+    "level": 47,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_LostMen_Ritual",
+    "name": "Lost Men Ritual Site",
+    "act": 4,
+    "level": 47,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "ExpeditionSubArea_Kalguur_Act4",
+    "name": "Deserted Post",
+    "act": 4,
+    "level": 53,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G4_1_1",
+    "name": "Isle of Kin",
+    "act": 4,
+    "level": 46,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_1_2",
+    "name": "Volcanic Warrens",
+    "act": 4,
+    "level": 47,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_2_1",
+    "name": "Kedge Bay",
+    "act": 4,
+    "level": 46,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_2_2",
+    "name": "Journey's End",
+    "act": 4,
+    "level": 47,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_3_1",
+    "name": "Whakapanu Island",
+    "act": 4,
+    "level": 46,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_3_2",
+    "name": "Singing Caverns",
+    "act": 4,
+    "level": 47,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_4_1",
+    "name": "Eye of Hinekora",
+    "act": 4,
+    "level": 46,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_4_2",
+    "name": "Halls of the Dead",
+    "act": 4,
+    "level": 47,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_4_3",
+    "name": "Trial of the Ancestors",
+    "act": 4,
+    "level": 51,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_5_1",
+    "name": "Abandoned Prison",
+    "act": 4,
+    "level": 46,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_5_2",
+    "name": "Solitary Confinement",
+    "act": 4,
+    "level": 47,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_7",
+    "name": "Shrike Island",
+    "act": 4,
+    "level": 46,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_8a",
+    "name": "Arastas",
+    "act": 4,
+    "level": 52,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_8b",
+    "name": "Arastas",
+    "act": 4,
+    "level": 52,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_9_",
+    "name": "Isle of Decay",
+    "act": 4,
+    "level": 53,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_10",
+    "name": "The Excavation",
+    "act": 4,
+    "level": 52,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_11_1a",
+    "name": "Ngakanu",
+    "act": 4,
+    "level": 53,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_11_1b",
+    "name": "Ngakanu",
+    "act": 4,
+    "level": 53,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_11_2",
+    "name": "Heart of the Tribe",
+    "act": 4,
+    "level": 53,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_13",
+    "name": "Plunder's Point",
+    "act": 4,
+    "level": 53,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_14",
+    "name": "Brinerot Cove",
+    "act": 4,
+    "level": 53,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G4_town",
+    "name": "Kingsmarch",
+    "act": 4,
+    "level": 53,
+    "isTown": true,
+    "hasWaypoint": true
+  },
+  {
+    "id": "Conquerors_Docks",
+    "name": "Twilight Watchtower",
+    "act": 5,
+    "level": 60,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_EstateSiege",
+    "name": "Garrisoned Estate",
+    "act": 5,
+    "level": 58,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Lighthouse",
+    "name": "Twilight Watchtower",
+    "act": 5,
+    "level": 57,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Lighthouse2",
+    "name": "Twilight Watchtower",
+    "act": 5,
+    "level": 60,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_QuarryCamp",
+    "name": "Enslavement Quarry",
+    "act": 5,
+    "level": 55,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "Conquerors_Temples",
+    "name": "Heretical Temple",
+    "act": 5,
+    "level": 60,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G5_1",
+    "name": "Oriath Harbour",
+    "act": 5,
+    "level": 54,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_2",
+    "name": "Slums of Theopolis",
+    "act": 5,
+    "level": 54,
+    "isTown": false,
+    "hasWaypoint": false
+  },
+  {
+    "id": "G5_3_1",
+    "name": "The Cisterns",
+    "act": 5,
+    "level": 55,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_4",
+    "name": "Den of Pleasure",
+    "act": 5,
+    "level": 59,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_5",
+    "name": "Plaza of Patrons",
+    "act": 5,
+    "level": 55,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_6",
+    "name": "The Grand Arena",
+    "act": 5,
+    "level": 56,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_7",
+    "name": "Eternal Pantheon",
+    "act": 5,
+    "level": 56,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_8_1",
+    "name": "The Hallowed Tombs",
+    "act": 5,
+    "level": 56,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_8_2",
+    "name": "Blighted Crypt",
+    "act": 5,
+    "level": 58,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_9",
+    "name": "Gardens of Cecilia",
+    "act": 5,
+    "level": 57,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_10",
+    "name": "Fallen Estates",
+    "act": 5,
+    "level": 57,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_11",
+    "name": "Estate of the High Templar",
+    "act": 5,
+    "level": 58,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_12",
+    "name": "The Undercroft",
+    "act": 5,
+    "level": 58,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_13",
+    "name": "Cradle of the Nine",
+    "act": 5,
+    "level": 59,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_14",
+    "name": "The Procession Hall",
+    "act": 5,
+    "level": 59,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_15",
+    "name": "Noble Terraces",
+    "act": 5,
+    "level": 60,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_16",
+    "name": "Square of the Saviour",
+    "act": 5,
+    "level": 60,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G5_town",
+    "name": "The Hideaway",
+    "act": 5,
+    "level": 60,
+    "isTown": true,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G6_1",
+    "name": "Corrupted Expanse",
+    "act": 6,
+    "level": 61,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G6_2",
+    "name": "Asala's Dream",
+    "act": 6,
+    "level": 61,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G6_3",
+    "name": "Doryani's Dream",
+    "act": 6,
+    "level": 61,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G6_4",
+    "name": "Tavakai's Dream",
+    "act": 6,
+    "level": 61,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G6_5",
+    "name": "Oriana's Dream",
+    "act": 6,
+    "level": 63,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G6_6_1",
+    "name": "Domain of the Beast",
+    "act": 6,
+    "level": 64,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G6_6_2",
+    "name": "Nexus of Nightmare",
+    "act": 6,
+    "level": 64,
+    "isTown": false,
+    "hasWaypoint": true
+  },
+  {
+    "id": "G6_town",
+    "name": "All That Remains",
+    "act": 6,
+    "level": 64,
+    "isTown": true,
+    "hasWaypoint": true
+  }
 ]

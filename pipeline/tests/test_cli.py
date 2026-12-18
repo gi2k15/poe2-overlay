@@ -103,6 +103,7 @@ def test_validate_without_route_exits_1(env, capsys):
 
 
 def test_validate_sample_route_is_noop(env, capsys):
+    shutil.copy(REPO / "app/src-tauri/tests/fixtures/route-sample.json", env / "data/route.json")
     assert main(["validate", "--offline"]) == 0
     assert "rota de exemplo" in capsys.readouterr().out
 

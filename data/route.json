@@ -1,8 +1,19 @@
 {
-  "gameVersion": "1.0.x",
-  "generatedAt": "exemplo-manual",
+  "gameVersion": "1.0.0.5.2",
+  "generatedAt": "2026-12-18T00:00:00Z",
   "sources": [
-    { "id": "exemplo", "name": "exemplo manual (substituir pelo pipeline)", "url": "", "license": "n/a" }
+    {
+      "id": "repoe",
+      "name": "RePoE (dados do jogo)",
+      "url": "https://repoe-fork.github.io/poe2/world_areas.json",
+      "license": "MIT (repoe-fork/repoe); dados do jogo © Grinding Gear Games, usados só como fatos"
+    },
+    {
+      "id": "web",
+      "name": "guias públicos (links em cada passo)",
+      "url": "",
+      "license": "só fatos, reescritos; links guardados"
+    }
   ],
   "acts": [
     {
@@ -12,47 +23,678 @@
           "areaId": "G1_1",
           "skippable": false,
           "steps": [
-            { "text": "(exemplo) Você começa em {area:The Riverbank}.", "kind": "info", "optional": false, "sources": ["exemplo"] },
-            { "text": "Siga para {area:Clearfell}.", "kind": "move", "optional": false, "sources": ["exemplo"] }
-          ],
-          "tips": [
-            { "text": "{dica:Exemplo} Esta rota é só uma demonstração do formato.", "kind": "info", "sources": ["exemplo"] }
+            {
+              "text": "Abra o baú grande no meio de {area:The Riverbank} e pegue a primeira Uncut Skill Gem.",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Bloated Miller} e conclua {quest:Reaching Clearfell}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/Act_1"
+              ]
+            },
+            {
+              "text": "Siga para {area:Clearfell}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
           ]
         },
         {
           "areaId": "G1_2",
           "skippable": false,
           "steps": [
-            { "text": "(exemplo) Pegue o waypoint de {area:Clearfell}.", "kind": "waypoint", "optional": false, "sources": ["exemplo"] },
-            { "text": "Entre em {area:Mud Burrow}.", "kind": "move", "optional": false, "sources": ["exemplo"] },
-            { "text": "Explore a região e fale com o NPC da {quest:missão de exemplo}.", "kind": "quest", "optional": true, "sources": ["exemplo"] }
+            {
+              "text": "Ative o waypoint de {area:Clearfell}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Beira of the Rotten Pack} e use o item que ela solta.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+10% de resistência a frio} (permanente).",
+              "kind": "buff",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Entre em {area:Mud Burrow} só se quiser a gema extra.",
+              "kind": "move",
+              "optional": true,
+              "sources": [
+                "repoe"
+              ]
+            }
           ]
         },
         {
           "areaId": "G1_3",
-          "skippable": false,
+          "skippable": true,
           "steps": [
-            { "text": "(exemplo) Derrote o {boss:chefe de exemplo} no fim da área.", "kind": "boss", "optional": false, "sources": ["exemplo"] },
-            { "text": "Volte para {area:Clearfell}.", "kind": "move", "optional": false, "sources": ["exemplo"] }
+            {
+              "text": "Faça {quest:Treacherous Ground}: rende uma Uncut Support Gem.",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/Quest"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Devourer}.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_1",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Volte a pé para {area:Clearfell}: não há waypoint aqui.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
           ]
         },
         {
           "areaId": "G1_2",
           "skippable": false,
           "steps": [
-            { "text": "(exemplo) Entregue a {quest:missão de exemplo}.", "kind": "quest", "optional": false, "sources": ["exemplo"] },
-            { "text": "Siga para {area:The Grelwood}.", "kind": "move", "optional": false, "sources": ["exemplo"] }
+            {
+              "text": "Siga para {area:The Grelwood}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
           ]
         },
         {
           "areaId": "G1_4",
           "skippable": false,
           "steps": [
-            { "text": "(exemplo) Pegue o waypoint de {area:The Grelwood}.", "kind": "waypoint", "optional": false, "sources": ["exemplo"] },
-            { "text": "{dica:Exemplo} Fim da rota de demonstração.", "kind": "info", "optional": false, "sources": ["exemplo"] }
+            {
+              "text": "Ative o waypoint de {area:The Grelwood}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Red Vale}, parte de {quest:Secrets in the Dark}.",
+              "kind": "quest",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Quest",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Brambleghast} se quiser.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_1",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_5",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Red Vale}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Ative os três obeliscos de ferrugem e mate {boss:The Rust King}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_1",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Volte à cidade e fale com Renly para pegar as Runed Spikes.",
+              "kind": "quest",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Volte para {area:The Grelwood}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_4",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Na Tree of Souls, chame Una e crave as Runed Spikes nos três Runic Seals.",
+              "kind": "quest",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Grim Tangle}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_6",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Grim Tangle}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Rotten Druid} se quiser: rende uma Uncut Support Gem.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_1",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Atravesse a zona estreita até {area:Cemetery of the Eternals}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_7",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Cemetery of the Eternals}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga {quest:Sorrow Among Stones}: ache as duas tumbas; a ordem é livre.",
+              "kind": "quest",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Quest",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Entre em {area:Tomb of the Consort}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_9",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Tomb of the Consort}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Asinia, the Praetor's Consort} e pegue a peça-chave da tumba.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_1",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Volte para {area:Cemetery of the Eternals}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_7",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Entre em {area:Mausoleum of the Praetor}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_8",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Mausoleum of the Praetor}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Draven, the Eternal Praetor} e pegue a segunda peça-chave.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_1",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Volte para {area:Cemetery of the Eternals}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_7",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Com as duas peças, abra o portão perto de Lachlann e mate {boss:Lachlann of Endless Lament}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_1",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Siga para {area:Hunting Grounds}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_11",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Hunting Grounds}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Crowbell}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+2 pontos de passiva do Weapon Set}.",
+              "kind": "buff",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Faça {area:Freythorn} antes de seguir adiante.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_12",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Freythorn}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Cumpra os três Ritual Altars de {quest:Ominous Altars}, depois o altar maior.",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Quest",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Mate {boss:The King in the Mists}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+30 de Spirit} (permanente).",
+              "kind": "buff",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Volte para {area:Hunting Grounds}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_11",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Siga para {area:Ogham Farmlands}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_13_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Ogham Farmlands}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Ache o alaúde de Una na cabana e entregue-o na cidade ({quest:The Lost Lute}).",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+2 pontos de passiva do Weapon Set}.",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Siga para {area:Ogham Village}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_13_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Ogham Village}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Executioner}, parte de {quest:The Trail of Corruption}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Quest",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Entregue as Renly's Smithing Tools para liberar o Salvage Bench ({quest:Finding the Forge}).",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Quest",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Manor Ramparts}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_14",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Manor Ramparts}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Ogham Manor}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G1_15",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Ogham Manor}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Candlemass, the Living Rite} no primeiro andar.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+20 de vida máxima} (permanente).",
+              "kind": "buff",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            },
+            {
+              "text": "Suba ao último andar e mate {boss:Count Geonor}: ele encerra o Ato 1.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_1",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
+              ]
+            }
           ]
         }
       ]
+    }
+  ],
+  "excluded": [
+    {
+      "act": 1,
+      "areaId": "Conquerors_ForestCamp",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 1 por enquanto."
+    },
+    {
+      "act": 1,
+      "areaId": "Conquerors_NobleCemetery",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 1 por enquanto."
+    },
+    {
+      "act": 1,
+      "areaId": "Conquerors_Prison",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 1 por enquanto."
+    },
+    {
+      "act": 1,
+      "areaId": "Conquerors_Village_Defence",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 1 por enquanto."
+    },
+    {
+      "act": 1,
+      "areaId": "Conquerors_Village_Offense",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 1 por enquanto."
+    },
+    {
+      "act": 1,
+      "areaId": "G1_10",
+      "reason": "Área sem objetivo na rota principal; não consta na progressão da wiki."
     }
   ]
 }

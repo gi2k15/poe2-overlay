@@ -22,19 +22,22 @@
 
 **Estado atual:** todo o código está pronto, revisado e na `main`. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho. Outro achado do teste: com a janela transparente e o WebKit sem DMA-BUF, um repaint parcial (hover de slider/select, caret) apaga o resto da janela. `app/src/repaint.ts` força um repaint total no mesmo quadro de cada evento de ponteiro, foco ou input (camada `#repaint-layer`), e o caret do campo de fonte fica invisível.
 
-**Fase 3, pipeline (18/12, Tasks 1–14 feitas e na `main`):** `pipeline/` (Python, uv, pacote `poe2route`) gera `data/areas.json` (RePoE, sem LLM) e `data/route.json` (Atos 1–6, Claude Sonnet 5.5 em duas chamadas por ato: pesquisa com web search + redação estruturada). Só regenera atos cuja fonte mudou; valida (schema, cobertura, recompensas, marcações, ≥2 domínios e ≥1 URL de fato, cópia literal); teto de US$ 5 por execução. Contrato em `contract/` (+ `altAreaIds` no app). Workflows: `ci.yml` e `route-pipeline.yml` (diária 06:17 UTC + manual; PR na branch `route/auto`). 132 testes Python, 77 Rust. Saída da CLI: 1 erros, 2 falha de fonte, 3 falhas de ato sem mudança. `data/` ainda tem a rota de exemplo.
+**Rumo novo (18/12): sem API do Claude.** A API exige créditos pagos à parte do plano Pro, então o pipeline LLM foi removido (`272ebc6`). A rota (`data/route.json`) agora é escrita localmente pelo Claude Code (pesquisa na web + dados do RePoE/wiki) e o Bruno sobe pelo GitHub. O `pipeline/` ficou só determinístico: `poe2route areas` gera `data/areas.json` (RePoE, versão 1.0.0.5.2, já gerado) e `poe2route validate [--acts 1,2] [--offline]` confere a rota (schema, cobertura de áreas, recompensas da wiki, marcações, ≥2 domínios e ≥1 URL de fato, cópia literal). Notas de pesquisa: `pipeline/state/facts/act-N.json` (as URLs citadas num passo precisam estar ali). Sem workflow de geração; `ci.yml` testa pipeline e app.
+
+**Ato 1 feito:** `data/route.json` tem só o Ato 1 (20 visitas, 5 recompensas permanentes, 5 áreas Conquerors e `G1_10` em `excluded`), validado online sem erros nem avisos. Fontes: poe2wiki, Maxroll e poe2db (Destructoid, Overgear, Mobalytics, game8 dão 403 ao leitor). **Falta revisar no jogo.**
 
 **Próximos passos:**
-1. **Task 15 (precisa do Bruno):** `gh secret set ANTHROPIC_API_KEY --repo gi2k15/poe2-overlay`; `gh api -X PUT repos/gi2k15/poe2-overlay/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true`; depois `gh workflow run route-pipeline.yml -f force=true` e `gh run watch`. Conferir: `web_search_20250305` aceito pelo sonnet-5-5, reenvio do `content`, `fallbacks`, custo/duração por ato (ajustar `estimated_usd_per_act`), fatos descartados. Não editar a rota à mão: ajustar prompt (subir `PROMPT_VERSION`) ou validador. Atualizar este HANDOFF e o spec ("Decisões do plano da Fase 3") ao fim.
-2. Layouts: os dois autores (Path of Levelling 2 e Lolcohol) autorizaram o uso das imagens dos Atos 1–4 (17/12). Antes, confirmar o texto de crédito e se ficam no repositório ou são baixadas.
-3. Planos das fases 4 (data loader; remapear o progresso por `areaId` ao trocar de rota), 5 (janela mapa) e 6 (empacotamento).
-4. Pendências menores: `excluded` do rascunho sem checagem de id/ato; e-mail do autor em `pipeline/pyproject.toml` (repo público); `{boss:…}` não validado.
+1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
+2. Atos 2–6 (um por vez): pesquisar, escrever, `uv run --project pipeline poe2route validate --acts N`. Atos 5–6 não têm tabela de recompensas na wiki (aviso esperado).
+3. Layouts: os dois autores (Path of Levelling 2 e Lolcohol) autorizaram o uso das imagens dos Atos 1–4 (17/12). Confirmar o texto de crédito e se ficam no repositório ou são baixadas.
+4. Fases 4 (data loader; remapear o progresso por `areaId` ao trocar de rota), 5 (janela mapa) e 6 (empacotamento).
+5. Limpeza menor: os docs do plano da Fase 3 (`docs/superpowers/plans/2026-12-17-pipeline-rota.md`) descrevem o pipeline com LLM, hoje obsoleto; e-mail do autor em `pipeline/pyproject.toml`.
 
 **Como rodar:**
 - Instalar: `pnpm --dir app install`
 - Abrir o app: `cd app && pnpm tauri dev`. O `main.rs` já define `GDK_BACKEND=x11` e `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 - Testes: `cargo test --manifest-path app/src-tauri/Cargo.toml`, `pnpm --dir app vitest run` e `uv run --project pipeline pytest pipeline/tests -q`
-- Pipeline sem chave: `uv run --project pipeline poe2route run --dry-run`
+- Pipeline: `uv run --project pipeline poe2route areas` e `... validate`
 - Config: `~/.config/poe2-overlay/config.toml`. Use `log_path` se a descoberta pela Steam falhar.
 - Progresso: `~/.local/state/poe2-overlay/progress.json`
 - Em outra máquina: recriar a regra do KWin.
