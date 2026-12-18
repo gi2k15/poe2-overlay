@@ -1,4 +1,8 @@
-"""CLI: poe2route run | validate."""
+"""CLI: poe2route run | validate.
+
+Códigos de saída de `run`: 0 sucesso; 1 erros de validação; 2 falha de coleta;
+3 houve atos com falha e nada mudou (sem PR), para o job ficar vermelho.
+"""
 from __future__ import annotations
 
 import argparse
@@ -50,7 +54,14 @@ def _run(args, acts: set[int]) -> int:
     if gh:
         with open(gh, "a", encoding="utf-8") as f:
             f.write(f"changed={str(res.changed).lower()}\nlarge={str(res.large).lower()}\n")
-    return 1 if res.errors else 0
+    if res.errors:
+        return 1
+    if res.summary.failed and not res.changed:
+        atos = ", ".join(str(a) for a in sorted(res.summary.failed))
+        print(f"falha em {len(res.summary.failed)} ato(s) ({atos}) e nenhuma mudança gerada; veja pipeline/out/pr-body.md",
+              file=sys.stderr)
+        return 3
+    return 0
 
 
 def _cached_json(fetcher: Fetcher, url: str, params: dict | None = None):

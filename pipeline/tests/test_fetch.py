@@ -58,3 +58,10 @@ def test_get_text_404_raises(tmp_path):
 def test_get_json(tmp_path):
     f = make(tmp_path, lambda r: httpx.Response(200, json={"a": 1}))
     assert f.get_json("https://x.test/j", {"q": 1}) == {"a": 1}
+
+
+def test_get_json_invalid_raises_and_clears_cache(tmp_path):
+    f = make(tmp_path, lambda r: httpx.Response(200, text="<html>não é json"))
+    with pytest.raises(FetchError, match="JSON"):
+        f.get_json("https://x.test/j")
+    assert f.cached_text("https://x.test/j") is None

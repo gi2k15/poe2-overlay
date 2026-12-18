@@ -135,3 +135,13 @@ def test_assemble_keeps_excluded_of_copied_acts():
     r = assemble_route(prev, {2: new_act2}, reg, "v", "t")
     assert {"act": 1, "areaId": "X", "reason": "r"} in r["excluded"]
     assert all(e["areaId"] != "Old" for e in r["excluded"])
+
+
+def test_resolve_sources_keeps_urls_verbatim():
+    z = resolve_sources(draft_with(["https://old.example/a", "F1-1", "wiki"]), facts, reg)
+    assert step0(z)["sources"] == ["https://old.example/a", "https://a.com/1", "https://b.com/2", "wiki"]
+
+
+def test_add_alt_ids_normalizes_non_canonical_area():
+    z = add_alt_ids([{"areaId": "G2_3a"}], groups2)
+    assert z[0]["areaId"] == "G2_3" and z[0]["altAreaIds"] == ["G2_3a", "G2_3s"]

@@ -1,6 +1,6 @@
 """Prompts do pipeline (em inglês). Aumente PROMPT_VERSION a cada mudança de prompt ou de schema de saída."""
 
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "2"
 
 RESEARCH_SYSTEM = """\
 You research campaign facts for a Path of Exile 2 leveling overlay. You will be given an act number, its areas, \
@@ -37,5 +37,8 @@ is always a `canonical` from the coverage groups.
 A reward from the wiki table cites `wiki` and one fact. A tip cites at least 2 facts. Never invent an id.
 6. Use only the facts and data provided; do not copy text from guides.
 7. If `approvedAct` is present, reproduce WITHOUT any change every visit and step whose facts are still valid. \
-Change only what a new or different fact requires, and do not rewrite for style.
+Change only what a new or different fact requires, and do not rewrite for style. \
+In `approvedAct`, the entries of `sources` are already-verified URLs (plus registry ids): when you reproduce an \
+unchanged step or tip, copy its URLs verbatim into `sources` (together with the registry ids). For new or changed \
+content, cite fact ids as in rule 5.
 """

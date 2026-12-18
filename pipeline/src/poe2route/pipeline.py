@@ -5,13 +5,15 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import anthropic
+
 from . import paths
 from .areas import REPOE_INDEX_URL, build_areas, coverage_groups, game_version
 from .assemble import add_alt_ids, assemble_route, resolve_sources
 from .config import Config
-from .cost import BudgetExceeded, CostMeter
+from .cost import BudgetExceeded, CostMeter, PriceError
 from .diffreport import RunSummary, diff_act, is_large, render_pr_body
-from .fetch import Fetcher
+from .fetch import FetchError, Fetcher
 from .llm import LLMClient
 from .prompts import PROMPT_VERSION
 from .research import Fact, research_act
@@ -54,6 +56,21 @@ def _fact_dict(f: Fact) -> dict:
     return {"id": f.id, "statement": f.statement, "kind": f.kind, "area": f.area, "urls": f.urls}
 
 
+def merge_facts(act: int, new: list[dict], old: list[dict]) -> list[dict]:
+    """Novos fatos primeiro; antigos cujo conjunto de URLs não reaparece, com ids renumerados."""
+    seen = {frozenset(f["urls"]) for f in new}
+    out = list(new)
+    n = len(new)
+    for f in old:
+        key = frozenset(f["urls"])
+        if key in seen:
+            continue
+        seen.add(key)
+        n += 1
+        out.append({**f, "id": f"F{act}-{n}"})
+    return out
+
+
 def _fmt(issues: list[Issue]) -> str:
     lines = ["# Relatório do validador", ""]
     lines += [f"- {i.level} [{i.where}] {i.message}" for i in issues] or ["Nenhuma ocorrência."]
@@ -90,7 +107,10 @@ def run_pipeline(
 
     # 2. coleta (FetchError propaga antes de qualquer chamada ao Claude ou escrita)
     world = fetcher.get_json(WORLD_URL)
-    version = game_version(fetcher.get_text(REPOE_INDEX_URL))
+    try:
+        version = game_version(fetcher.get_text(REPOE_INDEX_URL))
+    except ValueError as e:
+        raise FetchError(f"índice do RePoE inesperado: {e}") from e
     bundles = collect_bundles(fetcher, sources, world)
 
     # 3. o que regenerar
@@ -137,7 +157,7 @@ def run_pipeline(
             )
             draft = resolve_sources(draft, res.facts, sources)
             draft["zones"] = add_alt_ids(draft["zones"], groups.get(act, []))
-            fdicts = [_fact_dict(f) for f in res.facts]
+            fdicts = merge_facts(act, [_fact_dict(f) for f in res.facts], stored_facts.get(act, []))
             single = assemble_route(None, {act: draft}, sources, version, now)
             issues = validate_route(
                 single, rows, groups, {act: bundle.rewards}, {act: fdicts}, sources,
@@ -146,8 +166,13 @@ def run_pipeline(
         except BudgetExceeded:
             summary.deferred = list(todo[idx:])
             break
+        except PriceError:
+            raise
         except WriterError as e:
             summary.failed[act] = str(e)
+            continue
+        except anthropic.APIError as e:
+            summary.failed[act] = f"erro da API do Claude ({type(e).__name__}): {e}"
             continue
         except (KeyError, TypeError) as e:
             summary.failed[act] = f"rascunho malformado: {type(e).__name__} {e}"
@@ -174,7 +199,7 @@ def run_pipeline(
     if new_acts:
         route = assemble_route(None if sample else current, new_acts, sources, version, now)
         facts_all = {**stored_facts, **new_facts}
-        corpus = {n: bundles[n].corpus for n in new_acts}
+        corpus = {n: b.corpus for n, b in bundles.items()}
         issues = validate_route(route, rows, groups, rewards, facts_all, sources, corpus)
         for i in issues:
             if i.level == "error" and (i.act is None or i.act in new_acts):

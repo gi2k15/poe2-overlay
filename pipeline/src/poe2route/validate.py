@@ -139,10 +139,18 @@ def validate_route(
                         issues.append(Issue("error", n, where, f"fonte {s} não está no registro"))
                     elif _is_url(s):
                         urls_in_act.append((where, s))
+                    elif registry[s].acts and n not in registry[s].acts:
+                        issues.append(Issue("error", n, where, f"{s} não cobre o ato {n}"))
                 doms = source_domains(srcs, registry)
                 authoritative = is_step and any(
                     item["kind"] in registry[s].authoritative_for for s in srcs if s in registry
                 )
+                is_move = is_step and item["kind"] in ("move", "waypoint")
+                if not is_move and not any(_is_url(s) for s in srcs):
+                    issues.append(Issue(
+                        "error", n, where,
+                        "é preciso ao menos uma fonte com URL (ids do registro sozinhos não bastam)",
+                    ))
                 if len(doms) < 2 and not authoritative:
                     issues.append(Issue(
                         "error", n, where,

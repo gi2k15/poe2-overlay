@@ -57,3 +57,16 @@ def test_fake_client_records_and_exhausts():
 
 def test_anthropic_client_reads_key_from_env_only():
     assert "api_key=" not in inspect.getsource(llm)
+
+
+def test_price_by_longest_prefix():
+    m = CostMeter(cfg)
+    c = m.add("claude-sonnet-5-5-20261201", {"input_tokens": 1_000_000, "output_tokens": 0})
+    assert c == pytest.approx(2.0)
+
+
+def test_unknown_model_raises_price_error():
+    from poe2route.cost import PriceError
+    with pytest.raises(PriceError, match="claude-x"):
+        CostMeter(cfg).add("claude-x", {"input_tokens": 1})
+    assert issubclass(PriceError, KeyError)

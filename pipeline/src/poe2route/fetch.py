@@ -60,7 +60,12 @@ class Fetcher:
         raise FetchError(f"{url}: falhou após {ATTEMPTS} tentativas ({last})")
 
     def get_json(self, url: str, params: dict | None = None) -> Any:
-        return json.loads(self.get_text(url, params))
+        text = self.get_text(url, params)
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError as exc:
+            self._cache_path(url, params).unlink(missing_ok=True)
+            raise FetchError(f"{url}: resposta não é JSON válido ({exc})") from exc
 
     def cached_text(self, url: str, params: dict | None = None) -> str | None:
         path = self._cache_path(url, params)

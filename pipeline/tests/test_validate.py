@@ -218,3 +218,28 @@ def test_source_domains():
     )
     assert s == {"repoe-fork.github.io", "poe2wiki.net", "github.com/foo", "github.com/foo"}
     assert Issue("error", None, "x", "y").act is None
+
+
+def test_ids_only_sources_without_url_is_error():
+    r = set_step(valid, 0, 1, 0, kind="buff", sources=["wiki", "repoe"])
+    assert errors_with(run(r), "ao menos uma fonte com URL")
+
+
+def test_tip_ids_only_without_url_is_error():
+    r = copy.deepcopy(valid)
+    r["acts"][0]["zones"][1]["tips"][0]["sources"] = ["wiki", "repoe"]
+    assert errors_with(run(r), "ao menos uma fonte com URL")
+
+
+def test_move_with_repoe_does_not_need_url():
+    assert not errors_with(run(set_step(valid, 0, 0, 0, kind="waypoint", sources=["repoe"])), "URL")
+
+
+def test_domistae_must_cover_the_act():
+    import dataclasses
+    reg = {**REGISTRY, "domistae": dataclasses.replace(REGISTRY["domistae"], acts=[2])}
+    r = set_step(valid, 0, 1, 0, kind="quest", sources=["domistae", "https://a.example/x"])
+    issues = validate_route(r, ROWS, GROUPS, REWARDS, FACTS, reg, {})
+    assert errors_with(issues, "domistae não cobre o ato 1")
+    r2 = set_step(valid, 0, 1, 0, kind="quest", sources=["domistae", "https://a.example/x"])
+    assert not errors_with(run(r2), "não cobre")

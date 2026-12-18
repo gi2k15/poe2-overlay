@@ -83,7 +83,7 @@ def test_budget_exceeded_propagates():
 
 def test_normalize_url_and_prompts():
     assert normalize_url("HTTPS://A.com/x/#frag") == "https://a.com/x"
-    assert PROMPT_VERSION == "1" and "record_facts" in RESEARCH_SYSTEM and "1.0" in RESEARCH_SYSTEM
+    assert PROMPT_VERSION == "2" and "record_facts" in RESEARCH_SYSTEM and "1.0" in RESEARCH_SYSTEM
     assert "approvedAct" in WRITER_SYSTEM
     s = RECORD_FACTS_TOOL["input_schema"]
     assert s["additionalProperties"] is False

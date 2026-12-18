@@ -34,12 +34,14 @@ def resolve_sources(draft: dict, facts: list[Fact], registry) -> dict:
 
 
 def add_alt_ids(zones: list[dict], groups: list[AreaGroup]) -> list[dict]:
-    alts = {g.canonical: [m for m in g.members if m != g.canonical] for g in groups if len(g.members) > 1}
+    canon: dict[str, AreaGroup] = {m: g for g in groups if len(g.members) > 1 for m in g.members}
     out = []
     for z in zones:
         z = dict(z)
-        if z["areaId"] in alts:
-            z["altAreaIds"] = list(alts[z["areaId"]])
+        g = canon.get(z["areaId"])
+        if g is not None:
+            z["areaId"] = g.canonical
+            z["altAreaIds"] = [m for m in g.members if m != g.canonical]
         out.append(z)
     return out
 

@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Pular se já houver PR aberto
         id: guard
@@ -63,6 +65,10 @@ jobs:
           if [ -n "$ACTS" ]; then args+=(--acts "$ACTS"); fi
           if [ -n "$FORCE" ]; then args+=(--force); fi
           uv run --project pipeline --frozen poe2route run "${args[@]}"
+
+      - name: Resumo da execução
+        if: always() && steps.guard.outputs.skip != 'true'
+        run: cat pipeline/out/pr-body.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Relatório da falha
         if: failure()

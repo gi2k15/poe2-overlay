@@ -8,6 +8,13 @@ class BudgetExceeded(Exception):
     pass
 
 
+class PriceError(KeyError):
+    """Modelo sem preço em config.yaml; não é erro de rascunho e deve interromper a execução."""
+
+    def __str__(self) -> str:
+        return str(self.args[0]) if self.args else ""
+
+
 class CostMeter:
     def __init__(self, cfg: Config):
         self.cfg = cfg
@@ -15,11 +22,17 @@ class CostMeter:
         self.per_act: dict[int, float] = {}
         self.searches = 0
 
+    def _price(self, model: str) -> dict:
+        prices = self.cfg.prices
+        if model in prices:
+            return prices[model]
+        matches = [k for k in prices if model.startswith(k)]
+        if not matches:
+            raise PriceError(f"preço do modelo {model} ausente em config.yaml")
+        return prices[max(matches, key=len)]
+
     def add(self, model: str, usage: dict, act: int | None = None) -> float:
-        try:
-            p = self.cfg.prices[model]
-        except KeyError:
-            raise KeyError(f"preço do modelo {model} ausente em config.yaml") from None
+        p = self._price(model)
         inp = (usage.get("input_tokens") or 0) + (usage.get("cache_creation_input_tokens") or 0)
         cost = (
             inp * p["input"]

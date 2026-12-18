@@ -233,3 +233,101 @@ def test_cli_validate_reports_errors(env, capsys):
     route["acts"][0]["zones"][0]["steps"][0]["text"] = "Vá para {area:Lugar Inexistente}."
     (env / "data/route.json").write_text(json.dumps(route, ensure_ascii=False))
     assert main(["validate", "--offline"]) == 1
+
+
+class FailFirstClient:
+    """Levanta erro de API na primeira chamada e depois delega ao FakeClient."""
+
+    def __init__(self, exc, responses):
+        self.exc = exc
+        self.fake = FakeClient(responses)
+        self.failed = False
+
+    def create(self, **params):
+        if not self.failed:
+            self.failed = True
+            raise self.exc
+        return self.fake.create(**params)
+
+
+def _api_error():
+    import anthropic
+    return anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"))
+
+
+def test_api_error_fails_only_that_act(env):
+    client = FailFirstClient(_api_error(), fake_for_act(2))
+    res = run(env, make_fetcher(env), client, {1, 2})
+    assert list(res.summary.failed) == [1] and "API" in res.summary.failed[1]
+    assert res.changed and res.summary.regenerated == [2]
+    assert [a["act"] for a in json.loads((env / "data/route.json").read_text())["acts"]] == [2]
+    assert (env / "pipeline/state/facts/act-2.json").exists()
+
+
+def test_missing_price_propagates(env):
+    from poe2route.cost import PriceError
+    cfg = dataclasses.replace(cfg_of(env), prices={"outro-modelo": {"input": 1, "output": 1, "cache_read": 1}})
+    with pytest.raises(PriceError, match="claude-sonnet-5-5"):
+        run(env, make_fetcher(env), fake_for_act1(), {1}, cfg=cfg)
+
+
+def test_cli_exit_3_when_failed_and_unchanged(env, monkeypatch, capsys):
+    import poe2route.cli as cli
+    # primeira execução grava areas.json; a segunda só falha
+    run(env, make_fetcher(env), FakeClient(fake_for_act(1, writer_stop="max_tokens")), {1})
+    monkeypatch.setattr(
+        cli, "_build_deps",
+        lambda root, cfg, dry: (make_fetcher(root), FakeClient(fake_for_act(1, writer_stop="max_tokens"))),
+    )
+    assert main(["run", "--acts", "1"]) == 3
+    assert "nenhuma mudança" in capsys.readouterr().err
+
+
+def test_cli_exit_0_when_failed_but_changed(env, monkeypatch):
+    import poe2route.cli as cli
+    client = FailFirstClient(_api_error(), fake_for_act(2))
+    monkeypatch.setattr(cli, "_build_deps", lambda root, cfg, dry: (make_fetcher(root), client))
+    assert main(["run", "--acts", "1,2"]) == 0
+
+
+def test_game_version_missing_is_fetch_error(env):
+    def handler(req):
+        if "repoe-fork.github.io" in str(req.url) and not str(req.url).endswith(".json"):
+            return httpx.Response(200, text="<html></html>")
+        return httpx.Response(200, json=WORLD)
+    f = Fetcher(env / "pipeline/.cache/http", "t", transport=httpx.MockTransport(handler), sleep=lambda s: None)
+    with pytest.raises(FetchError, match="RePoE"):
+        run(env, f, FakeClient([]), {1})
+
+
+def test_budget_runs_out_mid_run(env):
+    cfg = dataclasses.replace(cfg_of(env), budget_usd_per_run=0.81, estimated_usd_per_act=0.8)
+    res = run(env, make_fetcher(env), FakeClient(fake_for_act(1)), {1, 2}, cfg=cfg)
+    assert res.summary.regenerated == [1] and res.summary.deferred == [2]
+    route = json.loads((env / "data/route.json").read_text())
+    assert [a["act"] for a in route["acts"]] == [1]
+    assert (env / "pipeline/state/facts/act-1.json").exists()
+    assert not (env / "pipeline/state/facts/act-2.json").exists()
+
+
+def test_regenerate_approved_act_keeps_old_urls(env):
+    f = make_fetcher(env)
+    run(env, f, fake_for_act1(), {1})
+    old_facts = json.loads((env / "pipeline/state/facts/act-1.json").read_text())
+    new_urls = ["https://d.example/w", "https://e.example/v"]
+    draft = draft_for(1)
+    # o redator reproduz as URLs antigas e cita um fato novo por id
+    draft["zones"][1]["steps"][0]["sources"] = ["wiki", "https://a.example/x", "F1-1"]
+    client = FakeClient([
+        search_block_resp(new_urls, stop="pause_turn"),
+        record_resp([fact("Fato novo inventado.", new_urls)], stop="tool_use"),
+        text_resp("fim", stop="end_turn"),
+        text_resp(json.dumps(draft), stop="end_turn"),
+    ])
+    res = run(env, f, client, {1}, force=True, now="2026-12-18T00:00:00Z")
+    assert not res.summary.failed and not res.errors and res.changed
+    facts = json.loads((env / "pipeline/state/facts/act-1.json").read_text())
+    urls = {u for x in facts for u in x["urls"]}
+    assert set(new_urls) <= urls and {u for x in old_facts for u in x["urls"]} <= urls
+    ids = [x["id"] for x in facts]
+    assert len(ids) == len(set(ids))
