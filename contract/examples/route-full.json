@@ -1,0 +1,30 @@
+{
+  "gameVersion": "0.4",
+  "generatedAt": "2026-01-01",
+  "sources": [{ "id": "x", "name": "Fonte X", "url": "http://x", "license": "MIT" }],
+  "acts": [
+    {
+      "act": 1,
+      "zones": [
+        {
+          "areaId": "G1_1",
+          "skippable": false,
+          "steps": [{ "text": "Siga para a próxima área.", "kind": "move", "optional": false, "sources": ["x"] }],
+          "tips": [{ "text": "Venda itens extras na cidade.", "kind": "vendor", "sources": ["x"] }]
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "zones": [
+        {
+          "areaId": "G2_3",
+          "skippable": true,
+          "steps": [{ "text": "Explore a área e pegue o waypoint.", "kind": "waypoint", "optional": true, "sources": ["x"] }],
+          "altAreaIds": ["G2_3a", "G2_3s"]
+        }
+      ]
+    }
+  ],
+  "excluded": [{ "act": 2, "areaId": "G2_9", "reason": "Área sem relevância para a rota." }]
+}

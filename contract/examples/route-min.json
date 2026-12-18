@@ -1,0 +1,17 @@
+{
+  "gameVersion": "0.4",
+  "generatedAt": "2026-01-01",
+  "sources": [{ "id": "x", "name": "Fonte X", "url": "http://x", "license": "MIT" }],
+  "acts": [
+    {
+      "act": 1,
+      "zones": [
+        {
+          "areaId": "G1_1",
+          "skippable": false,
+          "steps": [{ "text": "Siga para a próxima área.", "kind": "move", "optional": false, "sources": ["x"] }]
+        }
+      ]
+    }
+  ]
+}

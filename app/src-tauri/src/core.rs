@@ -190,10 +190,10 @@ impl AppCore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::route::load_embedded;
+    use crate::route::load_sample;
 
     fn core_with(writable: bool) -> AppCore {
-        let (route, areas) = load_embedded();
+        let (route, areas) = load_sample();
         AppCore::new(route, areas, Progress::default(), Config::default(), writable)
     }
     fn core() -> AppCore { core_with(true) }

@@ -34,6 +34,15 @@ pub struct Visit {
     pub steps: Vec<Step>,
     #[serde(default)]
     pub tips: Vec<Tip>,
+    #[serde(default)]
+    pub alt_area_ids: Vec<String>,
+}
+
+impl Visit {
+    /// Verdadeiro se o id é a área principal da visita ou uma de suas variantes.
+    pub fn matches(&self, id: &str) -> bool {
+        self.area_id == id || self.alt_area_ids.iter().any(|a| a == id)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -103,11 +112,21 @@ pub fn load_embedded() -> (Route, Areas) {
 }
 
 #[cfg(test)]
+pub(crate) fn load_sample() -> (Route, Areas) {
+    let route = parse_route(include_str!("../tests/fixtures/route-sample.json")).expect("route-sample.json inválido");
+    let areas = parse_areas(include_str!("../tests/fixtures/areas-sample.json")).expect("areas-sample.json inválido");
+    (route, areas)
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test] fn embedded_data_parses() { let (r, a) = load_embedded(); assert_eq!(r.visits().len(), 5); assert!(a.get("G1_2").is_some()); }
-    #[test] fn every_route_area_exists_in_areas() { let (r, a) = load_embedded(); for (_, v) in r.visits() { assert!(a.get(&v.area_id).is_some(), "{}", v.area_id); } }
-    #[test] fn repeated_area_is_allowed() { let (r, _) = load_embedded(); assert_eq!(r.visits().iter().filter(|(_, v)| v.area_id == "G1_2").count(), 2); }
-    #[test] fn towns_and_hideouts() { let (_, a) = load_embedded(); assert!(a.is_town_or_hideout("G1_town")); assert!(a.is_town_or_hideout("G2_town")); assert!(a.is_town_or_hideout("HideoutShoreline")); assert!(!a.is_town_or_hideout("G1_2")); assert!(!a.is_town_or_hideout("Abyss_Hub")); }
+    #[test] fn sample_data_parses() { let (r, a) = load_sample(); assert_eq!(r.visits().len(), 5); assert!(a.get("G1_2").is_some()); }
+    #[test] fn sample_every_route_area_exists_in_areas() { let (r, a) = load_sample(); for (_, v) in r.visits() { assert!(a.get(&v.area_id).is_some(), "{}", v.area_id); } }
+    #[test] fn sample_repeated_area_is_allowed() { let (r, _) = load_sample(); assert_eq!(r.visits().iter().filter(|(_, v)| v.area_id == "G1_2").count(), 2); }
+    #[test] fn sample_towns_and_hideouts() { let (_, a) = load_sample(); assert!(a.is_town_or_hideout("G1_town")); assert!(a.is_town_or_hideout("G2_town")); assert!(a.is_town_or_hideout("HideoutShoreline")); assert!(!a.is_town_or_hideout("G1_2")); assert!(!a.is_town_or_hideout("Abyss_Hub")); }
+    #[test] fn contract_min_example_parses() { let r = parse_route(include_str!("../../../contract/examples/route-min.json")).unwrap(); assert_eq!(r.visits().len(), 1); assert!(r.visits()[0].1.tips.is_empty()); }
+    #[test] fn contract_full_example_parses_alt_ids() { let r = parse_route(include_str!("../../../contract/examples/route-full.json")).unwrap(); let v = r.visits().into_iter().find(|(_, v)| v.area_id == "G2_3").unwrap().1; assert!(v.matches("G2_3s")); assert!(!v.matches("G2_4_1")); }
+    #[test] fn embedded_data_is_consistent() { let (r, a) = load_embedded(); assert!(!r.acts.is_empty()); for act in &r.acts { assert!(!act.zones.is_empty(), "ato {} vazio", act.act); } for (act, v) in r.visits() { let info = a.get(&v.area_id).unwrap_or_else(|| panic!("{} sem área", v.area_id)); assert_eq!(info.act, act, "{}", v.area_id); for alt in &v.alt_area_ids { assert!(a.get(alt).is_some(), "{alt}"); } } }
 }

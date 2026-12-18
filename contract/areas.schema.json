@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "areas.schema.json",
+  "title": "Áreas do jogo",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "act", "level", "isTown", "hasWaypoint"],
+    "properties": {
+      "id": { "type": "string" },
+      "name": { "type": "string", "minLength": 1 },
+      "act": { "type": "integer", "minimum": 1, "maximum": 6 },
+      "level": { "type": "integer", "minimum": 0 },
+      "isTown": { "type": "boolean" },
+      "hasWaypoint": { "type": "boolean" }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+[
+  { "id": "G1_1", "name": "The Riverbank", "act": 1, "level": 1, "isTown": false, "hasWaypoint": false },
+  { "id": "G1_town", "name": "Clearfell Encampment", "act": 1, "level": 15, "isTown": true, "hasWaypoint": true },
+  { "id": "G1_2", "name": "Clearfell", "act": 1, "level": 2, "isTown": false, "hasWaypoint": true },
+  { "id": "G1_3", "name": "Mud Burrow", "act": 1, "level": 3, "isTown": false, "hasWaypoint": false },
+  { "id": "G1_4", "name": "The Grelwood", "act": 1, "level": 4, "isTown": false, "hasWaypoint": true }
+]

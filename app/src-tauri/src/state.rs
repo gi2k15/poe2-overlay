@@ -99,7 +99,7 @@ impl Tracker {
                     .iter()
                     .enumerate()
                     .skip(from)
-                    .find(|(_, (_, v))| v.area_id == *area_id)
+                    .find(|(_, (_, v))| v.matches(area_id))
                     .map(|(i, _)| i);
                 match found {
                     Some(i) => {
@@ -283,6 +283,19 @@ mod tests {
         let (r, a) = fixture(); let mut t = at(3, 0, &r);
         t.apply(&area_ev("G1_1"), &r, &a); assert_eq!(t.cursor(), c(3, 0));
         assert_eq!(t.view(&r, &a).off_route, Some("The Riverbank".into()));
+    }
+    #[test] fn alt_area_id_moves_cursor_to_visit() {
+        let route = json!({
+            "gameVersion": "0.4", "generatedAt": "2026-01-01",
+            "sources": [{"id": "x", "name": "Fonte X", "url": "http://x", "license": "MIT"}],
+            "acts": [{"act": 2, "zones": [visit("G1_1", 1), {"areaId": "G2_3", "altAreaIds": ["G2_3a"], "skippable": false, "steps": [{"text": "p", "kind": "move", "optional": false, "sources": []}]}]}]
+        });
+        let area = |id: &str, name: &str| json!({"id": id, "name": name, "act": 2, "level": 1, "isTown": false, "hasWaypoint": false});
+        let areas = json!([area("G1_1", "A"), area("G2_3", "B"), area("G2_3a", "B alt")]);
+        let (r, a) = (parse_route(&route.to_string()).unwrap(), parse_areas(&areas.to_string()).unwrap());
+        let mut t = at(0, 0, &r);
+        t.apply(&area_ev("G2_3a"), &r, &a); assert_eq!(t.cursor(), c(1, 0));
+        assert_eq!(t.view(&r, &a).off_route, None);
     }
     #[test] fn unknown_area_is_off_route_by_id() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
