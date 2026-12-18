@@ -1,0 +1,56 @@
+{
+  "gameVersion": "0.0-teste",
+  "generatedAt": "2026-12-17T00:00:00Z",
+  "sources": [
+    {"id": "repoe", "name": "RePoE (dados do jogo)", "url": "https://repoe-fork.github.io/poe2/world_areas.json", "license": "MIT"},
+    {"id": "wiki", "name": "poe2wiki", "url": "https://www.poe2wiki.net", "license": "CC BY-NC-SA 3.0"}
+  ],
+  "acts": [
+    {
+      "act": 1,
+      "zones": [
+        {
+          "areaId": "G1_1",
+          "skippable": false,
+          "steps": [
+            {"text": "Siga a margem do rio até o fim.", "kind": "move", "optional": false, "sources": ["repoe"]},
+            {"text": "Pegue {buff:recompensa inventada} em {area:The Riverbank}", "kind": "buff", "optional": false, "sources": ["wiki", "https://a.example/x"]}
+          ]
+        },
+        {
+          "areaId": "G1_2",
+          "skippable": false,
+          "steps": [
+            {"text": "Mate o chefe → {buff:+10% resistência a frio}", "kind": "buff", "optional": false, "sources": ["wiki", "https://a.example/x"]},
+            {"text": "Entregue a missão ao NPC do acampamento.", "kind": "quest", "optional": false, "sources": ["https://a.example/x", "https://b.example/y"]}
+          ],
+          "tips": [
+            {"text": "Venda o equipamento que não for usar.", "kind": "vendor", "sources": ["https://a.example/x", "https://b.example/y"]}
+          ]
+        },
+        {
+          "areaId": "Conquerors_ForestCamp",
+          "skippable": true,
+          "steps": [
+            {"text": "Ajude o posto avançado se passar por perto.", "kind": "quest", "optional": true, "sources": ["https://a.example/x", "https://b.example/y"]}
+          ]
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "zones": [
+        {
+          "areaId": "G2_3",
+          "altAreaIds": ["G2_3a", "G2_3s"],
+          "skippable": false,
+          "steps": [
+            {"text": "Ative o waypoint.", "kind": "waypoint", "optional": false, "sources": ["repoe"]},
+            {"text": "Abra o portão e pegue {buff:+2 pontos de passiva do conjunto de armas} em {area:The Halani Gates}", "kind": "buff", "optional": false, "sources": ["wiki", "https://b.example/y"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "excluded": []
+}

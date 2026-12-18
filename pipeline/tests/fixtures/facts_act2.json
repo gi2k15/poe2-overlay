@@ -1,0 +1,11 @@
+[
+  {
+    "id": "a2-0",
+    "statement": "fato inventado",
+    "kind": "quest",
+    "area": "x",
+    "urls": [
+      "https://b.example/y"
+    ]
+  }
+]
