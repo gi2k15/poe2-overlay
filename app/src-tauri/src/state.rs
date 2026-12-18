@@ -159,6 +159,30 @@ impl Tracker {
         }
     }
 
+    /// Move a posição para uma visita/passo declarados pelo usuário.
+    /// `Ok(true)` se mudou, `Ok(false)` se já estava lá.
+    pub fn set_cursor(&mut self, cursor: Cursor, route: &Route) -> Result<bool, String> {
+        let visits = route.visits();
+        let valid = visits.get(cursor.visit).is_some_and(|(_, v)| cursor.step < v.steps.len());
+        if !valid {
+            return Err(format!("posição fora da rota: visita {}, passo {}", cursor.visit, cursor.step));
+        }
+        let before = self.cursor();
+        if before == cursor {
+            return Ok(false);
+        }
+        if before.visit != cursor.visit {
+            self.off_route = None;
+            self.area_level = None;
+        }
+        self.cur_mut().cursor = cursor;
+        Ok(true)
+    }
+
+    pub fn character(&self) -> Option<String> {
+        if self.current.is_empty() { None } else { Some(self.current.clone()) }
+    }
+
     pub fn select_character(&mut self, name: &str) -> bool {
         if name == self.current || !self.progress.characters.contains_key(name) {
             return false;
@@ -200,7 +224,7 @@ impl Tracker {
             step_count: steps.len(),
             area_level: self.area_level,
             char_level: self.cur().level,
-            character: if self.current.is_empty() { None } else { Some(self.current.clone()) },
+            character: self.character(),
             characters: self.progress.characters.keys().filter(|k| !k.is_empty()).cloned().collect(),
             off_route: self.off_route.clone(),
             steps,
@@ -357,5 +381,52 @@ mod tests {
         t.apply(&area_ev("G1_2"), &r, &a);
         let v = t.view(&r, &a);
         assert_eq!((v.zone_name.as_str(), v.step_count), ("", 0));
+    }
+
+    #[test] fn set_cursor_moves_to_valid_position() {
+        let (r, _) = fixture(); let mut t = at(0, 0, &r);
+        assert_eq!(t.set_cursor(c(2, 0), &r), Ok(true)); assert_eq!(t.cursor(), c(2, 0));
+        assert_eq!(t.set_cursor(c(2, 0), &r), Ok(false));
+    }
+    #[test] fn set_cursor_rejects_out_of_range() {
+        let (r, _) = fixture(); let mut t = at(1, 1, &r);
+        assert_eq!(t.set_cursor(c(4, 0), &r), Err("posição fora da rota: visita 4, passo 0".into()));
+        assert!(t.set_cursor(c(2, 1), &r).is_err());
+        assert_eq!(t.cursor(), c(1, 1));
+    }
+    #[test] fn set_cursor_on_empty_route_is_error() {
+        let r = parse_route(&json!({"gameVersion": "0", "generatedAt": "0", "sources": [], "acts": []}).to_string()).unwrap();
+        let mut t = at(0, 0, &r);
+        assert!(t.set_cursor(c(0, 0), &r).is_err());
+    }
+    #[test] fn set_cursor_to_other_visit_clears_off_route_and_area_level() {
+        let (r, a) = fixture(); let mut t = at(3, 0, &r);
+        t.apply(&area_ev_lvl(7, "G1_1"), &r, &a);
+        assert_eq!(t.view(&r, &a).off_route, Some("The Riverbank".into()));
+        assert_eq!(t.set_cursor(c(1, 0), &r), Ok(true));
+        let v = t.view(&r, &a);
+        assert_eq!((v.off_route, v.area_level), (None, None));
+    }
+    #[test] fn set_cursor_same_visit_keeps_area_level() {
+        let (r, a) = fixture(); let mut t = at(0, 0, &r);
+        t.apply(&area_ev_lvl(3, "G1_1"), &r, &a);
+        assert_eq!(t.set_cursor(c(0, 2), &r), Ok(true));
+        assert_eq!(t.view(&r, &a).area_level, Some(3));
+    }
+    #[test] fn log_moves_forward_from_cursor_set_back() {
+        let (r, a) = fixture(); let mut t = at(3, 0, &r);
+        t.set_cursor(c(0, 1), &r).unwrap();
+        t.apply(&area_ev("G1_2"), &r, &a);
+        assert_eq!(t.cursor(), c(1, 0));
+    }
+    #[test] fn set_cursor_is_saved_for_current_character() {
+        let (r, a) = fixture(); let mut t = at(0, 0, &r);
+        t.apply(&lvl("A", 2), &r, &a);
+        t.set_cursor(c(2, 0), &r).unwrap();
+        assert_eq!(t.progress().characters["A"].cursor, c(2, 0));
+        assert_eq!(t.character(), Some("A".into()));
+    }
+    #[test] fn anonymous_character_is_none() {
+        let (r, _) = fixture(); assert_eq!(at(0, 0, &r).character(), None);
     }
 }
