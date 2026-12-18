@@ -22,22 +22,19 @@
 
 **Estado atual:** todo o código está pronto, revisado e na `main`. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho. Outro achado do teste: com a janela transparente e o WebKit sem DMA-BUF, um repaint parcial (hover de slider/select, caret) apaga o resto da janela. `app/src/repaint.ts` força um repaint total no mesmo quadro de cada evento de ponteiro, foco ou input (camada `#repaint-layer`), e o caret do campo de fonte fica invisível.
 
-**Fase 3 planejada (17/12):** `docs/superpowers/plans/2026-12-17-pipeline-rota.md`, com 15 tarefas. O pipeline em Python (`pipeline/`, uv) faz o seguinte:
-- gera o `areas.json` a partir do RePoE (dados do jogo 1.0; a tabela Cargo da wiki ainda não tem a 1.0);
-- gera a rota dos Atos 1–6 com o Claude (pesquisa web + redação), só para os atos cujas fontes mudaram;
-- valida tudo e abre PR por uma Action diária ou manual.
-
-Decisões do Bruno: Sonnet 5.5, teto de US$ 5 por execução, checagem diária, o Claude só roda quando há mudança. Única mudança no app: `altAreaIds` para as variantes de área.
+**Fase 3, pipeline (18/12, Tasks 1–14 feitas e na `main`):** `pipeline/` (Python, uv, pacote `poe2route`) gera `data/areas.json` (RePoE, sem LLM) e `data/route.json` (Atos 1–6, Claude Sonnet 5.5 em duas chamadas por ato: pesquisa com web search + redação estruturada). Só regenera atos cuja fonte mudou; valida (schema, cobertura, recompensas, marcações, ≥2 domínios e ≥1 URL de fato, cópia literal); teto de US$ 5 por execução. Contrato em `contract/` (+ `altAreaIds` no app). Workflows: `ci.yml` e `route-pipeline.yml` (diária 06:17 UTC + manual; PR na branch `route/auto`). 132 testes Python, 77 Rust. Saída da CLI: 1 erros, 2 falha de fonte, 3 falhas de ato sem mudança. `data/` ainda tem a rota de exemplo.
 
 **Próximos passos:**
-1. Executar o plano da Fase 3 numa sessão nova (subagent-driven). A Task 15 precisa do Bruno para criar o secret `ANTHROPIC_API_KEY`, liberar a criação de PR pela Action e fazer a primeira execução.
-2. Layouts: os dois autores (do Path of Levelling 2 e o Lolcohol) já autorizaram o uso das imagens dos Atos 1–4, segundo o Bruno (17/12/2026). Antes de incluir as imagens, confirmar com o Bruno o texto de crédito e se elas ficam no repositório ou são baixadas do site.
-3. Planos das fases 4 (data loader), 5 (janela mapa) e 6 (empacotamento).
+1. **Task 15 (precisa do Bruno):** `gh secret set ANTHROPIC_API_KEY --repo gi2k15/poe2-overlay`; `gh api -X PUT repos/gi2k15/poe2-overlay/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true`; depois `gh workflow run route-pipeline.yml -f force=true` e `gh run watch`. Conferir: `web_search_20250305` aceito pelo sonnet-5-5, reenvio do `content`, `fallbacks`, custo/duração por ato (ajustar `estimated_usd_per_act`), fatos descartados. Não editar a rota à mão: ajustar prompt (subir `PROMPT_VERSION`) ou validador. Atualizar este HANDOFF e o spec ("Decisões do plano da Fase 3") ao fim.
+2. Layouts: os dois autores (Path of Levelling 2 e Lolcohol) autorizaram o uso das imagens dos Atos 1–4 (17/12). Antes, confirmar o texto de crédito e se ficam no repositório ou são baixadas.
+3. Planos das fases 4 (data loader; remapear o progresso por `areaId` ao trocar de rota), 5 (janela mapa) e 6 (empacotamento).
+4. Pendências menores: `excluded` do rascunho sem checagem de id/ato; e-mail do autor em `pipeline/pyproject.toml` (repo público); `{boss:…}` não validado.
 
 **Como rodar:**
 - Instalar: `pnpm --dir app install`
 - Abrir o app: `cd app && pnpm tauri dev`. O `main.rs` já define `GDK_BACKEND=x11` e `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
-- Testes: `cargo test --manifest-path app/src-tauri/Cargo.toml` e `pnpm --dir app vitest run`
+- Testes: `cargo test --manifest-path app/src-tauri/Cargo.toml`, `pnpm --dir app vitest run` e `uv run --project pipeline pytest pipeline/tests -q`
+- Pipeline sem chave: `uv run --project pipeline poe2route run --dry-run`
 - Config: `~/.config/poe2-overlay/config.toml`. Use `log_path` se a descoberta pela Steam falhar.
 - Progresso: `~/.local/state/poe2-overlay/progress.json`
 - Em outra máquina: recriar a regra do KWin.
