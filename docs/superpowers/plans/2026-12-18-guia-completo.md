@@ -569,7 +569,7 @@ qdbus6 org.kde.KWin /KWin reconfigure
   - F8 com o jogo em foco: a janela nova aparece na frente, focada, com a visita atual centralizada; aparece na barra de tarefas e no Alt+Tab;
   - clicar num passo: ele fica em destaque, os anteriores riscados; o overlay troca de zona/passo;
   - Alt+↓ no jogo e entrar numa zona nova: a janela nova se atualiza sozinha;
-  - F8 com a janela focada oculta; o botão de fechar oculta e F8 mostra de novo; o app continua rodando;
+  - F8 com a janela visível oculta; o botão de fechar oculta e F8 mostra de novo; o app continua rodando;
   - nenhum travamento ao apertar F8 repetidas vezes rápido;
   - passar o mouse e rolar na janela nova não apaga partes dela (se apagar, chamar `installFullRepaint(document, root)` em `full.ts` e anotar).
   Se o foco não vier (prevenção de roubo de foco do KWin), anotar no HANDOFF e levar ao Bruno antes de mexer em mais regras.

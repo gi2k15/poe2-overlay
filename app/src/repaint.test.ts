@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { installFullRepaint } from './repaint';
 
 let host: HTMLElement;
@@ -46,4 +46,30 @@ test('invalidate() pode ser chamado direto', () => {
   const before = layer().dataset.tick;
   inv();
   expect(layer().dataset.tick).not.toBe(before);
+});
+
+test.each([
+  ['window', 'focus'],
+  ['window', 'blur'],
+  ['window', 'resize'],
+  ['window', 'pageshow'],
+  ['document', 'visibilitychange'],
+  ['document', 'fullscreenchange'],
+])('%s %s invalida em vários quadros e termina', (where, type) => {
+  vi.useFakeTimers();
+  try {
+    installFullRepaint(document, host);
+    const before = layer().dataset.tick;
+    (where === 'window' ? window : document).dispatchEvent(new Event(type));
+    expect(layer().dataset.tick).not.toBe(before);
+    const afterEvent = layer().dataset.tick;
+    vi.advanceTimersByTime(20);
+    expect(layer().dataset.tick).not.toBe(afterEvent);
+    vi.advanceTimersByTime(1000);
+    const settled = layer().dataset.tick;
+    vi.advanceTimersByTime(1000);
+    expect(layer().dataset.tick).toBe(settled);
+  } finally {
+    vi.useRealTimers();
+  }
 });
