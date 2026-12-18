@@ -3,11 +3,13 @@ import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { applyAppearance, setEditMode, type EditCallbacks } from './edit';
 import { renderGuide } from './guide';
+import { installFullRepaint } from './repaint';
 import type { Appearance, GuideView, Snapshot } from './types';
 
 async function start(): Promise<void> {
   const root = document.getElementById('guia');
   if (!root) return;
+  installFullRepaint(document, root);
 
   // Os listen são registrados antes do get_snapshot para não perder eventos. Um evento que
   // chegue antes do snapshot é mais novo para aquele campo, então o snapshot só preenche o que falta.
