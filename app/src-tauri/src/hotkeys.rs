@@ -11,6 +11,7 @@ pub enum HotkeyAction {
     ToggleEdit,
     ToggleVisible,
     ExitEdit,
+    ToggleFullGuide,
 }
 
 /// Tecla que sai do modo edição; registrada só enquanto o modo estiver ativo.
@@ -26,6 +27,7 @@ pub fn bindings(cfg: &HotkeysConfig) -> (Vec<(Shortcut, HotkeyAction)>, Vec<Stri
         (HotkeyAction::NextLayout, "next_layout", &cfg.next_layout, &def.next_layout),
         (HotkeyAction::ToggleEdit, "edit_mode", &cfg.edit_mode, &def.edit_mode),
         (HotkeyAction::ToggleVisible, "toggle_visible", &cfg.toggle_visible, &def.toggle_visible),
+        (HotkeyAction::ToggleFullGuide, "full_guide", &cfg.full_guide, &def.full_guide),
     ];
     let mut out: Vec<(Shortcut, HotkeyAction)> = Vec::new();
     let mut warnings = Vec::new();
@@ -68,7 +70,7 @@ mod tests {
     #[test]
     fn default_bindings_parse() {
         let (b, w) = bindings(&HotkeysConfig::default());
-        assert_eq!(b.len(), 5);
+        assert_eq!(b.len(), 6);
         assert!(w.is_empty());
         assert!(EXIT_EDIT_KEY.parse::<Shortcut>().is_ok());
     }
@@ -78,7 +80,7 @@ mod tests {
         let mut h = HotkeysConfig::default();
         h.step_next = "Alt+???".into();
         let (b, w) = bindings(&h);
-        assert_eq!(b.len(), 5);
+        assert_eq!(b.len(), 6);
         assert_eq!(w.len(), 1);
         assert!(b.iter().any(|(s, a)| *a == HotkeyAction::StepNext && *s == "Alt+ArrowDown".parse().unwrap()));
     }
@@ -88,10 +90,26 @@ mod tests {
         let mut h = HotkeysConfig::default();
         h.step_prev = "Alt+ArrowDown".into();
         let (b, w) = bindings(&h);
-        assert_eq!(b.len(), 4);
+        assert_eq!(b.len(), 5);
         assert_eq!(w.len(), 1);
         assert!(b.iter().any(|(s, a)| *a == HotkeyAction::StepNext && *s == "Alt+ArrowDown".parse().unwrap()));
         assert!(!b.iter().any(|(_, a)| *a == HotkeyAction::StepPrev));
+    }
+
+    #[test]
+    fn full_guide_default_is_f8() {
+        let (b, _) = bindings(&HotkeysConfig::default());
+        assert!(b.iter().any(|(s, a)| *a == HotkeyAction::ToggleFullGuide && *s == "F8".parse().unwrap()));
+    }
+
+    #[test]
+    fn full_guide_conflict_drops_full_guide() {
+        let mut h = HotkeysConfig::default();
+        h.edit_mode = "F8".into();
+        let (b, w) = bindings(&h);
+        assert_eq!((b.len(), w.len()), (5, 1));
+        assert!(b.iter().any(|(s, a)| *a == HotkeyAction::ToggleEdit && *s == "F8".parse().unwrap()));
+        assert!(!b.iter().any(|(_, a)| *a == HotkeyAction::ToggleFullGuide));
     }
 
     #[test]

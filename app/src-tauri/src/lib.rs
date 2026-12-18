@@ -95,6 +95,8 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                 let _ = app.emit_to(GUIDE, "visible", visible);
             }
             Effect::SetEditMode(on) => set_edit_mode(app, on),
+            // Preenchido na Tarefa 6.
+            Effect::ToggleFullGuide => {}
         }
     }
 }

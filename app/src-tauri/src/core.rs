@@ -17,6 +17,7 @@ pub enum Effect {
     SetEditMode(bool),
     ToggleVisible,
     EmitAppearance,
+    ToggleFullGuide,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -106,6 +107,7 @@ impl AppCore {
                     vec![Effect::ToggleVisible]
                 }
             }
+            HotkeyAction::ToggleFullGuide => vec![Effect::ToggleFullGuide],
             // Até existir a janela do mapa.
             HotkeyAction::NextLayout => vec![],
         }
@@ -210,6 +212,12 @@ mod tests {
     fn core() -> AppCore { core_with(true) }
 
     const GEN: &str = "2024/12/01 10:00:00 123 abc [DEBUG Client 1] Generating level 1 area \"G1_2\" with seed 1";
+
+    #[test] fn toggle_full_guide_action() {
+        let mut c = core();
+        assert_eq!(c.on_action(HotkeyAction::ToggleFullGuide), vec![Effect::ToggleFullGuide]);
+        assert!(c.visible); assert!(!c.edit_mode);
+    }
 
     #[test] fn goto_step_moves_and_saves() {
         let mut c = core();
