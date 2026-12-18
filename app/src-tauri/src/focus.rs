@@ -38,20 +38,33 @@ fn text_property(
     Ok(String::from_utf8_lossy(&reply.value).into_owned())
 }
 
-/// Classe e título da janela ativa; `Err` se não der para ler.
+/// Decide o estado a partir da leitura: `Ok(None)` (nenhuma janela com foco) = jogo NÃO ativo;
+/// erro de leitura = ativo (não esconder o overlay por falha nossa).
+fn active_from<E>(read: Result<Option<(String, String)>, E>) -> bool {
+    match read {
+        Ok(Some((class, title))) => is_game_active(&class, &title),
+        Ok(None) => false,
+        Err(_) => true,
+    }
+}
+
+/// Classe e título da janela ativa; `Ok(None)` se nenhuma janela tem foco; `Err` se não der para ler.
 fn active_window(
     conn: &RustConnection,
     root: Window,
     atoms: &Atoms,
-) -> Result<(String, String), Box<dyn std::error::Error>> {
+) -> Result<Option<(String, String)>, Box<dyn std::error::Error>> {
     let reply = conn.get_property(false, root, atoms.active, AtomEnum::WINDOW, 0, 1)?.reply()?;
-    let win = reply.value32().and_then(|mut v| v.next()).filter(|w| *w != 0).ok_or("sem _NET_ACTIVE_WINDOW")?;
+    let win = reply.value32().and_then(|mut v| v.next()).ok_or("sem _NET_ACTIVE_WINDOW")?;
+    if win == 0 {
+        return Ok(None);
+    }
     let class = text_property(conn, win, AtomEnum::WM_CLASS.into(), AtomEnum::STRING.into())?;
     let mut title = text_property(conn, win, atoms.net_wm_name, atoms.utf8)?;
     if title.is_empty() {
         title = text_property(conn, win, AtomEnum::WM_NAME.into(), AtomEnum::ANY.into())?;
     }
-    Ok((class, title))
+    Ok(Some((class, title)))
 }
 
 /// Consulta a janela ativa a cada ~300 ms e chama `on_change` só quando o estado muda.
@@ -78,16 +91,12 @@ pub fn spawn_poller(on_change: impl Fn(bool) + Send + 'static) {
         let mut warned = false;
         let mut last = true;
         loop {
-            let active = match active_window(&conn, root, &atoms) {
-                Ok((class, title)) => is_game_active(&class, &title),
-                Err(e) => {
-                    if !warned {
-                        warned = true;
-                        eprintln!("foco do jogo: não foi possível ler a janela ativa ({e}); tratando como jogo ativo");
-                    }
-                    true
-                }
-            };
+            let read = active_window(&conn, root, &atoms);
+            if let (Err(e), false) = (&read, warned) {
+                warned = true;
+                eprintln!("foco do jogo: não foi possível ler a janela ativa ({e}); tratando como jogo ativo");
+            }
+            let active = active_from(read);
             if active != last {
                 last = active;
                 on_change(active);
@@ -106,6 +115,14 @@ mod tests {
         assert!(is_game_active("steam_app_2694490\0steam_app_2694490\0", "qualquer"));
         assert!(is_game_active("x", "Path of Exile 2"));
         assert!(is_game_active("poe2-overlay\0Poe2-overlay\0", "Guia completo — poe2-overlay"));
+    }
+
+    #[test]
+    fn no_active_window_is_inactive_and_error_is_active() {
+        assert!(!active_from::<()>(Ok(None)));
+        assert!(active_from(Err(())));
+        assert!(active_from::<()>(Ok(Some(("poe2-overlay".into(), String::new())))));
+        assert!(!active_from::<()>(Ok(Some(("firefox".into(), String::new())))));
     }
 
     #[test]

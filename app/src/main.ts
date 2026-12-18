@@ -16,6 +16,7 @@ async function start(): Promise<void> {
   let view: GuideView | null = null;
   let appearance: Appearance | null = null;
   let editing: boolean | null = null;
+  let visible: boolean | null = null;
   let ready = false;
 
   const refresh = () => {
@@ -24,6 +25,10 @@ async function start(): Promise<void> {
     renderGuide(root, view);
     applyAppearance(root, appearance);
     setEditMode(root, editing ?? false, { appearance, characters: view.characters, current: view.character }, cb);
+  };
+
+  const applyVisible = () => {
+    root.style.visibility = visible === false ? 'hidden' : '';
   };
 
   await listen<GuideView>('guide-view', (e) => {
@@ -39,7 +44,8 @@ async function start(): Promise<void> {
     if (ready) applyAppearance(root, appearance);
   });
   await listen<boolean>('visible', (e) => {
-    root.style.visibility = e.payload ? '' : 'hidden';
+    visible = e.payload;
+    applyVisible();
   });
 
   const cb: EditCallbacks = {
@@ -61,6 +67,8 @@ async function start(): Promise<void> {
   view ??= snap.view;
   appearance ??= snap.appearance;
   editing ??= snap.editMode;
+  visible ??= snap.visible;
+  applyVisible();
   ready = true;
   refresh();
 }

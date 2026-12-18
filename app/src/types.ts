@@ -31,6 +31,7 @@ export interface Snapshot {
   view: GuideView;
   appearance: Appearance;
   editMode: boolean;
+  visible: boolean;
 }
 
 export interface Cursor {

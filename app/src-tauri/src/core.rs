@@ -41,6 +41,7 @@ pub struct Snapshot {
     pub view: GuideView,
     pub appearance: Appearance,
     pub edit_mode: bool,
+    pub visible: bool,
 }
 
 pub struct AppCore {
@@ -224,7 +225,12 @@ impl AppCore {
     }
 
     pub fn snapshot(&self) -> Snapshot {
-        Snapshot { view: self.view(), appearance: self.appearance(), edit_mode: self.edit_mode }
+        Snapshot {
+            view: self.view(),
+            appearance: self.appearance(),
+            edit_mode: self.edit_mode,
+            visible: self.effective_visible(),
+        }
     }
 }
 
@@ -329,6 +335,14 @@ mod tests {
         assert!(c.effective_visible());
         c.edit_mode = false;
         assert!(!c.effective_visible());
+    }
+
+    #[test]
+    fn snapshot_reflects_game_inactive() {
+        let mut c = core();
+        assert!(c.snapshot().visible);
+        leave_game(&mut c);
+        assert!(!c.snapshot().visible);
     }
 
     #[test]
