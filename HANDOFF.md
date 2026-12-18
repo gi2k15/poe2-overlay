@@ -9,11 +9,11 @@
   - tem config, progresso por personagem e a janela guia conforme o mockup;
   - tem modo edição (opacidade, fonte, personagem, mover e redimensionar);
   - segue a rota de exemplo do Ato 1 (`data/`).
-- **Testes:** 73 em Rust, incluindo o `Client.txt` real anonimizado, e 34 em Vitest. Tarefas 1 a 15 revisadas, mais a revisão final do branch.
+- **Testes:** 99 em Rust (94 + 5 com o `Client.txt` real anonimizado) e 57 em Vitest. Tarefas 1 a 15 revisadas, mais a revisão final do branch.
 
 **Decisões:**
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
-- **Atalhos:** Alt+↓/↑ (presos à visita), Alt+→, F9 para o modo edição (o Esc só vale dentro dele) e F10 para mostrar e ocultar.
+- **Atalhos:** Alt+↓/↑ (presos à visita), Alt+→, F9 para o modo edição (o Esc só vale dentro dele), F10 para mostrar e ocultar e F8 para o guia completo.
 - **Cor:** cinza `#999999`.
 - **Ajustes do spike:** o F10 esconde por CSS, sem `hide()`. O Esc tem flush pelo re-registro da tecla de edição, por um bug do `global-hotkey` 0.8. Usa `WEBKIT_DISABLE_DMABUF_RENDERER=1` (NVIDIA). A geometria é salva em pixels físicos.
 - **Arquivos inválidos:** um `config.toml` inválido nunca é sobrescrito. Um `progress.json` ilegível vai para `.corrupt`.
@@ -26,10 +26,10 @@
 
 **Ato 1 feito:** `data/route.json` tem só o Ato 1 (20 visitas, 5 recompensas permanentes, 5 áreas Conquerors e `G1_10` em `excluded`), validado online sem erros nem avisos. Fontes: poe2wiki, Maxroll e poe2db (Destructoid, Overgear, Mobalytics, game8 dão 403 ao leitor). **Falta revisar no jogo.**
 
-**Guia completo (design aprovado em 18/12):** `docs/superpowers/specs/2026-12-18-guia-completo-design.md` (janela normal F8 com a rota inteira; clicar num passo move a posição; atenção à regra do KWin, que casa a mesma classe e tiraria o foco da janela nova). Plano aprovado: `docs/superpowers/plans/2026-12-18-guia-completo.md` (7 tarefas; a 7 é manual: regra do KWin passa a casar também o título exato `poe2-overlay`, teste com o jogo). Execução por subagentes (implementador + revisor por tarefa) numa sessão com Sonnet.
+**Guia completo (F8) — código pronto na `main` (18/12), falta a Tarefa 7 (manual):** janela normal `full-guide` (decorada, redimensionável, criada oculta; fechar só oculta) com a rota inteira; clicar num passo move a posição (`goto_step`, valida índices, salva); atualiza sozinha pelo evento `full-guide`. Fechar o overlay encerra o app. Spec: `docs/superpowers/specs/2026-12-18-guia-completo-design.md`; plano: `docs/superpowers/plans/2026-12-18-guia-completo.md`. Tarefas 1–6 revisadas (revisão final feita). **Pendente (Tarefa 7):** (a) mudar a regra do KWin para casar também o título exato (hoje ela casa só a classe, então a janela nova levaria "acima/sem foco" e não pegaria foco); (b) testar com o jogo: foco ao apertar F8 com o jogo em tela cheia (prevenção de roubo de foco do KWin), falhas de repaint na janela nova (se houver, chamar `installFullRepaint(document, root)` em `full.ts`), F8 repetido sem travar, Alt+Tab/barra de tarefas. Comandos da regra (depois do backup `cp ~/.config/kwinrulesrc ~/.config/kwinrulesrc.bak-guia-completo`): `kwriteconfig6 --file kwinrulesrc --group poe2overlay-keep-above --key title poe2-overlay`, `... --key titlematch 1`, `qdbus6 org.kde.KWin /KWin reconfigure`. Minors deixados: `cargo fmt` (rustfmt não instalado; `generate_handler!` irregular), `app.exit` pode ser chamado duas vezes no encerramento (inofensivo), clique numa visita à frente recolhe as anteriores.
 
 **Próximos passos:**
-0. Executar o plano do Guia completo (subagent-driven-development).
+0. Tarefa 7 do Guia completo: regra do KWin por título + teste com o jogo (com o Bruno).
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
 2. Atos 2–6 (um por vez): pesquisar, escrever, `uv run --project pipeline poe2route validate --acts N`. Atos 5–6 não têm tabela de recompensas na wiki (aviso esperado).
 3. Layouts: os dois autores (Path of Levelling 2 e Lolcohol) autorizaram o uso das imagens dos Atos 1–4 (17/12). Confirmar o texto de crédito e se ficam no repositório ou são baixadas.
