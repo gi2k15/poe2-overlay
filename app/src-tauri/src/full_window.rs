@@ -73,7 +73,8 @@ pub fn toggle_full_guide(app: &AppHandle) {
         eprintln!("guia completo: janela {FULL_GUIDE} não existe");
         return;
     };
-    if window.is_visible().unwrap_or(false) && window.is_focused().unwrap_or(false) {
+    // A regra do KWin mantém a janela por cima do jogo; visível e não minimizada, F8 sempre oculta.
+    if window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false) {
         hide_full_guide(app);
         return;
     }
