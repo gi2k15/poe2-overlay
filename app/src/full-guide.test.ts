@@ -108,9 +108,14 @@ test('rota sem atos mostra aviso', () => {
 });
 test('scrollToCurrent centraliza o passo atual', () => {
   const spy = vi.fn();
+  const original = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = spy; // jsdom não implementa
-  render();
-  scrollToCurrent(root);
+  try {
+    render();
+    scrollToCurrent(root);
+  } finally {
+    Element.prototype.scrollIntoView = original;
+  }
   expect(spy).toHaveBeenCalledWith({ block: 'center' });
   expect(spy.mock.contexts[0]).toBe(root.querySelector('li.atual'));
 });

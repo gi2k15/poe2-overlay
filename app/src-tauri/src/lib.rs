@@ -20,7 +20,7 @@ use crate::route::load_embedded;
 use crate::storage::{load_progress, save_progress};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 const MARGIN: f64 = 24.0;
@@ -235,6 +235,15 @@ fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<(
         .focusable(false)
         .visible(false)
         .build()?;
+
+    // A janela full-guide fica oculta e manteria o processo vivo; sem o overlay, encerra.
+    // Não toma o lock do núcleo aqui.
+    let handle = app.clone();
+    window.on_window_event(move |event| {
+        if matches!(event, WindowEvent::Destroyed) {
+            handle.exit(0);
+        }
+    });
 
     // Regra: com posição salva (x e y), a geometria foi gravada em pixels físicos (ver
     // set_edit_mode) e é usada como está. Sem posição salva, largura/altura são o padrão

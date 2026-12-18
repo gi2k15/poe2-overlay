@@ -36,7 +36,17 @@ async function start(): Promise<void> {
     scrollToCurrent(root);
   });
 
-  const snap = await invoke<FullGuide>('get_full_guide');
+  let snap: FullGuide;
+  try {
+    snap = await invoke<FullGuide>('get_full_guide');
+  } catch (e) {
+    console.error(e);
+    const aviso = document.createElement('p');
+    aviso.className = 'aviso';
+    aviso.textContent = 'Não foi possível carregar o guia completo.';
+    root.replaceChildren(aviso);
+    return;
+  }
   guide ??= snap;
   ready = true;
   refresh();

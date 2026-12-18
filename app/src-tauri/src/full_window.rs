@@ -28,7 +28,10 @@ pub fn create_full_guide_window(app: &AppHandle) -> tauri::Result<()> {
 
 /// Roda na thread de ações (via `run_effects`), nunca no handler do atalho.
 pub fn toggle_full_guide(app: &AppHandle) {
-    let Some(window) = app.get_webview_window(FULL_GUIDE) else { return };
+    let Some(window) = app.get_webview_window(FULL_GUIDE) else {
+        eprintln!("guia completo: janela {FULL_GUIDE} não existe");
+        return;
+    };
     if window.is_visible().unwrap_or(false) && window.is_focused().unwrap_or(false) {
         if let Err(e) = window.hide() {
             eprintln!("guia completo: não foi possível ocultar: {e}");
