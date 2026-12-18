@@ -1,0 +1,44 @@
+"""Medição de custo por execução, com teto de orçamento."""
+from __future__ import annotations
+
+from .config import Config
+
+
+class BudgetExceeded(Exception):
+    pass
+
+
+class CostMeter:
+    def __init__(self, cfg: Config):
+        self.cfg = cfg
+        self.total = 0.0
+        self.per_act: dict[int, float] = {}
+        self.searches = 0
+
+    def add(self, model: str, usage: dict, act: int | None = None) -> float:
+        try:
+            p = self.cfg.prices[model]
+        except KeyError:
+            raise KeyError(f"preço do modelo {model} ausente em config.yaml") from None
+        inp = usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0)
+        cost = (
+            inp * p["input"]
+            + usage.get("output_tokens", 0) * p["output"]
+            + usage.get("cache_read_input_tokens", 0) * p["cache_read"]
+        ) / 1_000_000
+        n = (usage.get("server_tool_use") or {}).get("web_search_requests", 0)
+        cost += n * self.cfg.web_search_usd_per_1000 / 1000
+        self.searches += n
+        self.total += cost
+        if act is not None:
+            self.per_act[act] = self.per_act.get(act, 0.0) + cost
+        return cost
+
+    def can_start_act(self) -> bool:
+        return self.total + self.cfg.estimated_usd_per_act <= self.cfg.budget_usd_per_run
+
+    def check(self) -> None:
+        if self.total >= self.cfg.budget_usd_per_run:
+            raise BudgetExceeded(
+                f"teto de US${self.cfg.budget_usd_per_run:.2f} atingido (gasto US${self.total:.2f})"
+            )
