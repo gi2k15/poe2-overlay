@@ -1,0 +1,9 @@
+Intro inventada.
+<section begin=act1 />
+* {{Ql|Missão Inventada}}
+* {{Ql|Missão Opcional Inventada}} (optional)
+<section end=act1 />
+<section begin=act2 />
+* {{Ql|Segunda Missão Inventada}}
+* {{Ql|Outra Opcional}} (optional)
+<section end=act2 />

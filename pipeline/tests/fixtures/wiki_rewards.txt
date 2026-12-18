@@ -1,0 +1,20 @@
+==Quest rewards==
+Texto inventado.
+===Act 1===
+{| class="wikitable"
+! Area !! Objective !! Reward
+|-
+| [[Clearfell]] || Kill [[Boss Inventado]] || +10% to Cold Resistance
+|-
+| [[The Riverbank]] || Talk to [[NPC Inventado]] || one of the following:
+* opção A
+* opção B
+|}
+===Act 2===
+{| class="wikitable"
+! Area !! Objective !! Reward
+|-
+| [[The Halani Gates]] || Open the gate || +2 Weapon Set Passive Skill Points
+|}
+==Legacy==
+Conteúdo antigo inventado.
