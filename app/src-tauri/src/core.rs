@@ -4,7 +4,8 @@ use crate::config::{Config, FONT_SIZE_RANGE, OPACITY_RANGE};
 use crate::hotkeys::{hotkey_label, HotkeyAction};
 use crate::log::parser::parse_line;
 use crate::route::{Areas, Route};
-use crate::state::{GuideView, Progress, Tracker};
+use crate::full_guide::{build_full_guide, FullGuide};
+use crate::state::{Cursor, GuideView, Progress, Tracker};
 use serde::Serialize;
 use std::path::PathBuf;
 
@@ -146,6 +147,16 @@ impl AppCore {
         vec![Effect::EmitView]
     }
 
+    pub fn full_guide(&self) -> FullGuide {
+        build_full_guide(&self.route, &self.areas, self.tracker.cursor(), self.tracker.character())
+    }
+
+    /// Move a posição para (visita, passo) a pedido do usuário (clique no guia completo).
+    pub fn goto_step(&mut self, visit: usize, step: usize) -> Result<Vec<Effect>, String> {
+        let moved = self.tracker.set_cursor(Cursor { visit, step }, &self.route)?;
+        Ok(Self::changed(moved))
+    }
+
     pub fn view(&self) -> GuideView {
         let mut v = self.tracker.view(&self.route, &self.areas);
         let h = &self.config.hotkeys;
@@ -199,6 +210,20 @@ mod tests {
     fn core() -> AppCore { core_with(true) }
 
     const GEN: &str = "2024/12/01 10:00:00 123 abc [DEBUG Client 1] Generating level 1 area \"G1_2\" with seed 1";
+
+    #[test] fn goto_step_moves_and_saves() {
+        let mut c = core();
+        assert_eq!(c.goto_step(2, 1), Ok(vec![Effect::EmitView, Effect::SaveProgress]));
+        assert_eq!(c.view().zone_name, "Mud Burrow");
+        assert_eq!(c.full_guide().cursor, Cursor { visit: 2, step: 1 });
+    }
+    #[test] fn goto_step_same_position_has_no_effect() { assert_eq!(core().goto_step(0, 0), Ok(vec![])); }
+    #[test] fn goto_step_invalid_is_error_without_effects() {
+        let mut c = core(); c.goto_step(2, 0).unwrap();
+        assert!(c.goto_step(5, 0).is_err()); assert!(c.goto_step(0, 9).is_err());
+        assert_eq!(c.tracker.cursor(), Cursor { visit: 2, step: 0 });
+    }
+    #[test] fn full_guide_has_whole_route() { assert_eq!(core().full_guide().acts[0].visits.len(), 5); }
 
     #[test]
     fn log_line_moves_and_saves() {

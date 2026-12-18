@@ -210,7 +210,7 @@ impl Tracker {
         let (act, zone_name, steps, tips) = match visits.get(cursor.visit) {
             Some((act, v)) => (
                 *act,
-                areas.get(&v.area_id).map_or(v.area_id.clone(), |a| a.name.clone()),
+                areas.name_or_id(&v.area_id),
                 v.steps.iter().map(|s| StepView { text: s.text.clone(), optional: s.optional }).collect(),
                 v.tips.iter().map(|t| t.text.clone()).collect(),
             ),

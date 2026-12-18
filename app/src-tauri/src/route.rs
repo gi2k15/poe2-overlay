@@ -81,6 +81,11 @@ impl Areas {
         self.0.get(id)
     }
 
+    /// Nome da área, ou o próprio id quando ela não consta no `areas.json`.
+    pub fn name_or_id(&self, id: &str) -> String {
+        self.get(id).map_or_else(|| id.to_string(), |a| a.name.clone())
+    }
+
     pub fn is_town_or_hideout(&self, id: &str) -> bool {
         self.get(id).is_some_and(|a| a.is_town) || id.ends_with("_town") || id.starts_with("Hideout")
     }

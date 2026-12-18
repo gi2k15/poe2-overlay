@@ -1,5 +1,6 @@
 pub mod config;
 pub mod core;
+pub mod full_guide;
 mod hotkeys;
 pub mod log;
 mod paths;
