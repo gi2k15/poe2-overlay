@@ -28,6 +28,13 @@ struct EditShortcut(Option<Shortcut>);
 /// Serializa a gravação de progresso e config (threads do watcher e principal).
 struct SaveLock(Mutex<()>);
 
+/// Fila das ações de atalho. O handler do `global-hotkey` roda na thread de eventos do X11, que
+/// também atende `register`/`unregister` pedidos pela thread principal: bloquear nela espera a
+/// thread principal (getters de janela) enquanto a principal espera por ela (unregister do Esc),
+/// e o app inteiro congela (overlay cortado, cliques mortos, Esc preso). Por isso o handler só
+/// enfileira, e uma thread própria executa as ações em ordem.
+struct Dispatcher(Mutex<std::sync::mpsc::Sender<HotkeyAction>>);
+
 /// Serializa o registro do Esc: `registered` só muda sob `lock`.
 struct EscKey {
     lock: Mutex<()>,
@@ -153,9 +160,28 @@ fn sync_exit_key(app: &AppHandle) {
     });
 }
 
+/// Chamado pelos handlers de atalho: só enfileira, nunca bloqueia (ver `Dispatcher`).
 fn dispatch(app: &AppHandle, action: HotkeyAction) {
-    let effects = lock_core(app).on_action(action);
-    run_effects(app, effects);
+    let tx = app.state::<Dispatcher>();
+    let tx = tx.0.lock().unwrap_or_else(|e| e.into_inner());
+    if tx.send(action).is_err() {
+        eprintln!("fila de atalhos fechada; ação {action:?} perdida");
+    }
+}
+
+/// Thread que executa as ações de atalho em ordem. Pode bloquear à vontade (janela, registro do Esc).
+fn spawn_action_worker(app: AppHandle, rx: std::sync::mpsc::Receiver<HotkeyAction>) {
+    std::thread::spawn(move || {
+        for action in rx {
+            let run = std::panic::AssertUnwindSafe(|| {
+                let effects = lock_core(&app).on_action(action);
+                run_effects(&app, effects);
+            });
+            if std::panic::catch_unwind(run).is_err() {
+                eprintln!("panic ao executar a ação de atalho {action:?}; continuando");
+            }
+        }
+    });
 }
 
 #[tauri::command]
@@ -253,6 +279,9 @@ pub fn run() {
             core.warnings.extend(config_warning.into_iter().chain(progress_warning));
             let guide = core.config.guide.clone();
             // Estado gerenciado antes da janela e dos atalhos: nada pode chamar state() cedo demais.
+            let (action_tx, action_rx) = std::sync::mpsc::channel();
+            app.manage(Dispatcher(Mutex::new(action_tx)));
+            spawn_action_worker(handle.clone(), action_rx);
             app.manage(EditShortcut(edit_shortcut));
             app.manage(SaveLock(Mutex::new(())));
             app.manage(EscKey { lock: Mutex::new(()), registered: AtomicBool::new(false) });

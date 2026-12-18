@@ -20,20 +20,12 @@
 
 **Requisito do sistema:** a regra do KWin `[poe2overlay-keep-above]` em `~/.config/kwinrulesrc`. Ela vale para a classe `^(spike|poe2-overlay)\s` (regex, completa) e força acima, camada overlay e sem foco. O PoE2 se declara em tela cheia e, sem essa regra, cobre o overlay. Há backup em `~/.config/kwinrulesrc.bak-poe2overlay`.
 
-**Estado atual:** todo o código está pronto e revisado. Falta o teste manual com o jogo (Task 16, Step 1) e o merge na `main`.
+**Estado atual:** todo o código está pronto, revisado e na `main`. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho.
 
 **Próximos passos:**
-1. Teste manual do Bruno, com o PoE2 aberto e um personagem no Ato 1:
-   - o guia segue a zona sozinho e a cidade não muda o passo;
-   - Alt+↓/↑ funcionam com o jogo em foco;
-   - F9: a barra aparece, o slider muda a opacidade, o campo de fonte aceita teclado (se não aceitar, trocar por botões −/+), dá para arrastar e redimensionar, e o Esc sai do modo;
-   - depois de sair, o Esc abre o menu do jogo;
-   - o F10 várias vezes e o Alt+Tab não deixam frame parcial;
-   - ao reabrir, a posição, o tamanho, a opacidade e a fonte são mantidos;
-   - a posição padrão cai no monitor principal (DP-3).
-2. Merge de `feat/spike-nucleo` na `main`.
-3. Revisar e enviar o pedido de permissão (Apêndice A do plano).
-4. Planos das fases 3 (pipeline), 4 (data loader), 5 (janela mapa) e 6 (empacotamento).
+1. Pendências menores do teste: as `tips` da rota aparecem com a marcação crua (`{dica:Exemplo}`); passá-las por `renderMarkup`. Conferir também persistência de posição, tamanho, opacidade e fonte ao reabrir, e a posição padrão no monitor principal.
+2. Revisar e enviar o pedido de permissão dos layouts (Apêndice A do plano).
+3. Planos das fases 3 (pipeline), 4 (data loader), 5 (janela mapa) e 6 (empacotamento).
 
 **Como rodar:**
 - Instalar: `pnpm --dir app install`
