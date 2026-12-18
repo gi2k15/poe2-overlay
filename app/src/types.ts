@@ -32,3 +32,27 @@ export interface Snapshot {
   appearance: Appearance;
   editMode: boolean;
 }
+
+export interface Cursor {
+  visit: number;
+  step: number;
+}
+
+export interface FullVisit {
+  index: number;
+  zoneName: string;
+  areaLevel: number | null;
+  steps: Step[];
+  tips: string[];
+}
+
+export interface FullAct {
+  act: number;
+  visits: FullVisit[];
+}
+
+export interface FullGuide {
+  acts: FullAct[];
+  cursor: Cursor;
+  character: string | null;
+}
