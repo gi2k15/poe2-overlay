@@ -373,6 +373,12 @@ mod tests {
         assert_eq!(t.cursor(), c(2, 0));
         assert_eq!(t.progress().characters[""].anchor, anc("G1_3", 0));
     }
+    #[test] fn step_prev_within_visit_records_anchor() {
+        let (r, _) = fixture(); let mut t = at(1, 1, &r);
+        assert!(t.step_prev(&r));
+        assert_eq!(t.cursor(), c(1, 0));
+        assert_eq!(t.progress().characters[""].anchor, anc("G1_2", 0));
+    }
     #[test] fn old_progress_without_anchor_keeps_index() {
         let r = route_of(&[("G1_1", 3), ("G1_4", 1), ("G1_2", 2), ("G1_3", 1), ("G1_2", 2)]);
         let t = at(3, 0, &r);
