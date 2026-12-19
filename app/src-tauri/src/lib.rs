@@ -19,8 +19,9 @@ use crate::core::{AppCore, Effect, Snapshot};
 use crate::full_guide::FullGuide;
 use crate::full_window::{create_full_guide_window, FULL_GUIDE};
 use crate::hotkeys::{bindings, HotkeyAction, EXIT_EDIT_KEY};
-use crate::paths::{config_path, progress_path};
-use crate::route::load_embedded;
+use crate::data::load_data;
+use crate::data_loader::{fetch_update, update_notice, UpdateOutcome, FETCH_TIMEOUT};
+use crate::paths::{config_path, data_cache_dir, progress_path};
 use crate::storage::{load_progress, save_progress};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -303,6 +304,21 @@ fn register_hotkeys(app: &AppHandle, list: Vec<(Shortcut, HotkeyAction)>, mut wa
     lock_core(app).warnings.extend(warnings);
 }
 
+/// Baixa a rota atualizada numa thread própria; o lock do núcleo só é tomado para registrar o
+/// aviso e é solto antes de `run_effects`.
+fn spawn_data_update(app: AppHandle, base_url: String, loaded_hash: String) {
+    std::thread::spawn(move || {
+        match fetch_update(&data_cache_dir(), &base_url, &loaded_hash, FETCH_TIMEOUT) {
+            Ok(UpdateOutcome::NewRoute { game_version }) => {
+                let effects = lock_core(&app).add_warning(update_notice(&game_version));
+                run_effects(&app, effects);
+            }
+            Ok(_) => {}
+            Err(e) => eprintln!("atualização dos dados: {e}"),
+        }
+    });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -315,8 +331,11 @@ pub fn run() {
             let handle = app.handle().clone();
             let (config, config_warning) = load_config(&config_path());
             let (progress, progress_warning, progress_writable) = load_progress(&progress_path());
-            let (route, areas) = load_embedded();
-            let mut core = AppCore::new(route, areas, progress, config, config_warning.is_none());
+            let auto_update = config.auto_update_data;
+            let data_url = config.data_url.clone();
+            let loaded = load_data(&data_cache_dir(), auto_update);
+            let content_hash = loaded.content_hash;
+            let mut core = AppCore::new(loaded.route, loaded.areas, progress, config, config_warning.is_none());
             core.progress_writable = progress_writable;
             let (list, hotkey_warnings) = bindings(&core.config.hotkeys);
             let edit_shortcut = list.iter().find(|(_, a)| *a == HotkeyAction::ToggleEdit).map(|(s, _)| *s);
@@ -340,7 +359,10 @@ pub fn run() {
                 let h = handle.clone();
                 focus::spawn_poller(move |active| dispatch(&h, HotkeyAction::GameActive(active)));
             }
-            watcher::spawn_watcher(handle);
+            watcher::spawn_watcher(handle.clone());
+            if auto_update {
+                spawn_data_update(handle, data_url, content_hash);
+            }
             Ok(())
         })
         .run(tauri::generate_context!())

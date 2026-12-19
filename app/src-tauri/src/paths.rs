@@ -30,9 +30,21 @@ pub fn progress_path() -> PathBuf {
         .join("progress.json")
 }
 
+/// `$XDG_CACHE_HOME|~/.cache` + `poe2-overlay/data`.
+pub fn data_cache_dir() -> PathBuf {
+    xdg_base(std::env::var_os("XDG_CACHE_HOME"), &home(), ".cache")
+        .join("poe2-overlay")
+        .join("data")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn data_cache_dir_ends_in_app_folder() {
+        assert!(data_cache_dir().ends_with("poe2-overlay/data"));
+    }
 
     #[test]
     fn xdg_relative_var_is_ignored() {

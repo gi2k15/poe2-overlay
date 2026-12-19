@@ -170,6 +170,11 @@ impl AppCore {
         Self::changed(self.tracker.select_character(name))
     }
 
+    pub fn add_warning(&mut self, msg: String) -> Vec<Effect> {
+        self.warnings.push(msg);
+        vec![Effect::EmitView]
+    }
+
     pub fn set_log_status(&mut self, s: LogStatus) -> Vec<Effect> {
         if self.log_status == s {
             return vec![];
@@ -429,5 +434,13 @@ mod tests {
         c.set_log_status(LogStatus::Watching("/x".into()));
         c.warnings.push("aviso".into());
         assert_eq!(c.view().notice.as_deref(), Some("aviso"));
+    }
+
+    #[test]
+    fn add_warning_shows_in_notice() {
+        let mut c = core();
+        c.set_log_status(LogStatus::Watching("/x".into()));
+        assert_eq!(c.add_warning("Rota atualizada (versão do jogo 9); reinicie para aplicar".into()), vec![Effect::EmitView]);
+        assert_eq!(c.view().notice.as_deref(), Some("Rota atualizada (versão do jogo 9); reinicie para aplicar"));
     }
 }

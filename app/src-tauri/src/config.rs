@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 pub const FONT_SIZE_RANGE: RangeInclusive<u32> = 10..=24;
 pub const OPACITY_RANGE: RangeInclusive<f64> = 0.3..=1.0;
+pub const DEFAULT_DATA_URL: &str = "https://raw.githubusercontent.com/gi2k15/poe2-overlay/main/data";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -13,6 +14,10 @@ pub struct Config {
     pub log_path: Option<PathBuf>,
     pub font_family: String,
     pub font_size: u32,
+    /// Baixa a rota atualizada em segundo plano ao abrir.
+    pub auto_update_data: bool,
+    /// URL base dos arquivos de dados (`route.json`, `areas.json`).
+    pub data_url: String,
     pub guide: WindowGeometry,
     pub map: WindowGeometry,
     pub full_guide_window: WindowGeometry,
@@ -48,6 +53,8 @@ impl Default for Config {
             log_path: None,
             font_family: "Inter, Noto Sans, sans-serif".into(),
             font_size: 14,
+            auto_update_data: true,
+            data_url: DEFAULT_DATA_URL.into(),
             guide: WindowGeometry { x: None, y: None, width: 380, height: 520, opacity: 0.82 },
             map: WindowGeometry { x: None, y: None, width: 300, height: 300, opacity: 0.82 },
             full_guide_window: WindowGeometry { x: None, y: None, width: 760, height: 860, opacity: 0.9 },
@@ -156,6 +163,18 @@ mod tests {
         assert_eq!(c.hotkeys.full_guide, "F8");
         assert!(c.log_path.is_none());
         assert!(c.guide.x.is_none());
+        assert!(c.auto_update_data);
+        assert_eq!(c.data_url, DEFAULT_DATA_URL);
+    }
+
+    #[test]
+    fn old_config_without_data_fields_gets_defaults() {
+        let c: Config = toml::from_str("font_size = 16").unwrap();
+        assert!(c.auto_update_data);
+        assert_eq!(c.data_url, DEFAULT_DATA_URL);
+        let c: Config = toml::from_str("auto_update_data = false\ndata_url = \"http://127.0.0.1:8000/data\"").unwrap();
+        assert!(!c.auto_update_data);
+        assert_eq!(c.data_url, "http://127.0.0.1:8000/data");
     }
 
     #[test]
