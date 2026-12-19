@@ -1,10 +1,10 @@
 html,
 body {
-  background: transparent;
+  background: #141414;
 }
 
 .completo {
-  background: rgba(20, 20, 20, var(--op));
+  background: #141414;
   border-radius: 0;
 }
 
@@ -20,7 +20,7 @@ body {
 
 .cab .fechar {
   cursor: pointer;
-  background: transparent;
+  background: #141414;
   border: 0;
   color: var(--opcional);
   font-size: 14px;
@@ -84,9 +84,4 @@ li[data-step]:hover {
 .completo li.atual::marker {
   color: var(--quest);
   font-weight: bold;
-}
-
-body.oculto {
-  opacity: 0;
-  pointer-events: none;
 }

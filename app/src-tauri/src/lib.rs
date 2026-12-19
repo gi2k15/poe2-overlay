@@ -221,16 +221,6 @@ fn get_full_guide(core: tauri::State<Mutex<AppCore>>) -> FullGuide {
 }
 
 #[tauri::command]
-fn get_full_opacity(core: tauri::State<Mutex<AppCore>>) -> f64 {
-    core.lock().unwrap_or_else(|e| e.into_inner()).config.full_guide_window.opacity
-}
-
-#[tauri::command]
-fn get_full_visible() -> bool {
-    full_window::is_shown()
-}
-
-#[tauri::command]
 fn hide_full_guide(app: AppHandle) {
     full_window::hide_full_guide(&app);
 }
@@ -316,7 +306,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![get_snapshot, set_appearance, select_character,
-            get_full_guide, get_full_opacity, get_full_visible, hide_full_guide,
+            get_full_guide, hide_full_guide,
             goto_step
         ])
         .setup(|app| {
