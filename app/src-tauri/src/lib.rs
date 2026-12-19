@@ -331,7 +331,10 @@ pub fn run() {
             let handle = app.handle().clone();
             let (config, config_warning) = load_config(&config_path());
             let (progress, progress_warning, progress_writable) = load_progress(&progress_path());
-            let auto_update = config.auto_update_data;
+            // Em build de desenvolvimento a rota local (ainda não enviada ao GitHub) vale mais
+            // que o `main` remoto: sem POE2_DATA_UPDATE=1, não usa cache nem baixa.
+            let auto_update = config.auto_update_data
+                && (!cfg!(debug_assertions) || std::env::var_os("POE2_DATA_UPDATE").is_some());
             let data_url = config.data_url.clone();
             let loaded = load_data(&data_cache_dir(), auto_update);
             let content_hash = loaded.content_hash;
