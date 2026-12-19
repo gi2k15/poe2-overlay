@@ -12,15 +12,17 @@ pub const FULL_GUIDE_TITLE: &str = "Guia completo — poe2-overlay";
 /// recém-criada e oculta, e o primeiro F8 ocultava em vez de mostrar.
 static SHOWN: AtomicBool = AtomicBool::new(false);
 
-/// Decide o que o F8 faz: visível e não minimizada oculta; qualquer outro caso mostra.
+/// Decide o que o F8 faz: visível e não minimizada oculta (com qualquer foco); oculta ou minimizada
+/// mostra só com o jogo ativo (`can_show`); senão ignora.
 #[derive(Debug, PartialEq)]
 enum ToggleAction {
     Hide,
     Show,
+    Ignore,
 }
 
-fn decide_toggle(shown: bool, minimized: bool) -> ToggleAction {
-    if shown && !minimized { ToggleAction::Hide } else { ToggleAction::Show }
+fn decide_toggle(shown: bool, minimized: bool, can_show: bool) -> ToggleAction {
+    if shown && !minimized { ToggleAction::Hide } else if can_show { ToggleAction::Show } else { ToggleAction::Ignore }
 }
 
 /// Cria a janela oculta e opaca; o F8 a mostra.
@@ -91,15 +93,19 @@ pub fn hide_full_guide(app: &AppHandle) {
 }
 
 /// Roda na thread de ações (via `run_effects`), nunca no handler do atalho.
-pub fn toggle_full_guide(app: &AppHandle) {
+pub fn toggle_full_guide(app: &AppHandle, can_show: bool) {
     let Some(window) = app.get_webview_window(FULL_GUIDE) else {
         eprintln!("guia completo: janela {FULL_GUIDE} não existe");
         return;
     };
     // A regra do KWin mantém a janela por cima do jogo; visível e não minimizada, F8 sempre oculta.
-    if decide_toggle(SHOWN.load(Ordering::SeqCst), window.is_minimized().unwrap_or(false)) == ToggleAction::Hide {
-        hide_full_guide(app);
-        return;
+    match decide_toggle(SHOWN.load(Ordering::SeqCst), window.is_minimized().unwrap_or(false), can_show) {
+        ToggleAction::Hide => {
+            hide_full_guide(app);
+            return;
+        }
+        ToggleAction::Ignore => return,
+        ToggleAction::Show => {}
     }
     SHOWN.store(true, Ordering::SeqCst);
     if let Err(e) = window.unminimize() {
@@ -119,10 +125,14 @@ mod tests {
     use super::*;
 
     #[test] fn toggle_decision() {
-        assert_eq!(decide_toggle(false, false), ToggleAction::Show);
-        assert_eq!(decide_toggle(true, false), ToggleAction::Hide);
-        assert_eq!(decide_toggle(true, true), ToggleAction::Show);
-        assert_eq!(decide_toggle(false, true), ToggleAction::Show);
+        // visível e não minimizada: oculta com qualquer foco
+        assert_eq!(decide_toggle(true, false, true), ToggleAction::Hide);
+        assert_eq!(decide_toggle(true, false, false), ToggleAction::Hide);
+        // oculta ou minimizada: mostra só com o jogo ativo
+        assert_eq!(decide_toggle(false, false, true), ToggleAction::Show);
+        assert_eq!(decide_toggle(true, true, true), ToggleAction::Show);
+        assert_eq!(decide_toggle(false, false, false), ToggleAction::Ignore);
+        assert_eq!(decide_toggle(true, true, false), ToggleAction::Ignore);
     }
 
     #[test] fn kwin_rule_titles() {

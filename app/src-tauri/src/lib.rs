@@ -108,7 +108,7 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                 let _ = app.emit_to(GUIDE, "visible", effective);
             }
             Effect::SetEditMode(on) => set_edit_mode(app, on),
-            Effect::ToggleFullGuide => full_window::toggle_full_guide(app),
+            Effect::ToggleFullGuide { can_show } => full_window::toggle_full_guide(app, can_show),
         }
     }
 }

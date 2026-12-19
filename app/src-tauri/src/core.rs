@@ -17,7 +17,7 @@ pub enum Effect {
     SetEditMode(bool),
     ToggleVisible,
     EmitAppearance,
-    ToggleFullGuide,
+    ToggleFullGuide { can_show: bool },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -117,7 +117,7 @@ impl AppCore {
                     vec![Effect::ToggleVisible]
                 }
             }
-            HotkeyAction::ToggleFullGuide => vec![Effect::ToggleFullGuide],
+            HotkeyAction::ToggleFullGuide => vec![Effect::ToggleFullGuide { can_show: self.game_active || !self.config.only_when_game_focused }],
             HotkeyAction::GameActive(active) if active != self.game_active => {
                 self.game_active = active;
                 vec![Effect::ToggleVisible]
@@ -252,9 +252,13 @@ mod tests {
 
     const GEN: &str = "2024/12/01 10:00:00 123 abc [DEBUG Client 1] Generating level 1 area \"G1_2\" with seed 1";
 
-    #[test] fn toggle_full_guide_action() {
+    #[test] fn full_guide_toggle_carries_can_show() {
         let mut c = core();
-        assert_eq!(c.on_action(HotkeyAction::ToggleFullGuide), vec![Effect::ToggleFullGuide]);
+        assert_eq!(c.on_action(HotkeyAction::ToggleFullGuide), vec![Effect::ToggleFullGuide { can_show: true }]);
+        leave_game(&mut c);
+        assert_eq!(c.on_action(HotkeyAction::ToggleFullGuide), vec![Effect::ToggleFullGuide { can_show: false }]);
+        c.config.only_when_game_focused = false;
+        assert_eq!(c.on_action(HotkeyAction::ToggleFullGuide), vec![Effect::ToggleFullGuide { can_show: true }]);
         assert!(c.visible); assert!(!c.edit_mode);
     }
 
