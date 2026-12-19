@@ -41,6 +41,8 @@ body { font-family: "Inter", "Noto Sans", sans-serif; }
 li.feito { color: var(--feito); text-decoration: line-through; }
 li.atual { background: #ffffff14; margin-left: -20px; padding-left: 20px; border-left: 3px solid var(--quest); }
 .recompensa { font-size: 12px; color: var(--opcional); }
+li.atual .recompensa { color: var(--texto); }
+li.feito .recompensa { color: var(--feito); }
 li.opc { font-style: italic; color: var(--opcional); }
 .prox { margin-top: 10px; padding-top: 6px; border-top: 1px solid #ffffff22; font-size: 13px; }
 .rodape { margin-top: 6px; font-size: 11px; color: var(--rodape); display: flex; justify-content: space-between; }

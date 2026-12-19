@@ -3,6 +3,7 @@ export interface Step {
   text: string;
   optional: boolean;
   reward: string | null;
+  done: boolean;
 }
 
 export interface GuideView {

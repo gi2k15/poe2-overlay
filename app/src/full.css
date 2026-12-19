@@ -31,9 +31,11 @@ body {
   color: var(--texto);
 }
 
-section.ato-sec h2 {
+details.ato-sec > summary {
+  cursor: pointer;
   margin: 12px 0 4px;
   font-size: 1.2em;
+  font-weight: bold;
 }
 
 details.visita {
@@ -68,6 +70,7 @@ details.visita.feita summary {
 
 li[data-step] {
   cursor: pointer;
+  user-select: none;
 }
 
 li[data-step]:hover {

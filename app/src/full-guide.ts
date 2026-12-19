@@ -9,11 +9,16 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
+export interface FullGuideHandlers {
+  onToggle(visit: number, step: number, range: boolean): void;
+}
+
 // Substitui os filhos de `root` (mantém o próprio nó e o scrollTop). Só textContent/renderMarkup.
 export function renderFullGuide(
   root: HTMLElement,
   guide: FullGuide,
-  onGoto: (visit: number, step: number) => void,
+  handlers: FullGuideHandlers,
+  openActs: Map<number, boolean>,
 ): void {
   const { cursor } = guide;
   const nodes: Node[] = [];
@@ -31,13 +36,18 @@ export function renderFullGuide(
     return;
   }
 
-  nodes.push(el('div', 'dica-clique', 'Clique num passo para marcar “estou aqui”.'));
+  nodes.push(el('div', 'dica-clique', 'Clique alterna um passo; Shift+clique alterna este e os anteriores.'));
 
   for (const act of guide.acts) {
-    const sec = el('section', 'ato-sec');
-    sec.append(el('h2', undefined, `Ato ${act.act}`));
+    const sec = el('details', 'ato-sec');
+    sec.dataset.act = String(act.act);
+    sec.open = openActs.get(act.act) ?? act.visits.some((v) => v.index === cursor.visit);
+    const actSummary = el('summary', undefined, `Ato ${act.act}`);
+    // Grava a escolha do leitor no clique (o evento toggle também dispara por mudança programática).
+    actSummary.addEventListener('click', () => openActs.set(act.act, !sec.open));
+    sec.append(actSummary);
     for (const visit of act.visits) {
-      const feita = visit.index < cursor.visit;
+      const feita = visit.steps.every((st) => st.done);
       const atual = visit.index === cursor.visit;
       const det = el('details', ['visita', feita ? 'feita' : '', atual ? 'atual' : ''].filter(Boolean).join(' '));
       det.dataset.visit = String(visit.index);
@@ -53,12 +63,12 @@ export function renderFullGuide(
         const li = el('li');
         li.dataset.visit = String(visit.index);
         li.dataset.step = String(i);
-        if (feita || (atual && i < cursor.step)) li.className = 'feito';
+        if (step.done) li.className = 'feito';
         else if (atual && i === cursor.step) li.className = 'atual';
         else if (step.optional) li.className = 'opc';
         li.append(renderMarkup(step.text, document));
         appendReward(li, step.reward);
-        li.addEventListener('click', () => onGoto(visit.index, i));
+        li.addEventListener('click', (e) => handlers.onToggle(visit.index, i, e.shiftKey));
         ol.append(li);
       });
       det.append(ol);

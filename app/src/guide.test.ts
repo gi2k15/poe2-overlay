@@ -14,11 +14,11 @@ const base: GuideView = {
   characters: ['Bruno'],
   offRoute: null,
   steps: [
-    { text: 'Pegue o {area:waypoint}', optional: false, reward: null },
-    { text: 'Siga a estrada', optional: false, reward: null },
-    { text: 'Mate {boss:Beira}', optional: false, reward: '{buff:+10% frio} <b>x</b>' },
-    { text: 'Opcional: limpe o acampamento', optional: true, reward: null },
-    { text: 'Saia para {area:The Grelwood}', optional: false, reward: null },
+    { text: 'Pegue o {area:waypoint}', optional: false, reward: null, done: true },
+    { text: 'Siga a estrada', optional: false, reward: null, done: true },
+    { text: 'Mate {boss:Beira}', optional: false, reward: '{buff:+10% frio} <b>x</b>', done: false },
+    { text: 'Opcional: limpe o acampamento', optional: true, reward: null, done: false },
+    { text: 'Saia para {area:The Grelwood}', optional: false, reward: null, done: false },
   ],
   tips: ['venda os itens azuis'],
   sourcesLabel: 'dados: poe2wiki',
@@ -40,9 +40,11 @@ test('cabeçalho', () => {
   expect(q('.ato').textContent).toBe('Ato 1 · passo 3/5');
 });
 
-test('classes dos passos', () => {
+test('classes dos passos vêm de done', () => {
   render();
   expect(lis().map((l) => l.className)).toEqual(['feito', 'feito', 'atual', 'opc', '']);
+  render({ steps: base.steps.map((s, i) => ({ ...s, done: i === 4 })), stepIndex: 0 });
+  expect(lis().map((l) => l.className)).toEqual(['atual', '', '', 'opc', 'feito']);
 });
 
 test('marcação dentro do passo', () => {

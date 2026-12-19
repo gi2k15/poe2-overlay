@@ -25,14 +25,16 @@ async function start(): Promise<void> {
   let ready = false;
   let scrolled = false;
 
-  const onGoto = (visit: number, step: number) => {
+  // Estado aberto/fechado dos atos escolhido pelo leitor; só muda por ação dele.
+  const openActs = new Map<number, boolean>();
+  const onToggle = (visit: number, step: number, range: boolean) => {
     // Quem re-renderiza é o evento full-guide que volta do Rust.
-    invoke('toggle_step', { visit, step, range: false }).catch((e) => console.error(e));
+    invoke('toggle_step', { visit, step, range }).catch((e) => console.error(e));
   };
 
   const refresh = () => {
     if (!ready || !guide) return;
-    renderFullGuide(root, guide, onGoto);
+    renderFullGuide(root, guide, { onToggle }, openActs);
     // Só o primeiro render rola; os seguintes não tiram o leitor de onde está.
     if (!scrolled) {
       scrolled = true;

@@ -45,7 +45,7 @@ export function renderGuide(root: HTMLElement, view: GuideView): void {
   const ol = el('ol');
   view.steps.forEach((step, i) => {
     const li = el('li');
-    if (i < view.stepIndex) li.className = 'feito';
+    if (step.done) li.className = 'feito';
     else if (i === view.stepIndex) li.className = 'atual';
     else if (step.optional) li.className = 'opc';
     li.append(renderMarkup(step.text, document));
