@@ -1,0 +1,142 @@
+[
+  {
+    "id": "F5-1",
+    "statement": "Mate Odyg, the Watch Sergeant.",
+    "kind": "boss",
+    "area": "Oriath Harbour",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-2",
+    "statement": "O Maxroll ainda não detalha o Ato 5 (só estrutura). Esta rota vem da ordem do mapa da wiki e dos chefes da wiki e do poe2db; a ordem entre áreas vizinhas pode divergir do jogo.",
+    "kind": "quest",
+    "area": "Oriath Harbour",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-3",
+    "statement": "Mate Ursea, Matron of the Slumborn.",
+    "kind": "boss",
+    "area": "Slums of Theopolis",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-4",
+    "statement": "Mate The Vermin Lord.",
+    "kind": "boss",
+    "area": "The Cisterns",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-5",
+    "statement": "Mate The Profane Colossus.",
+    "kind": "boss",
+    "area": "Plaza of Patrons",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-6",
+    "statement": "Mate Thrax, Cyclops of Trarthus.",
+    "kind": "boss",
+    "area": "The Grand Arena",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-7",
+    "statement": "Mate Phanos, Last Disciple of Auria.",
+    "kind": "boss",
+    "area": "Eternal Pantheon",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-8",
+    "statement": "Mate Heart of the Blight.",
+    "kind": "boss",
+    "area": "Blighted Crypt",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-9",
+    "statement": "Mate Armando, the Showman.",
+    "kind": "boss",
+    "area": "Den of Pleasure",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-10",
+    "statement": "Mate Siro, the Tortured Beast.",
+    "kind": "boss",
+    "area": "Estate of the High Templar",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-11",
+    "statement": "Mate Paulius, Protector of the Nine.",
+    "kind": "boss",
+    "area": "Cradle of the Nine",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-12",
+    "statement": "Mate Nero, Pontifex of Utopia.",
+    "kind": "boss",
+    "area": "The Procession Hall",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-13",
+    "statement": "Mate Magnus, Gavel of the Saviour.",
+    "kind": "boss",
+    "area": "Noble Terraces",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-14",
+    "statement": "Mate Lumerius, the Saviour, que encerra o Ato 5.",
+    "kind": "boss",
+    "area": "Square of the Saviour",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_5",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  }
+]

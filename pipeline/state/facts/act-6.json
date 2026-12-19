@@ -1,0 +1,62 @@
+[
+  {
+    "id": "F6-1",
+    "statement": "O Maxroll ainda não detalha o Ato 6 (só estrutura). Esta rota vem da ordem do mapa da wiki e das missões do poe2db: Saving the Sekhema, Saving the Thaumaturge, Saving the Chieftain e The Edge of Oblivion.",
+    "kind": "quest",
+    "area": "Corrupted Expanse",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_6",
+      "https://poe2db.tw/us/Act_6"
+    ]
+  },
+  {
+    "id": "F6-2",
+    "statement": "Mate Asala, the Divine Sekhema, em Saving the Sekhema.",
+    "kind": "boss",
+    "area": "Asala's Dream",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_6",
+      "https://poe2db.tw/us/Act_6"
+    ]
+  },
+  {
+    "id": "F6-3",
+    "statement": "Mate Doryani, the Prodigium, em Saving the Thaumaturge.",
+    "kind": "boss",
+    "area": "Doryani's Dream",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_6",
+      "https://poe2db.tw/us/Act_6"
+    ]
+  },
+  {
+    "id": "F6-4",
+    "statement": "Mate Tavakai, the Ngakuramakoi, em Saving the Chieftain.",
+    "kind": "boss",
+    "area": "Tavakai's Dream",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_6",
+      "https://poe2db.tw/us/Act_6"
+    ]
+  },
+  {
+    "id": "F6-5",
+    "statement": "Mate Oriana, the Fractured.",
+    "kind": "boss",
+    "area": "Oriana's Dream",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_6",
+      "https://poe2db.tw/us/Act_6"
+    ]
+  },
+  {
+    "id": "F6-6",
+    "statement": "Mate The Beast, que encerra o Ato 6 e a campanha; depois fale com o Hooded One em The Edge of Oblivion e siga para o endgame.",
+    "kind": "boss",
+    "area": "Nexus of Nightmare",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_6",
+      "https://poe2db.tw/us/Act_6"
+    ]
+  }
+]

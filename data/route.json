@@ -1871,6 +1871,1259 @@
           ]
         }
       ]
+    },
+    {
+      "act": 4,
+      "zones": [
+        {
+          "areaId": "G4_1_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Isle of Kin}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Blind Beast} se quiser: ele solta uma Blank Greater Rune.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://poe2db.tw/us/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+              ]
+            },
+            {
+              "text": "Se quiser, use a Voltaxic Spire para o buff temporário Sulphite Infusion (some ao sair da zona).",
+              "kind": "info",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Siga para {area:Volcanic Warrens}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "text": "O Ato 4 não é linear: as ilhas podem ser feitas em qualquer ordem e a ordem aqui é a sugerida pelo Maxroll. Cada ilha sobe de nível quando você conclui as outras.",
+              "kind": "info",
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_1_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Volcanic Warrens}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Krutog, Lord of Kin}, parte de {quest:The Search}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://poe2db.tw/us/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+              ]
+            },
+            {
+              "text": "Volte a {area:Kingsmarch} e navegue para {area:Kedge Bay}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_2_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Kedge Bay}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Esta ilha não tem chefe; pegue a Torn Map Piece da Dead Man's Chest, se quiser abrir {area:Plunder's Point}.",
+              "kind": "info",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Siga para {area:Journey's End}, se quiser.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_2_2",
+          "skippable": true,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Journey's End}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Captain Hartlin} e liberte Freya Hartlin.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://poe2db.tw/us/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Volte a {area:Kingsmarch} e navegue para {area:Abandoned Prison}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_5_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Abandoned Prison}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Na Chapel, rezando à Goddess of Justice, escolha {buff:+30% de recuperação de vida por flasks ou +30% de recuperação de mana por flasks} (permanente, dá para trocar).",
+              "kind": "buff",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Siga para {area:Solitary Confinement}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_5_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Solitary Confinement}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Prisoner}: a regeneração dele se contorna com tiros de balista.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://poe2db.tw/us/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+              ]
+            },
+            {
+              "text": "Volte a {area:Kingsmarch} e navegue para {area:Whakapanu Island}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_3_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Whakapanu Island}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Great White One}, opcional, e leve a Shark Fin a Kaimana.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://poe2db.tw/us/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Escolha uma recompensa permanente: {buff:+30% de armadura, evasão e energy shield, ou 15% de armadura valendo também contra dano elemental, Deflection Rating igual a 12% da evasão e recarga de energy shield 12% mais rápida}.",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Siga para {area:Singing Caverns}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_3_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Singing Caverns}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Diamora, Song of Death}, parte da missão de Whakapanu Island.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://poe2db.tw/us/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+              ]
+            },
+            {
+              "text": "Volte a {area:Kingsmarch} e navegue para {area:Shrike Island}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_7",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Shrike Island}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Scourge of the Skies}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://poe2db.tw/us/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+              ]
+            },
+            {
+              "text": "Volte a {area:Kingsmarch} e navegue para {area:Eye of Hinekora}, se tiver resgatado Matiki, ou direto a {area:Arastas}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_4_1",
+          "skippable": true,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Eye of Hinekora}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Complete os três Tests of Mettle e entre na Silent Hall (opcional).",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+5% de mana máxima} (permanente).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Siga para {area:Halls of the Dead}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_4_2",
+          "skippable": true,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Halls of the Dead}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Yama The White}.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://poe2db.tw/us/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Nos três testes (Tawhoa, Tasalio, Ngamahu) escolha {buff:+5% de resistência elemental ou +5 de atributo} em cada tatuagem (permanente).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Volte a {area:Kingsmarch} e navegue para {area:Arastas}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_8a",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Arastas}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Torvian, Hand of the Saviour}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Excavation}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "altAreaIds": [
+            "G4_8b"
+          ]
+        },
+        {
+          "areaId": "G4_10",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Excavation}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Benedictus, First Herald}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Siga para {area:Ngakanu}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G4_11_1a",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Ngakanu}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Heart of the Tribe}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "altAreaIds": [
+            "G4_11_1b"
+          ]
+        },
+        {
+          "areaId": "G4_11_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Heart of the Tribe}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Tavakai, the Chieftain}, que encerra o Ato 4. Antes, considere melhorar o equipamento.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            },
+            {
+              "text": "Fale com Tavakai, volte a {area:Kingsmarch} e fale com o Hooded One para fechar o ato.",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "act": 5,
+      "zones": [
+        {
+          "areaId": "G5_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Oriath Harbour}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Odyg, the Watch Sergeant}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:Slums of Theopolis}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "text": "O Maxroll ainda não detalha o Ato 5 (só estrutura). Esta rota vem da ordem do mapa da wiki e dos chefes da wiki e do poe2db; a ordem entre áreas vizinhas pode divergir do jogo.",
+              "kind": "info",
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Siga por {area:Slums of Theopolis}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Ursea, Matron of the Slumborn}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Cisterns}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_3_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Cisterns}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Vermin Lord}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:Plaza of Patrons}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_5",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Plaza of Patrons}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Profane Colossus}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Grand Arena}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_6",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Grand Arena}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Thrax, Cyclops of Trarthus}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:Eternal Pantheon}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_7",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Eternal Pantheon}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Phanos, Last Disciple of Auria}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Hallowed Tombs}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_8_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Hallowed Tombs}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Blighted Crypt}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_8_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Blighted Crypt}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Heart of the Blight}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:Gardens of Cecilia}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_9",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Gardens of Cecilia}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Fallen Estates}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_10",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Fallen Estates}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Den of Pleasure}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_4",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Den of Pleasure}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Armando, the Showman}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:Estate of the High Templar}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_11",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Estate of the High Templar}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Siro, the Tortured Beast}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Undercroft}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_12",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Undercroft}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Cradle of the Nine}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_13",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Cradle of the Nine}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Paulius, Protector of the Nine}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Procession Hall}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_14",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Procession Hall}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Nero, Pontifex of Utopia}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:Noble Terraces}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_15",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Noble Terraces}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Magnus, Gavel of the Saviour}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            },
+            {
+              "text": "Siga para {area:Square of the Saviour}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G5_16",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Square of the Saviour}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Lumerius, the Saviour}, que encerra o Ato 5.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_5",
+                "https://poe2db.tw/us/Act_5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "act": 6,
+      "zones": [
+        {
+          "areaId": "G6_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Corrupted Expanse}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Asala's Dream}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "text": "O Maxroll ainda não detalha o Ato 6 (só estrutura). Esta rota vem da ordem do mapa da wiki e das missões do poe2db: Saving the Sekhema, Saving the Thaumaturge, Saving the Chieftain e The Edge of Oblivion.",
+              "kind": "info",
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_6",
+                "https://poe2db.tw/us/Act_6"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G6_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Asala's Dream}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Asala, the Divine Sekhema}, em {quest:Saving the Sekhema}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_6",
+                "https://poe2db.tw/us/Act_6"
+              ]
+            },
+            {
+              "text": "Volte e siga para {area:Doryani's Dream}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G6_3",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Doryani's Dream}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Doryani, the Prodigium}, em {quest:Saving the Thaumaturge}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_6",
+                "https://poe2db.tw/us/Act_6"
+              ]
+            },
+            {
+              "text": "Volte e siga para {area:Tavakai's Dream}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G6_4",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Tavakai's Dream}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Tavakai, the Ngakuramakoi}, em {quest:Saving the Chieftain}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_6",
+                "https://poe2db.tw/us/Act_6"
+              ]
+            },
+            {
+              "text": "Volte e siga para {area:Oriana's Dream}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G6_5",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Oriana's Dream}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Oriana, the Fractured}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_6",
+                "https://poe2db.tw/us/Act_6"
+              ]
+            },
+            {
+              "text": "Siga para {area:Domain of the Beast}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G6_6_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Domain of the Beast}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Nexus of Nightmare}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G6_6_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Nexus of Nightmare}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Beast}, que encerra o Ato 6 e a campanha; depois fale com o Hooded One em {quest:The Edge of Oblivion} e siga para o endgame.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Act_6",
+                "https://poe2db.tw/us/Act_6"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "excluded": [
@@ -1978,6 +3231,81 @@
       "act": 3,
       "areaId": "G3_10_Airlock",
       "reason": "The Temple of Chaos: entrada do Trial of Chaos, opcional; fora do guia por enquanto."
+    },
+    {
+      "act": 4,
+      "areaId": "Conquerors_GoblinCamp",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 4 por enquanto."
+    },
+    {
+      "act": 4,
+      "areaId": "Conquerors_Karui_Defence",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 4 por enquanto."
+    },
+    {
+      "act": 4,
+      "areaId": "Conquerors_Karui_Offence",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 4 por enquanto."
+    },
+    {
+      "act": 4,
+      "areaId": "Conquerors_LostMen_Ritual",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 4 por enquanto."
+    },
+    {
+      "act": 4,
+      "areaId": "ExpeditionSubArea_Kalguur_Act4",
+      "reason": "Deserted Post (Expedition): conteúdo opcional fora da campanha."
+    },
+    {
+      "act": 4,
+      "areaId": "G4_4_3",
+      "reason": "Trial of the Ancestors: instância opcional; fora do guia por enquanto."
+    },
+    {
+      "act": 4,
+      "areaId": "G4_9_",
+      "reason": "Isle of Decay não consta na progressão da wiki, do Maxroll nem do poe2db; confirmar no jogo."
+    },
+    {
+      "act": 4,
+      "areaId": "G4_13",
+      "reason": "Plunder's Point: área opcional (Expedition) aberta com as quatro Torn Map Pieces; fora do guia por enquanto."
+    },
+    {
+      "act": 4,
+      "areaId": "G4_14",
+      "reason": "Brinerot Cove não consta na progressão das fontes; confirmar no jogo."
+    },
+    {
+      "act": 5,
+      "areaId": "Conquerors_Docks",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 5 por enquanto."
+    },
+    {
+      "act": 5,
+      "areaId": "Conquerors_EstateSiege",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 5 por enquanto."
+    },
+    {
+      "act": 5,
+      "areaId": "Conquerors_Lighthouse",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 5 por enquanto."
+    },
+    {
+      "act": 5,
+      "areaId": "Conquerors_Lighthouse2",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 5 por enquanto."
+    },
+    {
+      "act": 5,
+      "areaId": "Conquerors_QuarryCamp",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 5 por enquanto."
+    },
+    {
+      "act": 5,
+      "areaId": "Conquerors_Temples",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 5 por enquanto."
     }
   ]
 }

@@ -1,0 +1,239 @@
+[
+  {
+    "id": "F4-1",
+    "statement": "Mate The Blind Beast se quiser: ele solta uma Blank Greater Rune.",
+    "kind": "boss",
+    "area": "Isle of Kin",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://poe2db.tw/us/Act_4",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F4-2",
+    "statement": "Se quiser, use a Voltaxic Spire para o buff temporário Sulphite Infusion (some ao sair da zona).",
+    "kind": "optional",
+    "area": "Isle of Kin",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-3",
+    "statement": "O Ato 4 não é linear: as ilhas podem ser feitas em qualquer ordem e a ordem aqui é a sugerida pelo Maxroll. Cada ilha sobe de nível quando você conclui as outras.",
+    "kind": "quest",
+    "area": "Isle of Kin",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F4-4",
+    "statement": "Mate Krutog, Lord of Kin, parte de The Search.",
+    "kind": "boss",
+    "area": "Volcanic Warrens",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://poe2db.tw/us/Act_4",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F4-5",
+    "statement": "Esta ilha não tem chefe; pegue a Torn Map Piece da Dead Man's Chest, se quiser abrir Plunder's Point.",
+    "kind": "optional",
+    "area": "Kedge Bay",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-6",
+    "statement": "Mate Captain Hartlin e liberte Freya Hartlin.",
+    "kind": "boss",
+    "area": "Journey's End",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://poe2db.tw/us/Act_4",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+    ]
+  },
+  {
+    "id": "F4-7",
+    "statement": "Ganhe +2 pontos de passiva de Weapon Set (permanente).",
+    "kind": "reward",
+    "area": "Journey's End",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-8",
+    "statement": "Na Chapel, rezando à Goddess of Justice, escolha +30% de recuperação de vida por flasks ou +30% de recuperação de mana por flasks (permanente, dá para trocar).",
+    "kind": "reward",
+    "area": "Abandoned Prison",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-9",
+    "statement": "Mate The Prisoner: a regeneração dele se contorna com tiros de balista.",
+    "kind": "boss",
+    "area": "Solitary Confinement",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://poe2db.tw/us/Act_4",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F4-10",
+    "statement": "Mate Great White One, opcional, e leve a Shark Fin a Kaimana.",
+    "kind": "boss",
+    "area": "Whakapanu Island",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://poe2db.tw/us/Act_4",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+    ]
+  },
+  {
+    "id": "F4-11",
+    "statement": "Escolha uma recompensa permanente: +30% de armadura, evasão e energy shield, ou 15% de armadura valendo também contra dano elemental, Deflection Rating igual a 12% da evasão e recarga de energy shield 12% mais rápida.",
+    "kind": "reward",
+    "area": "Whakapanu Island",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-12",
+    "statement": "Mate Diamora, Song of Death, parte da missão de Whakapanu Island.",
+    "kind": "boss",
+    "area": "Singing Caverns",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://poe2db.tw/us/Act_4",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F4-13",
+    "statement": "Mate Scourge of the Skies.",
+    "kind": "boss",
+    "area": "Shrike Island",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://poe2db.tw/us/Act_4",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F4-14",
+    "statement": "Complete os três Tests of Mettle e entre na Silent Hall (opcional).",
+    "kind": "quest",
+    "area": "Eye of Hinekora",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-15",
+    "statement": "Ganhe +5% de mana máxima (permanente).",
+    "kind": "reward",
+    "area": "Eye of Hinekora",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-16",
+    "statement": "Mate Yama The White.",
+    "kind": "boss",
+    "area": "Halls of the Dead",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://poe2db.tw/us/Act_4",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+    ]
+  },
+  {
+    "id": "F4-17",
+    "statement": "Ganhe +2 pontos de passiva de Weapon Set (permanente).",
+    "kind": "reward",
+    "area": "Halls of the Dead",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-18",
+    "statement": "Nos três testes (Tawhoa, Tasalio, Ngamahu) escolha +5% de resistência elemental ou +5 de atributo em cada tatuagem (permanente).",
+    "kind": "reward",
+    "area": "Halls of the Dead",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-19",
+    "statement": "Mate Torvian, Hand of the Saviour.",
+    "kind": "boss",
+    "area": "Arastas",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-20",
+    "statement": "Mate Benedictus, First Herald.",
+    "kind": "boss",
+    "area": "The Excavation",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-21",
+    "statement": "Mate Tavakai, the Chieftain, que encerra o Ato 4. Antes, considere melhorar o equipamento.",
+    "kind": "boss",
+    "area": "Heart of the Tribe",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-22",
+    "statement": "Fale com Tavakai, volte a Kingsmarch e fale com o Hooded One para fechar o ato.",
+    "kind": "quest",
+    "area": "Heart of the Tribe",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  }
+]
