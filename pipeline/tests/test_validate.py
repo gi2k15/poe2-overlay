@@ -185,7 +185,7 @@ def test_url_not_in_facts():
 
 
 def test_missing_reward_buff():
-    assert errors_with(run(set_text(valid, 0, 1, 0, "Mate o chefe.")), "Clearfell")
+    assert errors_with(run(drop(valid, "acts.0.zones.1.steps.0.reward")), "Clearfell")
 
 
 def test_missing_rewards_table_is_warning():
@@ -221,7 +221,7 @@ def test_source_domains():
 
 
 def test_ids_only_sources_without_url_is_error():
-    r = set_step(valid, 0, 1, 0, kind="buff", sources=["wiki", "repoe"])
+    r = set_step(valid, 0, 1, 0, kind="boss", sources=["wiki", "repoe"])
     assert errors_with(run(r), "ao menos uma fonte com URL")
 
 
@@ -268,3 +268,11 @@ def test_reward_on_move_requires_url_and_two_domains():
 
 def test_empty_reward_is_schema_error():
     assert any("schema" in i.message for i in run(set_step(valid, 0, 1, 0, reward="")))
+
+
+def test_buff_markup_in_step_text_is_error():
+    assert errors_with(run(set_text(valid, 0, 1, 1, "Pegue {buff:x}.")), "use o campo reward")
+
+
+def test_buff_kind_is_schema_error():
+    assert any("schema" in i.message for i in run(set_step(valid, 0, 1, 0, kind="buff")))

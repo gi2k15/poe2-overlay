@@ -127,8 +127,13 @@ def validate_route(
                 checked = [text] + ([reward] if reward else [])
                 for t in checked:
                     texts.append((where, t))
-                    if is_step and "{buff:" in t:
+                    if is_step and t is reward and "{buff:" in t:
                         has_buff = True
+                    if is_step and t is text and "{buff:" in t:
+                        issues.append(Issue(
+                            "error", n, where,
+                            "marcação {buff:} no texto do passo; use o campo reward",
+                        ))
                     # 5. marcações
                     for bad in invalid_markup(t):
                         issues.append(Issue("error", n, where, f"marcação inválida: {bad}"))

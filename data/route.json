@@ -66,17 +66,8 @@
             },
             {
               "text": "Mate {boss:Beira of the Rotten Pack} e use o item que ela solta.",
+              "reward": "{buff:+10% de resistência a frio} (permanente)",
               "kind": "boss",
-              "optional": false,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+10% de resistência a frio} (permanente).",
-              "kind": "buff",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
@@ -418,17 +409,8 @@
             },
             {
               "text": "Mate {boss:The Crowbell}.",
+              "reward": "{buff:+2 pontos de passiva do Weapon Set}",
               "kind": "boss",
-              "optional": false,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+2 pontos de passiva do Weapon Set}.",
-              "kind": "buff",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
@@ -470,17 +452,8 @@
             },
             {
               "text": "Mate {boss:The King in the Mists}.",
+              "reward": "{buff:+30 de Spirit} (permanente)",
               "kind": "boss",
-              "optional": false,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+30 de Spirit} (permanente).",
-              "kind": "buff",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
@@ -526,17 +499,8 @@
             },
             {
               "text": "Ache o alaúde de Una na cabana e entregue-o na cidade ({quest:The Lost Lute}).",
+              "reward": "{buff:+2 pontos de passiva do Weapon Set}",
               "kind": "quest",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+2 pontos de passiva do Weapon Set}.",
-              "kind": "buff",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
@@ -632,17 +596,8 @@
             },
             {
               "text": "Mate {boss:Candlemass, the Living Rite} no primeiro andar.",
+              "reward": "{buff:+20 de vida máxima} (permanente)",
               "kind": "boss",
-              "optional": false,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+20 de vida máxima} (permanente).",
-              "kind": "buff",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
@@ -962,22 +917,13 @@
             },
             {
               "text": "Mate {boss:Kabala, Constrictor Queen}, opcional; ele também é parte de {quest:Ancient Vows}.",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_2",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_2"
               ]
             },
             {
@@ -1086,16 +1032,8 @@
             },
             {
               "text": "Entregue o Kabala Clan Relic e o Sun Clan Relic no Relic Altar, se os tiver, de {quest:Ancient Vows}.",
+              "reward": "{buff:+1 Charm Slot e um bônus à escolha: 30% de cargas de Charm ganhas ou 15% de recuperação de Mana por Flasks} (dá para trocar depois)",
               "kind": "quest",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://poe2db.tw/us/Act_2"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+1 Charm Slot e um bônus à escolha: 30% de cargas de Charm ganhas ou 15% de recuperação de Mana por Flasks} (dá para trocar depois).",
-              "kind": "buff",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
@@ -1167,22 +1105,13 @@
             },
             {
               "text": "Se quiser, faça {quest:Tradition's Toll}: ache o Final Letter e entregue-o a Shambrin.",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "quest",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_2",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_2"
               ]
             },
             {
@@ -1234,22 +1163,14 @@
             },
             {
               "text": "Mate {boss:Tor Gul, the Defiler}.",
+              "reward": "{buff:+10% de resistência a raio} no monumento das Sisters of Garukhan (permanente)",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_2",
-                "https://www.poe2wiki.net/wiki/Act_2"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+10% de resistência a raio} no monumento das Sisters of Garukhan (permanente).",
-              "kind": "buff",
-              "optional": false,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_2"
+                "https://www.poe2wiki.net/wiki/Act_2",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
               ]
             },
             {
@@ -1347,6 +1268,7 @@
             },
             {
               "text": "Mate {boss:Mighty Silverfist} se quiser: esquive do golpe e da pancada no chão.",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
@@ -1354,16 +1276,6 @@
                 "https://poe2db.tw/us/Act_3",
                 "https://www.poe2wiki.net/wiki/Act_3",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_3"
               ]
             },
             {
@@ -1383,22 +1295,13 @@
           "steps": [
             {
               "text": "Faça {quest:The Slithering Dead}: ache o Corpse-snake Venom e entregue a Servi.",
+              "reward": "à escolha, permanente: {buff:+25% de limiar de atordoamento, +30% de limiar de ailments elementais ou +25% de regeneração de mana} (sem trocar depois)",
               "kind": "quest",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
-              ]
-            },
-            {
-              "text": "Escolha uma recompensa permanente: {buff:+25% de limiar de atordoamento, +30% de limiar de ailments elementais ou +25% de regeneração de mana} (sem trocar depois).",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_3"
               ]
             },
             {
@@ -1479,6 +1382,7 @@
             },
             {
               "text": "Mate {boss:Blackjaw, the Remnant} e pegue a Flame Core.",
+              "reward": "{buff:+10% de resistência a fogo} (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
@@ -1486,16 +1390,6 @@
                 "https://poe2db.tw/us/Act_3",
                 "https://www.poe2wiki.net/wiki/Act_3",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+10% de resistência a fogo} (permanente).",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_3"
               ]
             },
             {
@@ -1596,6 +1490,7 @@
             },
             {
               "text": "Mate {boss:Ignagduk, the Bog Witch}, em duas fases.",
+              "reward": "{buff:+30 de Spirit} (permanente) e uma Uncut Spirit Gem de nível 10",
               "kind": "boss",
               "optional": true,
               "sources": [
@@ -1603,16 +1498,6 @@
                 "https://poe2db.tw/us/Act_3",
                 "https://www.poe2wiki.net/wiki/Act_3",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+30 de Spirit} (permanente) e uma Uncut Spirit Gem de nível 10.",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_3"
               ]
             },
             {
@@ -1817,8 +1702,9 @@
               ]
             },
             {
-              "text": "No altar, sacrifique o Sacrificial Heart (obtido matando inimigos) e ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
-              "kind": "buff",
+              "text": "No altar, sacrifique o Sacrificial Heart (obtido matando inimigos).",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
+              "kind": "quest",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
@@ -2003,6 +1889,7 @@
             },
             {
               "text": "Mate {boss:Captain Hartlin} e liberte Freya Hartlin.",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
@@ -2010,16 +1897,6 @@
                 "https://poe2db.tw/us/Act_4",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_4"
               ]
             },
             {
@@ -2045,8 +1922,9 @@
               ]
             },
             {
-              "text": "Na Chapel, rezando à Goddess of Justice, escolha {buff:+30% de recuperação de vida por flasks ou +30% de recuperação de mana por flasks} (permanente, dá para trocar).",
-              "kind": "buff",
+              "text": "Na Chapel, reze à Goddess of Justice.",
+              "reward": "à escolha: {buff:+30% de recuperação de vida por flasks ou +30% de recuperação de mana por flasks} (permanente, dá para trocar)",
+              "kind": "quest",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
@@ -2110,6 +1988,7 @@
             },
             {
               "text": "Mate {boss:Great White One}, opcional, e leve a Shark Fin a Kaimana.",
+              "reward": "à escolha, permanente: {buff:+30% de armadura, evasão e energy shield, ou 15% de armadura valendo também contra dano elemental, Deflection Rating igual a 12% da evasão e recarga de energy shield 12% mais rápida}",
               "kind": "boss",
               "optional": true,
               "sources": [
@@ -2117,16 +1996,6 @@
                 "https://poe2db.tw/us/Act_4",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
-              ]
-            },
-            {
-              "text": "Escolha uma recompensa permanente: {buff:+30% de armadura, evasão e energy shield, ou 15% de armadura valendo também contra dano elemental, Deflection Rating igual a 12% da evasão e recarga de energy shield 12% mais rápida}.",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_4"
               ]
             },
             {
@@ -2217,21 +2086,13 @@
             },
             {
               "text": "Complete os três Tests of Mettle e entre na Silent Hall (opcional).",
+              "reward": "{buff:+5% de mana máxima} (permanente)",
               "kind": "quest",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_4"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+5% de mana máxima} (permanente).",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_4"
+                "https://poe2db.tw/us/Act_4",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
               ]
             },
             {
@@ -2258,6 +2119,7 @@
             },
             {
               "text": "Mate {boss:Yama The White}.",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente); Nos três testes (Tawhoa, Tasalio, Ngamahu) escolha {buff:+5% de resistência elemental ou +5 de atributo} em cada tatuagem (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
@@ -2265,26 +2127,6 @@
                 "https://poe2db.tw/us/Act_4",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
-              ]
-            },
-            {
-              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_4"
-              ]
-            },
-            {
-              "text": "Nos três testes (Tawhoa, Tasalio, Ngamahu) escolha {buff:+5% de resistência elemental ou +5 de atributo} em cada tatuagem (permanente).",
-              "kind": "buff",
-              "optional": true,
-              "sources": [
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_4"
               ]
             },
             {

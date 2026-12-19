@@ -14,14 +14,14 @@
           "skippable": false,
           "steps": [
             {"text": "Siga a margem do rio até o fim.", "kind": "move", "optional": false, "sources": ["repoe"]},
-            {"text": "Pegue {buff:recompensa inventada} em {area:The Riverbank}", "kind": "buff", "optional": false, "sources": ["wiki", "https://a.example/x"]}
+            {"text": "Fale com o NPC em {area:The Riverbank}.", "reward": "{buff:recompensa inventada}", "kind": "quest", "optional": false, "sources": ["wiki", "https://a.example/x"]}
           ]
         },
         {
           "areaId": "G1_2",
           "skippable": false,
           "steps": [
-            {"text": "Mate o chefe → {buff:+10% resistência a frio}", "kind": "buff", "optional": false, "sources": ["wiki", "https://a.example/x"]},
+            {"text": "Mate o chefe.", "reward": "{buff:+10% resistência a frio}", "kind": "boss", "optional": false, "sources": ["wiki", "https://a.example/x"]},
             {"text": "Entregue a missão ao NPC do acampamento.", "kind": "quest", "optional": false, "sources": ["https://a.example/x", "https://b.example/y"]}
           ],
           "tips": [
@@ -46,7 +46,7 @@
           "skippable": false,
           "steps": [
             {"text": "Ative o waypoint.", "kind": "waypoint", "optional": false, "sources": ["repoe"]},
-            {"text": "Abra o portão e pegue {buff:+2 pontos de passiva do conjunto de armas} em {area:The Halani Gates}", "kind": "buff", "optional": false, "sources": ["wiki", "https://b.example/y"]}
+            {"text": "Abra o portão em {area:The Halani Gates}.", "reward": "{buff:+2 pontos de passiva do conjunto de armas}", "kind": "quest", "optional": false, "sources": ["wiki", "https://b.example/y"]}
           ]
         }
       ]

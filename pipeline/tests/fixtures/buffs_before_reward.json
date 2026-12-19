@@ -1,0 +1,102 @@
+[
+  {
+    "act": 1,
+    "areaId": "G1_2",
+    "buff": "{buff:+10% de resistência a frio}"
+  },
+  {
+    "act": 1,
+    "areaId": "G1_11",
+    "buff": "{buff:+2 pontos de passiva do Weapon Set}"
+  },
+  {
+    "act": 1,
+    "areaId": "G1_12",
+    "buff": "{buff:+30 de Spirit}"
+  },
+  {
+    "act": 1,
+    "areaId": "G1_13_1",
+    "buff": "{buff:+2 pontos de passiva do Weapon Set}"
+  },
+  {
+    "act": 1,
+    "areaId": "G1_15",
+    "buff": "{buff:+20 de vida máxima}"
+  },
+  {
+    "act": 2,
+    "areaId": "G2_4_1",
+    "buff": "{buff:+2 pontos de passiva de Weapon Set}"
+  },
+  {
+    "act": 2,
+    "areaId": "G2_6",
+    "buff": "{buff:+1 Charm Slot e um bônus à escolha: 30% de cargas de Charm ganhas ou 15% de recuperação de Mana por Flasks}"
+  },
+  {
+    "act": 2,
+    "areaId": "G2_8",
+    "buff": "{buff:+2 pontos de passiva de Weapon Set}"
+  },
+  {
+    "act": 2,
+    "areaId": "G2_9_2",
+    "buff": "{buff:+10% de resistência a raio}"
+  },
+  {
+    "act": 3,
+    "areaId": "G3_3",
+    "buff": "{buff:+2 pontos de passiva de Weapon Set}"
+  },
+  {
+    "act": 3,
+    "areaId": "G3_4",
+    "buff": "{buff:+25% de limiar de atordoamento, +30% de limiar de ailments elementais ou +25% de regeneração de mana}"
+  },
+  {
+    "act": 3,
+    "areaId": "G3_6_1",
+    "buff": "{buff:+10% de resistência a fogo}"
+  },
+  {
+    "act": 3,
+    "areaId": "G3_7",
+    "buff": "{buff:+30 de Spirit}"
+  },
+  {
+    "act": 3,
+    "areaId": "G3_16",
+    "buff": "{buff:+2 pontos de passiva de Weapon Set}"
+  },
+  {
+    "act": 4,
+    "areaId": "G4_2_2",
+    "buff": "{buff:+2 pontos de passiva de Weapon Set}"
+  },
+  {
+    "act": 4,
+    "areaId": "G4_5_1",
+    "buff": "{buff:+30% de recuperação de vida por flasks ou +30% de recuperação de mana por flasks}"
+  },
+  {
+    "act": 4,
+    "areaId": "G4_3_1",
+    "buff": "{buff:+30% de armadura, evasão e energy shield, ou 15% de armadura valendo também contra dano elemental, Deflection Rating igual a 12% da evasão e recarga de energy shield 12% mais rápida}"
+  },
+  {
+    "act": 4,
+    "areaId": "G4_4_1",
+    "buff": "{buff:+5% de mana máxima}"
+  },
+  {
+    "act": 4,
+    "areaId": "G4_4_2",
+    "buff": "{buff:+2 pontos de passiva de Weapon Set}"
+  },
+  {
+    "act": 4,
+    "areaId": "G4_4_2",
+    "buff": "{buff:+5% de resistência elemental ou +5 de atributo}"
+  }
+]
