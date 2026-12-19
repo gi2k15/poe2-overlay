@@ -213,6 +213,14 @@ impl Tracker {
         }
     }
 
+    /// Ao trocar de visita, o nível da área e o aviso "fora da rota" deixam de valer.
+    fn clear_if_visit_changed(&mut self, before: Cursor) {
+        if self.cursor().visit != before.visit {
+            self.off_route = None;
+            self.area_level = None;
+        }
+    }
+
     /// Conclui o passo atual e normaliza. `false` com a rota toda concluída.
     pub fn step_next(&mut self, route: &Route) -> bool {
         let visits = route.visits();
@@ -225,6 +233,7 @@ impl Tracker {
         let ch = self.cur_mut();
         ch.done.get_or_insert_with(BTreeSet::new).insert(key);
         normalize(ch, &visits, &keys);
+        self.clear_if_visit_changed(cursor);
         true
     }
 
@@ -244,6 +253,7 @@ impl Tracker {
         let ch = self.cur_mut();
         ch.done.get_or_insert_with(BTreeSet::new).remove(&key);
         normalize(ch, &visits, &keys);
+        self.clear_if_visit_changed(cursor);
         true
     }
 
@@ -271,10 +281,7 @@ impl Tracker {
             }
         }
         normalize(ch, &visits, &keys);
-        if ch.cursor.visit != before.visit {
-            self.off_route = None;
-            self.area_level = None;
-        }
+        self.clear_if_visit_changed(before);
         Ok(true)
     }
 
@@ -730,6 +737,19 @@ mod tests {
     #[test] fn step_next_on_last_step_goes_to_next_visit() {
         let (r, _) = fixture(); let mut t = at(0, 2, &r);
         assert!(t.step_next(&r)); assert_eq!(t.cursor(), c(1, 0));
+    }
+    #[test] fn step_next_across_visit_clears_off_route_and_area_level() {
+        let (r, a) = fixture(); let mut t = at(0, 2, &r);
+        t.apply(&area_ev_lvl(7, "Abyss_Hub"), &r, &a);
+        let v = t.view(&r, &a); assert_eq!((v.off_route.is_some(), v.area_level), (true, Some(7)));
+        assert!(t.step_next(&r)); assert_eq!(t.cursor(), c(1, 0));
+        let v = t.view(&r, &a); assert_eq!((v.off_route, v.area_level), (None, None));
+    }
+    #[test] fn step_next_in_same_visit_keeps_off_route_and_area_level() {
+        let (r, a) = fixture(); let mut t = at(0, 0, &r);
+        t.apply(&area_ev_lvl(7, "Abyss_Hub"), &r, &a);
+        assert!(t.step_next(&r)); assert_eq!(t.cursor(), c(0, 1));
+        let v = t.view(&r, &a); assert_eq!((v.off_route.is_some(), v.area_level), (true, Some(7)));
     }
     #[test] fn step_prev_unmarks_previous_in_visit() {
         let (r, _) = fixture(); let mut t = at(1, 1, &r);
