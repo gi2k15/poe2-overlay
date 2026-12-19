@@ -59,7 +59,7 @@ Extra (sem teste automatizável além do indicado): o estado aberto/fechado do a
 
 ---
 
-### Tarefa 1: F8 só abre com o jogo em foco
+### Task 1: F8 só abre com o jogo em foco
 
 **Files:**
 - Modify: `app/src-tauri/src/full_window.rs:15-24` (`ToggleAction`, `decide_toggle`), `:93-115` (`toggle_full_guide`), testes `:121-126`
@@ -121,7 +121,7 @@ git commit -m "fix: F8 só abre o guia completo com o jogo em foco (fechar vale 
 
 ---
 
-### Tarefa 2: campo `reward` no contrato, validador, Rust e front (sem mexer nos dados)
+### Task 2: campo `reward` no contrato, validador, Rust e front (sem mexer nos dados)
 
 O enum continua aceitando `buff` nesta tarefa (os dados ainda não migraram).
 
@@ -230,7 +230,7 @@ git commit -m "feat: campo reward no passo (contrato, validador, núcleo e front
 
 ---
 
-### Tarefa 3: migração dos dados `buff` → `reward`
+### Task 3: migração dos dados `buff` → `reward`
 
 **Files:**
 - Create: `pipeline/src/poe2route/reward_migration.py`
@@ -346,7 +346,7 @@ git commit -m "feat: recompensas viram campo reward do passo da luta (migração
 
 ---
 
-### Tarefa 4: núcleo da conclusão por passo
+### Task 4: núcleo da conclusão por passo
 
 **Files:**
 - Modify: `app/src-tauri/src/state.rs` (tipos, `Tracker::new`, `apply`, `step_next`, `step_prev`, remove `set_cursor`, `view`, testes)
@@ -481,7 +481,7 @@ git commit -m "feat: conclusão por passo (done por zona/ocorrência/passo, togg
 
 ---
 
-### Tarefa 5: front do guia completo (atos colapsáveis, clique/Shift+clique, `done` no overlay)
+### Task 5: front do guia completo (atos colapsáveis, clique/Shift+clique, `done` no overlay)
 
 **Files:**
 - Modify: `app/src/types.ts` (`Step.done`), `app/src/guide.ts`, `app/src/full-guide.ts`, `app/src/full.ts`, `app/src/full.css`
@@ -569,7 +569,7 @@ git commit -m "feat: guia completo com atos recolhíveis e clique/Shift+clique p
 
 ---
 
-### Tarefa 6: legendas fixas na base + HANDOFF
+### Task 6: legendas fixas na base + HANDOFF
 
 **Files:**
 - Modify: `app/src-tauri/src/core.rs:196-204` (`hotkey_hint` do overlay) e `:186-188` (`full_guide`), teste `hotkey_hint_in_view`
