@@ -5,7 +5,7 @@ use crate::hotkeys::{hotkey_label, HotkeyAction};
 use crate::log::parser::parse_line;
 use crate::route::{Areas, Route};
 use crate::full_guide::{build_full_guide, FullGuide};
-use crate::state::{Cursor, GuideView, Progress, Tracker};
+use crate::state::{GuideView, Progress, Tracker};
 use serde::Serialize;
 use std::path::PathBuf;
 
@@ -184,13 +184,13 @@ impl AppCore {
     }
 
     pub fn full_guide(&self) -> FullGuide {
-        build_full_guide(&self.route, &self.areas, self.tracker.cursor(), self.tracker.character())
+        build_full_guide(&self.route, &self.areas, self.tracker.cursor(), self.tracker.character(), self.tracker.done())
     }
 
-    /// Move a posição para (visita, passo) a pedido do usuário (clique no guia completo).
-    pub fn goto_step(&mut self, visit: usize, step: usize) -> Result<Vec<Effect>, String> {
-        let moved = self.tracker.set_cursor(Cursor { visit, step }, &self.route)?;
-        Ok(Self::changed(moved))
+    /// Alterna a conclusão de um passo a pedido do usuário (clique no guia completo).
+    pub fn toggle_step(&mut self, visit: usize, step: usize, range: bool) -> Result<Vec<Effect>, String> {
+        let changed = self.tracker.toggle_step(visit, step, range, &self.route)?;
+        Ok(Self::changed(changed))
     }
 
     pub fn view(&self) -> GuideView {
@@ -242,6 +242,7 @@ impl AppCore {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::state::Cursor;
     use crate::route::load_sample;
 
     fn core_with(writable: bool) -> AppCore {
@@ -262,17 +263,15 @@ mod tests {
         assert!(c.visible); assert!(!c.edit_mode);
     }
 
-    #[test] fn goto_step_moves_and_saves() {
+    #[test] fn toggle_step_marks_and_saves() {
         let mut c = core();
-        assert_eq!(c.goto_step(2, 1), Ok(vec![Effect::EmitView, Effect::SaveProgress]));
+        assert_eq!(c.toggle_step(2, 0, true), Ok(vec![Effect::EmitView, Effect::SaveProgress]));
         assert_eq!(c.view().zone_name, "Mud Burrow");
         assert_eq!(c.full_guide().cursor, Cursor { visit: 2, step: 1 });
     }
-    #[test] fn goto_step_same_position_has_no_effect() { assert_eq!(core().goto_step(0, 0), Ok(vec![])); }
-    #[test] fn goto_step_invalid_is_error_without_effects() {
-        let mut c = core(); c.goto_step(2, 0).unwrap();
-        assert!(c.goto_step(5, 0).is_err()); assert!(c.goto_step(0, 9).is_err());
-        assert_eq!(c.tracker.cursor(), Cursor { visit: 2, step: 0 });
+    #[test] fn toggle_step_invalid_is_error_without_effects() {
+        let mut c = core(); assert!(c.toggle_step(5, 0, false).is_err()); assert!(c.toggle_step(0, 9, true).is_err());
+        assert_eq!(c.tracker.cursor(), Cursor { visit: 0, step: 0 });
     }
     #[test] fn full_guide_has_whole_route() { assert_eq!(core().full_guide().acts[0].visits.len(), 5); }
 

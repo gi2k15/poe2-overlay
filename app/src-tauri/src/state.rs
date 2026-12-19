@@ -1,7 +1,7 @@
 use crate::log::parser::LogEvent;
 use crate::route::{Areas, Route, Step, Visit};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Posição global na rota: índice da visita e do passo dentro dela.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
@@ -20,6 +20,43 @@ pub struct Anchor {
     pub occurrence: usize,
 }
 
+/// Passo concluído, identificado por zona, ocorrência da zona na rota e índice do passo.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct StepKey {
+    pub area_id: String,
+    pub occurrence: usize,
+    pub step: usize,
+}
+
+impl StepKey {
+    /// `{area_id}#{occurrence}:{step}`, p.ex. `G1_2#1:0`.
+    pub fn encode(&self) -> String {
+        format!("{}#{}:{}", self.area_id, self.occurrence, self.step)
+    }
+
+    pub fn decode(s: &str) -> Option<StepKey> {
+        let (area_id, rest) = s.rsplit_once('#')?;
+        let (occurrence, step) = rest.split_once(':')?;
+        Some(StepKey { area_id: area_id.to_string(), occurrence: occurrence.parse().ok()?, step: step.parse().ok()? })
+    }
+}
+
+/// `done` no JSON: lista de strings (`null` = progresso antigo, a migrar); string inválida é descartada.
+mod done_serde {
+    use super::StepKey;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use std::collections::BTreeSet;
+
+    pub fn serialize<S: Serializer>(v: &Option<BTreeSet<StepKey>>, s: S) -> Result<S::Ok, S::Error> {
+        v.as_ref().map(|set| set.iter().map(StepKey::encode).collect::<Vec<_>>()).serialize(s)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<BTreeSet<StepKey>>, D::Error> {
+        let raw: Option<Vec<String>> = Option::deserialize(d)?;
+        Ok(raw.map(|v| v.iter().filter_map(|k| StepKey::decode(k)).collect()))
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct CharProgress {
@@ -27,6 +64,8 @@ pub struct CharProgress {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub anchor: Option<Anchor>,
     pub level: Option<u32>,
+    #[serde(with = "done_serde")]
+    pub done: Option<BTreeSet<StepKey>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -49,11 +88,12 @@ pub struct StepView {
     pub text: String,
     pub optional: bool,
     pub reward: Option<String>,
+    pub done: bool,
 }
 
 impl From<&Step> for StepView {
     fn from(s: &Step) -> Self {
-        StepView { text: s.text.clone(), optional: s.optional, reward: s.reward.clone() }
+        StepView { text: s.text.clone(), optional: s.optional, reward: s.reward.clone(), done: false }
     }
 }
 
@@ -90,6 +130,7 @@ impl Tracker {
         progress.characters.entry(current.clone()).or_default();
         // Rota pode ter mudado: com âncora, segue a zona; sem, só ajusta ao tamanho.
         let visits = route.visits();
+        let keys = step_keys(&visits);
         for ch in progress.characters.values_mut() {
             match &ch.anchor {
                 Some(anchor) => {
@@ -98,20 +139,17 @@ impl Tracker {
                 }
                 None => ch.cursor = clamp_cursor(ch.cursor, &visits),
             }
+            // Progresso antigo (sem `done`): tudo antes do cursor conta como concluído.
+            if ch.done.is_none() {
+                ch.done = Some(keys_before(&keys, ch.cursor));
+            }
+            normalize(ch, &visits, &keys);
         }
         Tracker { progress, current, area_level: None, off_route: None }
     }
 
     fn cur(&self) -> &CharProgress {
         &self.progress.characters[&self.current]
-    }
-
-    /// Grava o cursor e a âncora correspondente no personagem atual.
-    fn move_cursor(&mut self, cursor: Cursor, visits: &[(u8, &Visit)]) {
-        let anchor = anchor_at(visits, cursor.visit);
-        let ch = self.cur_mut();
-        ch.cursor = cursor;
-        ch.anchor = anchor;
     }
 
     fn cur_mut(&mut self) -> &mut CharProgress {
@@ -127,6 +165,7 @@ impl Tracker {
                 let before = (self.cursor(), self.off_route.clone(), self.area_level);
                 let from = self.cursor().visit;
                 let visits = route.visits();
+                let keys = step_keys(&visits);
                 let found = visits
                     .iter()
                     .enumerate()
@@ -136,7 +175,12 @@ impl Tracker {
                 match found {
                     Some(i) => {
                         if i > from {
-                            self.move_cursor(Cursor { visit: i, step: 0 }, &visits);
+                            let ch = self.cur_mut();
+                            let done = ch.done.get_or_insert_with(BTreeSet::new);
+                            done.extend(keys[from..i].iter().flatten().cloned());
+                            ch.cursor = Cursor { visit: i, step: 0 };
+                            ch.anchor = anchor_at(&visits, i);
+                            normalize(ch, &visits, &keys);
                         }
                         self.off_route = None;
                     }
@@ -169,46 +213,75 @@ impl Tracker {
         }
     }
 
+    /// Conclui o passo atual e normaliza. `false` com a rota toda concluída.
     pub fn step_next(&mut self, route: &Route) -> bool {
         let visits = route.visits();
+        let keys = step_keys(&visits);
         let cursor = self.cursor();
-        let Some((_, v)) = visits.get(cursor.visit) else { return false };
-        if cursor.step + 1 < v.steps.len() {
-            self.move_cursor(Cursor { visit: cursor.visit, step: cursor.step + 1 }, &visits);
-            true
-        } else {
-            false
+        let Some(key) = keys.get(cursor.visit).and_then(|k| k.get(cursor.step)).cloned() else { return false };
+        if self.done().contains(&key) {
+            return false;
         }
+        let ch = self.cur_mut();
+        ch.done.get_or_insert_with(BTreeSet::new).insert(key);
+        normalize(ch, &visits, &keys);
+        true
     }
 
+    /// Desmarca o passo atual (se a rota toda estiver concluída) ou o anterior da visita.
     pub fn step_prev(&mut self, route: &Route) -> bool {
+        let visits = route.visits();
+        let keys = step_keys(&visits);
         let cursor = self.cursor();
-        if cursor.step > 0 {
-            self.move_cursor(Cursor { visit: cursor.visit, step: cursor.step - 1 }, &route.visits());
-            true
+        let Some(current) = keys.get(cursor.visit).and_then(|k| k.get(cursor.step)) else { return false };
+        let key = if self.done().contains(current) {
+            current.clone()
+        } else if cursor.step > 0 {
+            keys[cursor.visit][cursor.step - 1].clone()
         } else {
-            false
-        }
+            return false;
+        };
+        let ch = self.cur_mut();
+        ch.done.get_or_insert_with(BTreeSet::new).remove(&key);
+        normalize(ch, &visits, &keys);
+        true
     }
 
-    /// Move a posição para uma visita/passo declarados pelo usuário.
-    /// `Ok(true)` se mudou, `Ok(false)` se já estava lá.
-    pub fn set_cursor(&mut self, cursor: Cursor, route: &Route) -> Result<bool, String> {
+    /// Alterna a conclusão de um passo; com `range`, aplica o novo estado a ele e a todos os anteriores.
+    pub fn toggle_step(&mut self, visit: usize, step: usize, range: bool, route: &Route) -> Result<bool, String> {
         let visits = route.visits();
-        let valid = visits.get(cursor.visit).is_some_and(|(_, v)| cursor.step < v.steps.len());
-        if !valid {
-            return Err(format!("posição fora da rota: visita {}, passo {}", cursor.visit, cursor.step));
-        }
+        let keys = step_keys(&visits);
+        let Some(target) = keys.get(visit).and_then(|k| k.get(step)).cloned() else {
+            return Err(format!("passo fora da rota: visita {visit}, passo {step}"));
+        };
+        let new_state = !self.done().contains(&target);
         let before = self.cursor();
-        if before == cursor {
-            return Ok(false);
+        let ch = self.cur_mut();
+        let done = ch.done.get_or_insert_with(BTreeSet::new);
+        let affected: Vec<&StepKey> = if range {
+            keys[..visit].iter().flatten().chain(keys[visit][..=step].iter()).collect()
+        } else {
+            vec![&target]
+        };
+        for key in affected {
+            if new_state {
+                done.insert(key.clone());
+            } else {
+                done.remove(key);
+            }
         }
-        if before.visit != cursor.visit {
+        normalize(ch, &visits, &keys);
+        if ch.cursor.visit != before.visit {
             self.off_route = None;
             self.area_level = None;
         }
-        self.move_cursor(cursor, &visits);
         Ok(true)
+    }
+
+    /// Passos concluídos do personagem atual.
+    pub fn done(&self) -> &BTreeSet<StepKey> {
+        static EMPTY: BTreeSet<StepKey> = BTreeSet::new();
+        self.cur().done.as_ref().unwrap_or(&EMPTY)
     }
 
     pub fn character(&self) -> Option<String> {
@@ -239,11 +312,17 @@ impl Tracker {
     pub fn view(&self, route: &Route, areas: &Areas) -> GuideView {
         let visits = route.visits();
         let cursor = self.cursor();
+        let keys = step_keys(&visits);
+        let done = self.done();
         let (act, zone_name, steps, tips) = match visits.get(cursor.visit) {
             Some((act, v)) => (
                 *act,
                 areas.name_or_id(&v.area_id),
-                v.steps.iter().map(StepView::from).collect(),
+                v.steps
+                    .iter()
+                    .zip(&keys[cursor.visit])
+                    .map(|(st, key)| StepView { done: done.contains(key), ..StepView::from(st) })
+                    .collect(),
                 v.tips.iter().map(|t| t.text.clone()).collect(),
             ),
             None => (0, String::new(), Vec::new(), Vec::new()),
@@ -265,6 +344,59 @@ impl Tracker {
             hotkey_hint: String::new(),
             notice: None,
         }
+    }
+}
+
+/// Chaves de todos os passos, `[visita][passo]`; a ocorrência conta visitas anteriores da mesma zona.
+pub fn step_keys(visits: &[(u8, &Visit)]) -> Vec<Vec<StepKey>> {
+    let mut seen: HashMap<&str, usize> = HashMap::new();
+    visits
+        .iter()
+        .map(|(_, v)| {
+            let n = seen.entry(v.area_id.as_str()).or_insert(0);
+            let occurrence = *n;
+            *n += 1;
+            (0..v.steps.len()).map(|step| StepKey { area_id: v.area_id.clone(), occurrence, step }).collect()
+        })
+        .collect()
+}
+
+/// Passos estritamente antes de `cursor` em ordem global.
+fn keys_before(keys: &[Vec<StepKey>], cursor: Cursor) -> BTreeSet<StepKey> {
+    let upto = cursor.visit.min(keys.len());
+    let mut out: BTreeSet<StepKey> = keys[..upto].iter().flatten().cloned().collect();
+    if let Some(k) = keys.get(cursor.visit) {
+        out.extend(k.iter().take(cursor.step).cloned());
+    }
+    out
+}
+
+/// Cursor = primeiro passo pendente a partir de `(cursor.visit, 0)`; sem pendente, o último passo da rota.
+/// Nunca diminui `cursor.visit`. Atualiza a âncora quando o cursor muda.
+fn normalize(ch: &mut CharProgress, visits: &[(u8, &Visit)], keys: &[Vec<StepKey>]) {
+    let empty = BTreeSet::new();
+    let done = ch.done.as_ref().unwrap_or(&empty);
+    let start = ch.cursor.visit;
+    let pending = keys
+        .iter()
+        .enumerate()
+        .skip(start)
+        .flat_map(|(v, ks)| ks.iter().enumerate().map(move |(s, k)| (v, s, k)))
+        .find(|(_, _, k)| !done.contains(k))
+        .map(|(v, s, _)| Cursor { visit: v, step: s });
+    let target = pending
+        .or_else(|| {
+            keys.iter()
+                .enumerate()
+                .rev()
+                .find(|(_, ks)| !ks.is_empty())
+                .map(|(v, ks)| Cursor { visit: v, step: ks.len() - 1 })
+        })
+        .filter(|t| t.visit >= start)
+        .unwrap_or(ch.cursor);
+    if target != ch.cursor {
+        ch.cursor = target;
+        ch.anchor = anchor_at(visits, target.visit);
     }
 }
 
@@ -374,11 +506,12 @@ mod tests {
         t.apply(&area_ev("G1_2"), &r, &a);
         assert_eq!(t.progress().characters[""].anchor, anc("G1_2", 1));
     }
-    #[test] fn step_and_set_cursor_record_anchor_for_old_progress() {
+    #[test] fn step_and_toggle_record_anchor_for_old_progress() {
         let (r, _) = fixture(); let mut t = at(1, 0, &r);
         assert!(t.step_next(&r));
         assert_eq!(t.progress().characters[""].anchor, anc("G1_2", 0));
-        t.set_cursor(c(2, 0), &r).unwrap();
+        assert_eq!(t.toggle_step(1, 1, true, &r), Ok(true));
+        assert_eq!(t.cursor(), c(2, 0));
         assert_eq!(t.progress().characters[""].anchor, anc("G1_3", 0));
         assert!(!t.step_prev(&r));
         assert_eq!(t.cursor(), c(2, 0));
@@ -499,8 +632,8 @@ mod tests {
     #[test] fn steps_clamp() {
         let (r, _) = fixture(); let mut t = at(0, 0, &r);
         assert!(!t.step_prev(&r));
-        assert!(t.step_next(&r)); assert!(t.step_next(&r)); assert!(!t.step_next(&r));
-        assert_eq!(t.cursor(), c(0, 2));
+        assert!(t.step_next(&r)); assert!(t.step_next(&r)); assert!(t.step_next(&r));
+        assert_eq!(t.cursor(), c(1, 0));
     }
     #[test] fn area_level_ignores_towns() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
@@ -550,54 +683,137 @@ mod tests {
         let mut t = at(5, 2, &r);
         assert_eq!(t.cursor(), c(0, 0));
         assert!(!t.step_next(&r));
+        assert!(t.toggle_step(0, 0, false, &r).is_err());
         t.apply(&area_ev("G1_2"), &r, &a);
         let v = t.view(&r, &a);
         assert_eq!((v.zone_name.as_str(), v.step_count), ("", 0));
     }
 
-    #[test] fn set_cursor_moves_to_valid_position() {
-        let (r, _) = fixture(); let mut t = at(0, 0, &r);
-        assert_eq!(t.set_cursor(c(2, 0), &r), Ok(true)); assert_eq!(t.cursor(), c(2, 0));
-        assert_eq!(t.set_cursor(c(2, 0), &r), Ok(false));
+    fn k(area: &str, occ: usize, step: usize) -> StepKey { StepKey { area_id: area.into(), occurrence: occ, step } }
+    fn done_of(t: &Tracker) -> Vec<String> { t.done().iter().map(StepKey::encode).collect() }
+
+    #[test] fn step_key_roundtrip() {
+        let key = StepKey { area_id: "G1_2".into(), occurrence: 1, step: 0 };
+        assert_eq!(key.encode(), "G1_2#1:0");
+        assert_eq!(StepKey::decode("G1_2#1:0"), Some(key));
+        assert_eq!(StepKey::decode("lixo"), None); assert_eq!(StepKey::decode("A#x:1"), None);
     }
-    #[test] fn set_cursor_rejects_out_of_range() {
+    #[test] fn old_progress_migrates_done_before_cursor() {
+        let (r, _) = fixture(); let t = at(1, 1, &r);
+        assert_eq!(t.cursor(), c(1, 1));
+        assert_eq!(done_of(&t), ["G1_1#0:0", "G1_1#0:1", "G1_1#0:2", "G1_2#0:0"]);
+    }
+    #[test] fn saved_empty_done_is_not_remigrated() {
+        let (r, _) = fixture();
+        let ch: CharProgress = serde_json::from_str(r#"{"cursor":{"visit":1,"step":1},"done":[]}"#).unwrap();
+        let mut p = Progress::default(); p.characters.insert(String::new(), ch);
+        let t = Tracker::new(p, &r);
+        assert!(t.done().is_empty()); assert_eq!(t.cursor(), c(1, 0));
+    }
+    #[test] fn done_json_is_string_list_and_skips_invalid() {
+        let ch: CharProgress = serde_json::from_str(r#"{"done":["G1_1#0:0","lixo"]}"#).unwrap();
+        assert_eq!(ch.done.as_ref().unwrap().len(), 1);
+        assert!(serde_json::to_string(&ch).unwrap().contains(r#""done":["G1_1#0:0"]"#));
+        let none: CharProgress = serde_json::from_str("{}").unwrap();
+        assert_eq!(none.done, None);
+        assert!(serde_json::to_string(&none).unwrap().contains(r#""done":null"#));
+    }
+    #[test] fn step_keys_count_occurrences() {
+        let (r, _) = fixture(); let keys = step_keys(&r.visits());
+        assert_eq!(keys.len(), 4);
+        assert_eq!(keys[3], vec![k("G1_2", 1, 0), k("G1_2", 1, 1)]);
+    }
+    #[test] fn step_next_marks_current() {
+        let (r, _) = fixture(); let mut t = at(0, 0, &r);
+        assert!(t.step_next(&r)); assert_eq!(t.cursor(), c(0, 1)); assert_eq!(done_of(&t), ["G1_1#0:0"]);
+    }
+    #[test] fn step_next_on_last_step_goes_to_next_visit() {
+        let (r, _) = fixture(); let mut t = at(0, 2, &r);
+        assert!(t.step_next(&r)); assert_eq!(t.cursor(), c(1, 0));
+    }
+    #[test] fn step_prev_unmarks_previous_in_visit() {
         let (r, _) = fixture(); let mut t = at(1, 1, &r);
-        assert_eq!(t.set_cursor(c(4, 0), &r), Err("posição fora da rota: visita 4, passo 0".into()));
-        assert!(t.set_cursor(c(2, 1), &r).is_err());
+        assert!(t.step_prev(&r)); assert_eq!(t.cursor(), c(1, 0));
+        assert!(!t.done().contains(&k("G1_2", 0, 0)));
+        assert!(!t.step_prev(&r));
+    }
+    #[test] fn apply_marks_skipped_steps_done() {
+        let (r, a) = fixture(); let mut t = at(0, 1, &r);
+        t.apply(&area_ev("G1_3"), &r, &a);
+        assert_eq!(t.cursor(), c(2, 0));
+        assert_eq!(done_of(&t), ["G1_1#0:0", "G1_1#0:1", "G1_1#0:2", "G1_2#0:0", "G1_2#0:1"]);
+    }
+    #[test] fn apply_keeps_unmarks_before_old_cursor() {
+        let (r, a) = fixture(); let mut t = at(2, 0, &r);
+        t.toggle_step(0, 0, false, &r).unwrap();
+        t.apply(&area_ev("G1_2"), &r, &a);
+        assert_eq!(t.cursor(), c(3, 0));
+        assert!(!t.done().contains(&k("G1_1", 0, 0)));
+    }
+    #[test] fn toggle_ahead_marks_without_moving_current() {
+        let (r, a) = fixture(); let mut t = at(0, 0, &r);
+        t.toggle_step(2, 0, false, &r).unwrap();
+        assert_eq!(t.cursor(), c(0, 0)); assert!(t.done().contains(&k("G1_3", 0, 0)));
+        assert!(!t.view(&r, &a).steps[0].done);
+    }
+    #[test] fn completing_current_visit_by_click_advances() {
+        let (r, _) = fixture(); let mut t = at(1, 0, &r);
+        t.toggle_step(1, 1, true, &r).unwrap(); assert_eq!(t.cursor(), c(2, 0));
+    }
+    #[test] fn range_unmark_keeps_visit() {
+        let (r, _) = fixture(); let mut t = at(3, 0, &r);
+        assert_eq!(t.toggle_step(3, 0, true, &r), Ok(true)); assert_eq!(t.cursor(), c(3, 1));
+        assert_eq!(t.toggle_step(3, 0, true, &r), Ok(true));
+        assert_eq!(t.cursor(), c(3, 0)); assert!(t.done().is_empty());
+    }
+    #[test] fn unmark_before_cursor_is_visual_only() {
+        let (r, _) = fixture(); let mut t = at(2, 0, &r);
+        t.toggle_step(0, 1, false, &r).unwrap(); assert_eq!(t.cursor(), c(2, 0));
+    }
+    #[test] fn log_still_searches_forward_after_unmark() {
+        let (r, a) = fixture(); let mut t = at(3, 0, &r);
+        t.toggle_step(1, 0, true, &r).unwrap();
+        t.apply(&area_ev("G1_2"), &r, &a);
+        assert_eq!(t.cursor().visit, 3);
+    }
+    #[test] fn all_done_points_to_last_step() {
+        let (r, _) = fixture(); let mut t = at(0, 0, &r);
+        t.toggle_step(3, 1, true, &r).unwrap();
+        assert_eq!(t.cursor(), c(3, 1)); assert!(!t.step_next(&r));
+        assert!(t.step_prev(&r)); assert_eq!(t.cursor(), c(3, 1)); assert!(!t.done().contains(&k("G1_2", 1, 1)));
+    }
+    #[test] fn toggle_out_of_range_is_error() {
+        let (r, _) = fixture(); let mut t = at(1, 1, &r);
+        assert_eq!(t.toggle_step(4, 0, false, &r), Err("passo fora da rota: visita 4, passo 0".into()));
+        assert!(t.toggle_step(2, 1, false, &r).is_err());
         assert_eq!(t.cursor(), c(1, 1));
     }
-    #[test] fn set_cursor_on_empty_route_is_error() {
-        let r = parse_route(&json!({"gameVersion": "0", "generatedAt": "0", "sources": [], "acts": []}).to_string()).unwrap();
-        let mut t = at(0, 0, &r);
-        assert!(t.set_cursor(c(0, 0), &r).is_err());
+    #[test] fn toggle_to_other_visit_clears_off_route_and_area_level() {
+        let (r, a) = fixture(); let mut t = at(0, 0, &r);
+        t.apply(&area_ev_lvl(7, "Abyss_Hub"), &r, &a);
+        assert_eq!(t.view(&r, &a).off_route, Some("Abyss_Hub".into()));
+        t.toggle_step(0, 2, true, &r).unwrap();
+        assert_eq!(t.cursor(), c(1, 0));
+        let v = t.view(&r, &a); assert_eq!((v.off_route, v.area_level), (None, None));
     }
-    #[test] fn set_cursor_to_other_visit_clears_off_route_and_area_level() {
-        let (r, a) = fixture(); let mut t = at(3, 0, &r);
-        t.apply(&area_ev_lvl(7, "G1_1"), &r, &a);
-        assert_eq!(t.view(&r, &a).off_route, Some("The Riverbank".into()));
-        assert_eq!(t.set_cursor(c(1, 0), &r), Ok(true));
-        let v = t.view(&r, &a);
-        assert_eq!((v.off_route, v.area_level), (None, None));
-    }
-    #[test] fn set_cursor_same_visit_keeps_area_level() {
+    #[test] fn toggle_same_visit_keeps_area_level() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
         t.apply(&area_ev_lvl(3, "G1_1"), &r, &a);
-        assert_eq!(t.set_cursor(c(0, 2), &r), Ok(true));
-        assert_eq!(t.view(&r, &a).area_level, Some(3));
+        t.toggle_step(0, 0, false, &r).unwrap();
+        assert_eq!(t.cursor(), c(0, 1)); assert_eq!(t.view(&r, &a).area_level, Some(3));
     }
-    #[test] fn log_moves_forward_from_cursor_set_back() {
-        let (r, a) = fixture(); let mut t = at(3, 0, &r);
-        t.set_cursor(c(0, 1), &r).unwrap();
-        t.apply(&area_ev("G1_2"), &r, &a);
-        assert_eq!(t.cursor(), c(1, 0));
+    #[test] fn view_marks_done_steps() {
+        let (r, a) = fixture(); let mut t = at(1, 0, &r);
+        t.toggle_step(1, 1, false, &r).unwrap();
+        let v = t.view(&r, &a);
+        assert_eq!(v.step_index, 0); assert!(v.steps[1].done); assert!(!v.steps[0].done);
     }
-    #[test] fn set_cursor_is_saved_for_current_character() {
-        let (r, a) = fixture(); let mut t = at(0, 0, &r);
+    #[test] fn first_character_adopts_anonymous_done() {
+        let (r, a) = fixture(); let mut t = at(1, 0, &r);
         t.apply(&lvl("A", 2), &r, &a);
-        t.set_cursor(c(2, 0), &r).unwrap();
-        assert_eq!(t.progress().characters["A"].cursor, c(2, 0));
-        assert_eq!(t.character(), Some("A".into()));
+        assert!(t.progress().characters["A"].done.as_ref().unwrap().contains(&k("G1_1", 0, 2)));
     }
+
     #[test] fn anonymous_character_is_none() {
         let (r, _) = fixture(); assert_eq!(at(0, 0, &r).character(), None);
     }

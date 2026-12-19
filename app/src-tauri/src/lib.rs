@@ -229,8 +229,8 @@ fn hide_full_guide(app: AppHandle) {
 }
 
 #[tauri::command]
-fn goto_step(app: AppHandle, visit: usize, step: usize) -> Result<(), String> {
-    let effects = lock_core(&app).goto_step(visit, step)?;
+fn toggle_step(app: AppHandle, visit: usize, step: usize, range: bool) -> Result<(), String> {
+    let effects = lock_core(&app).toggle_step(visit, step, range)?;
     run_effects(&app, effects);
     Ok(())
 }
@@ -325,7 +325,7 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![get_snapshot, set_appearance, select_character,
             get_full_guide, hide_full_guide,
-            goto_step
+            toggle_step
         ])
         .setup(|app| {
             let handle = app.handle().clone();

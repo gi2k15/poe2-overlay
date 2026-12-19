@@ -27,7 +27,7 @@ async function start(): Promise<void> {
 
   const onGoto = (visit: number, step: number) => {
     // Quem re-renderiza é o evento full-guide que volta do Rust.
-    invoke('goto_step', { visit, step }).catch((e) => console.error(e));
+    invoke('toggle_step', { visit, step, range: false }).catch((e) => console.error(e));
   };
 
   const refresh = () => {
