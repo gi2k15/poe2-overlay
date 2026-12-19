@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -89,6 +90,19 @@ def problems(validate_out: str) -> list[str]:
             if re.match(r"(error|warning) ", l) and not EXPECTED.search(l)]
 
 
+GENERATED_AT = re.compile(r'("generatedAt"\s*:\s*")[^"]*(")')
+
+
+def stamp_generated_at(path: Path, before: str, now: str | None = None) -> bool:
+    """Atualiza generatedAt se a rota mudou (ignorando o próprio generatedAt)."""
+    after = path.read_text(encoding="utf-8")
+    if GENERATED_AT.sub(r"\1\2", before) == GENERATED_AT.sub(r"\1\2", after):
+        return False
+    now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    path.write_text(GENERATED_AT.sub(lambda m: m.group(1) + now + m.group(2), after, count=1), encoding="utf-8")
+    return True
+
+
 def build_prompt(report: str) -> str:
     return f"""Você está no repositório poe2-overlay. Revise a rota dos guias com base neste relatório de atualização.
 
@@ -97,7 +111,7 @@ def build_prompt(report: str) -> str:
 Regras (leia HANDOFF.md e pipeline/README.md antes):
 - Edite só data/route.json e pipeline/state/facts/act-N.json. Não mexa em data/areas.json (já foi atualizado pelo script).
 - Pesquise na web (poe2wiki, Maxroll, poe2db; ≥2 domínios por passo com URL) só o que mudou: áreas novas, removidas ou renomeadas, e o que o validador apontou. Reescreva com palavras próprias; não copie frases das fontes.
-- Toda URL citada num passo precisa estar em pipeline/state/facts/act-N.json. Atualize gameVersion e generatedAt em data/route.json se a versão do jogo mudou.
+- Toda URL citada num passo precisa estar em pipeline/state/facts/act-N.json. Atualize gameVersion em data/route.json se a versão do jogo mudou.
 - Não troque a ordem nem reescreva o que não mudou. Mantenha os textos em português do Brasil e as marcações {{area:..}}, {{boss:..}} etc.
 - Valide com `uv run --project pipeline poe2route validate` (online) até não haver erros; o aviso "sem tabela de recompensas na wiki" nos Atos 5–6 é esperado.
 - NÃO faça commit nem push. Termine com um resumo curto do que mudou e do que não deu para confirmar."""
@@ -118,6 +132,7 @@ def main() -> int:
         print("erro: data/route.json não encontrado", file=sys.stderr)
         return 2
     old_areas = load(DATA / "areas.json")
+    route_before = (DATA / "route.json").read_text(encoding="utf-8")
 
     print("1/3 Baixando os dados do jogo (RePoE)...")
     code, out = run(UV + ["areas"])
@@ -173,6 +188,8 @@ def main() -> int:
     if args.model:
         cmd += ["--model", args.model]
     subprocess.run(cmd, cwd=ROOT, env=env)
+    if stamp_generated_at(DATA / "route.json", route_before):
+        print("generatedAt atualizado em data/route.json.")
 
     print("\nRevalidando a rota...")
     code, vout = run(UV + ["validate"])

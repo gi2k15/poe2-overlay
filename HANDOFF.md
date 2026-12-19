@@ -9,7 +9,7 @@
   - tem config, progresso por personagem e a janela guia conforme o mockup;
   - tem modo edição (opacidade, fonte, personagem, mover e redimensionar);
   - segue a rota de exemplo do Ato 1 (`data/`).
-- **Testes:** 99 em Rust (94 + 5 com o `Client.txt` real anonimizado) e 57 em Vitest. Tarefas 1 a 15 revisadas, mais a revisão final do branch.
+- **Testes:** 159 em Rust (154 + 5 com o `Client.txt` real anonimizado), 65 em Vitest e 95 em pytest.
 
 **Decisões:**
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
@@ -41,8 +41,10 @@
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
 2. Enriquecer os Atos 5–6 (recompensas, opcionais, dicas) quando surgirem guias; conferir os Atos 2–6 no jogo.
 3. Layouts (janela de mapa, Fase 5) **em espera**: o Bruno só aceita fontes atualizadas depois do 1.0 e hoje não há nenhuma (Path of Levelling 2 e Mobalytics são de antes de 11/12/2026; Maxroll, wiki e poe2db não têm mapas). Design pronto, com a direção "baixar sob demanda com cache e commit fixo", em `docs/superpowers/specs/2026-12-19-mapa-layouts-design.md`. `scripts/update-guides` vigia a data das imagens (`LAYOUT_SOURCES`) e avisa quando houver fonte pós-1.0; os autores (Kami-Guru, Lolcohol) autorizaram o uso dos Atos 1–4 em 17/12, mas isso não resolve a defasagem.
-4. Fases 4 (data loader; remapear o progresso por `areaId` ao trocar de rota), 5 (janela mapa) e 6 (empacotamento).
+4. Fase 4 (data loader) concluída no código; falta o Bruno verificar: abrir o app com rede e ver o cache em `~/.cache/poe2-overlay/data/`. Depois: Fase 5 (mapa, em espera, item 3) e Fase 6 (empacotamento).
 5. Limpeza menor: os docs do plano da Fase 3 (`docs/superpowers/plans/2026-12-17-pipeline-rota.md`) descrevem o pipeline com LLM, hoje obsoleto; e-mail do autor em `pipeline/pyproject.toml`.
+
+**Data loader (Fase 4):** o app lê `~/.cache/poe2-overlay/data/` (o cache só vale com o mesmo hash dos dados embutidos), baixa do `main` ao abrir, em segundo plano, e a rota nova vale na próxima abertura (aviso no rodapé). O progresso é remapeado por âncora de zona. `auto_update_data` e `data_url` ficam no `config.toml`. O `raw.githubusercontent` pode levar ~5 min para refletir um push. O `update-guides` carimba `generatedAt` quando a rota muda.
 
 **Atualizar os guias:** `scripts/update-guides` baixa o RePoE (atualiza `data/areas.json`), valida a rota online e relata mudanças de versão/áreas e pontos a rever (`pipeline/out/update-report.md`). Se houver áreas mudadas ou problemas, chama `claude -p` local (plano Pro; remove `ANTHROPIC_API_KEY` do ambiente, nunca usa a API paga) para propor edições em `data/route.json` e nos fatos; nunca faz commit nem push, o diff fica para revisar. Flags: `--check-only` (só relata), `--no-claude`, `--model`. Só a versão do jogo mudar é aviso (em 19/12 o RePoE está em 1.0.0.5.3 e a rota em 1.0.0.5.2, sem áreas mudadas). Testes em `pipeline/tests/test_update_guides.py`.
 

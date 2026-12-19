@@ -51,3 +51,28 @@ def test_layout_report_flags_only_post_1_0_sources(monkeypatch):
     assert "antes do 1.0" in out[0]
     assert "DEPOIS do 1.0" in out[1]
     assert "não deu para consultar" in out[2]
+
+
+ROUTE = '{\n  "gameVersion": "1",\n  "generatedAt": "2026-12-18T00:00:00Z",\n  "acts": []\n}\n'
+
+
+def test_stamp_generated_at_when_route_changed(tmp_path):
+    p = tmp_path / "route.json"
+    p.write_text(ROUTE.replace('"acts": []', '"acts": [1]'), encoding="utf-8")
+    assert ug.stamp_generated_at(p, ROUTE, now="2026-12-19T10:00:00Z")
+    assert p.read_text(encoding="utf-8") == ROUTE.replace('"acts": []', '"acts": [1]').replace(
+        "2026-12-18T00:00:00Z", "2026-12-19T10:00:00Z"
+    )
+
+
+def test_stamp_generated_at_unchanged_route_is_untouched(tmp_path):
+    p = tmp_path / "route.json"
+    p.write_text(ROUTE, encoding="utf-8")
+    assert not ug.stamp_generated_at(p, ROUTE, now="2026-12-19T10:00:00Z")
+    assert p.read_text(encoding="utf-8") == ROUTE
+
+
+def test_stamp_generated_at_ignores_only_date_change(tmp_path):
+    p = tmp_path / "route.json"
+    p.write_text(ROUTE.replace("2026-12-18", "2026-12-17"), encoding="utf-8")
+    assert not ug.stamp_generated_at(p, ROUTE, now="2026-12-19T10:00:00Z")
