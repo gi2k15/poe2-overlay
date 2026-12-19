@@ -25,6 +25,8 @@ Quatro ajustes pedidos pelo Bruno depois de usar o guia completo (F8):
 - Clique alterna um passo; Shift+clique alterna o passo e todos os anteriores (na rota inteira, em ordem global) para o estado novo do passo clicado.
 - O progresso antigo continua válido: passos antes do cursor antigo viram concluídos.
 
+5. Legendas dos atalhos em cinza, **sempre visíveis** na parte inferior do frame (pedido adicional, 19/12).
+
 ## Não-objetivos
 
 - Esconder o guia completo quando o jogo perde o foco (o Bruno precisa clicar nele, o que tira o foco do jogo).
@@ -66,6 +68,12 @@ Modelo (`state.rs`): `CharProgress.done: BTreeSet<StepKey>` com `StepKey { area_
 - `StepView` ganha `done: bool` (e o guia completo também): o overlay principal mostra como feito todo passo da visita atual em `done`, e o contador "passo N/M" continua baseado no passo atual.
 - Migração: `done` ausente no `progress.json` + cursor antigo → todos os passos antes do cursor entram em `done` ao carregar (sem reescrever o arquivo antes de algo mudar). Arquivo novo aberto por versão antiga continua legível (campo extra ignorado).
 - Visual: passos em `done` riscados/apagados como o "feito" de hoje; o atual destacado; concluído à frente do atual aparece feito sem mudar o atual.
+
+### 5. Legendas dos atalhos fixas na base
+
+- Overlay principal: o `rodape` (já cinza `#999999`, com `hotkeyHint` e as fontes) passa a ficar **preso ao fim da janela** (coluna flex com o conteúdo crescendo e o rodapé com `margin-top: auto`), mesmo com poucos passos; nunca rola para fora.
+- Guia completo: ganha um rodapé fixo (fora da área rolável), cinza `#999999`, com a legenda dos atalhos: `F8 fecha · Clique conclui o passo · Shift+clique conclui até aqui`. A tecla vem da config (`full_guide`), como o `hotkeyHint` do overlay.
+- *Decisão minha:* interpretei "o frame" como as duas janelas; o texto do overlay continua o `hotkey_hint` atual, que passa a incluir também `F8 guia completo`.
 
 ## Abordagens consideradas
 
