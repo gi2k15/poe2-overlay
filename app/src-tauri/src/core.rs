@@ -104,7 +104,7 @@ impl AppCore {
     pub fn on_action(&mut self, a: HotkeyAction) -> Vec<Effect> {
         match a {
             HotkeyAction::StepNext => Self::changed(self.tracker.step_next(&self.route)),
-            HotkeyAction::StepPrev => Self::changed(self.tracker.step_prev()),
+            HotkeyAction::StepPrev => Self::changed(self.tracker.step_prev(&self.route)),
             HotkeyAction::ToggleEdit => vec![Effect::SetEditMode(!self.edit_mode)],
             HotkeyAction::ExitEdit if self.edit_mode => vec![Effect::SetEditMode(false)],
             HotkeyAction::ExitEdit => vec![],

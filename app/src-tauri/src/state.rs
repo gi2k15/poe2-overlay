@@ -11,10 +11,21 @@ pub struct Cursor {
     pub step: usize,
 }
 
+/// Zona onde o personagem está, independente do índice na rota.
+/// `occurrence` (0-based) conta as visitas anteriores com o mesmo `area_id` principal.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Anchor {
+    pub area_id: String,
+    pub occurrence: usize,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct CharProgress {
     pub cursor: Cursor,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub anchor: Option<Anchor>,
     pub level: Option<u32>,
 }
 
@@ -70,16 +81,30 @@ impl Tracker {
     pub fn new(mut progress: Progress, route: &Route) -> Tracker {
         let current = progress.last_character.clone().unwrap_or_default();
         progress.characters.entry(current.clone()).or_default();
-        // Rota pode ter encolhido: ajusta todos os cursores.
+        // Rota pode ter mudado: com âncora, segue a zona; sem, só ajusta ao tamanho.
         let visits = route.visits();
         for ch in progress.characters.values_mut() {
-            ch.cursor = clamp_cursor(ch.cursor, &visits);
+            match &ch.anchor {
+                Some(anchor) => {
+                    ch.cursor = reanchor(ch.cursor, anchor, &visits);
+                    ch.anchor = anchor_at(&visits, ch.cursor.visit);
+                }
+                None => ch.cursor = clamp_cursor(ch.cursor, &visits),
+            }
         }
         Tracker { progress, current, area_level: None, off_route: None }
     }
 
     fn cur(&self) -> &CharProgress {
         &self.progress.characters[&self.current]
+    }
+
+    /// Grava o cursor e a âncora correspondente no personagem atual.
+    fn move_cursor(&mut self, cursor: Cursor, visits: &[(u8, &Visit)]) {
+        let anchor = anchor_at(visits, cursor.visit);
+        let ch = self.cur_mut();
+        ch.cursor = cursor;
+        ch.anchor = anchor;
     }
 
     fn cur_mut(&mut self) -> &mut CharProgress {
@@ -94,8 +119,8 @@ impl Tracker {
                 }
                 let before = (self.cursor(), self.off_route.clone(), self.area_level);
                 let from = self.cursor().visit;
-                let found = route
-                    .visits()
+                let visits = route.visits();
+                let found = visits
                     .iter()
                     .enumerate()
                     .skip(from)
@@ -104,7 +129,7 @@ impl Tracker {
                 match found {
                     Some(i) => {
                         if i > from {
-                            self.cur_mut().cursor = Cursor { visit: i, step: 0 };
+                            self.move_cursor(Cursor { visit: i, step: 0 }, &visits);
                         }
                         self.off_route = None;
                     }
@@ -142,17 +167,17 @@ impl Tracker {
         let cursor = self.cursor();
         let Some((_, v)) = visits.get(cursor.visit) else { return false };
         if cursor.step + 1 < v.steps.len() {
-            self.cur_mut().cursor.step += 1;
+            self.move_cursor(Cursor { visit: cursor.visit, step: cursor.step + 1 }, &visits);
             true
         } else {
             false
         }
     }
 
-    pub fn step_prev(&mut self) -> bool {
-        let ch = self.cur_mut();
-        if ch.cursor.step > 0 {
-            ch.cursor.step -= 1;
+    pub fn step_prev(&mut self, route: &Route) -> bool {
+        let cursor = self.cursor();
+        if cursor.step > 0 {
+            self.move_cursor(Cursor { visit: cursor.visit, step: cursor.step - 1 }, &route.visits());
             true
         } else {
             false
@@ -175,7 +200,7 @@ impl Tracker {
             self.off_route = None;
             self.area_level = None;
         }
-        self.cur_mut().cursor = cursor;
+        self.move_cursor(cursor, &visits);
         Ok(true)
     }
 
@@ -246,6 +271,34 @@ fn clamp_cursor(c: Cursor, visits: &[(u8, &Visit)]) -> Cursor {
     Cursor { visit: c.visit, step }
 }
 
+/// Âncora da visita `index`: zona principal e quantas visitas anteriores a repetem.
+pub fn anchor_at(visits: &[(u8, &Visit)], index: usize) -> Option<Anchor> {
+    let (_, v) = visits.get(index)?;
+    let occurrence = visits[..index].iter().filter(|(_, p)| p.area_id == v.area_id).count();
+    Some(Anchor { area_id: v.area_id.clone(), occurrence })
+}
+
+/// Reposiciona o cursor salvo numa rota possivelmente diferente, seguindo a zona.
+fn reanchor(saved: Cursor, anchor: &Anchor, visits: &[(u8, &Visit)]) -> Cursor {
+    if visits.is_empty() {
+        return Cursor::default();
+    }
+    let found = if anchor_at(visits, saved.visit).as_ref() == Some(anchor) {
+        Some(saved.visit)
+    } else {
+        let same: Vec<usize> = (0..visits.len()).filter(|&i| visits[i].1.area_id == anchor.area_id).collect();
+        same.iter()
+            .copied()
+            .find(|&i| anchor_at(visits, i).as_ref() == Some(anchor))
+            // min_by_key devolve o primeiro mínimo: empate → menor índice.
+            .or_else(|| same.iter().copied().min_by_key(|&i| i.abs_diff(saved.visit)))
+    };
+    match found {
+        Some(i) => Cursor { visit: i, step: saved.step.min(visits[i].1.steps.len().saturating_sub(1)) },
+        None => clamp_cursor(saved, visits),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -280,10 +333,106 @@ mod tests {
     /// Tracker com personagem anônimo na posição dada.
     fn at(visit: usize, step: usize, route: &Route) -> Tracker {
         let mut p = Progress::default();
-        p.characters.insert(String::new(), CharProgress { cursor: Cursor { visit, step }, level: None });
+        p.characters.insert(String::new(), CharProgress { cursor: Cursor { visit, step }, ..Default::default() });
+        Tracker::new(p, route)
+    }
+    fn route_of(zones: &[(&str, usize)]) -> Route {
+        let zones: Vec<Value> = zones.iter().map(|(a, n)| visit(a, *n)).collect();
+        let route = json!({
+            "gameVersion": "0.4", "generatedAt": "2026-01-01",
+            "sources": [{"id": "x", "name": "Fonte X", "url": "http://x", "license": "MIT"}],
+            "acts": [{"act": 1, "zones": zones}]
+        });
+        parse_route(&route.to_string()).unwrap()
+    }
+    /// Tracker com personagem anônimo, posição e âncora dadas (já remapeado para `route`).
+    fn anchored(visit: usize, step: usize, area: &str, occ: usize, route: &Route) -> Tracker {
+        let mut p = Progress::default();
+        p.characters.insert(String::new(), CharProgress {
+            cursor: Cursor { visit, step },
+            anchor: Some(Anchor { area_id: area.into(), occurrence: occ }),
+            ..Default::default()
+        });
         Tracker::new(p, route)
     }
     fn c(visit: usize, step: usize) -> Cursor { Cursor { visit, step } }
+    fn anc(area: &str, occ: usize) -> Option<Anchor> { Some(Anchor { area_id: area.into(), occurrence: occ }) }
+
+    #[test] fn moving_records_anchor() {
+        let (r, a) = fixture(); let mut t = at(2, 0, &r);
+        t.apply(&area_ev("G1_2"), &r, &a);
+        assert_eq!(t.progress().characters[""].anchor, anc("G1_2", 1));
+    }
+    #[test] fn step_and_set_cursor_record_anchor_for_old_progress() {
+        let (r, _) = fixture(); let mut t = at(1, 0, &r);
+        assert!(t.step_next(&r));
+        assert_eq!(t.progress().characters[""].anchor, anc("G1_2", 0));
+        t.set_cursor(c(2, 0), &r).unwrap();
+        assert_eq!(t.progress().characters[""].anchor, anc("G1_3", 0));
+        assert!(!t.step_prev(&r));
+        assert_eq!(t.cursor(), c(2, 0));
+        assert_eq!(t.progress().characters[""].anchor, anc("G1_3", 0));
+    }
+    #[test] fn old_progress_without_anchor_keeps_index() {
+        let r = route_of(&[("G1_1", 3), ("G1_4", 1), ("G1_2", 2), ("G1_3", 1), ("G1_2", 2)]);
+        let t = at(3, 0, &r);
+        assert_eq!(t.cursor(), c(3, 0));
+        assert_eq!(t.progress().characters[""].anchor, None);
+    }
+    #[test] fn anchor_matching_saved_index_keeps_cursor() {
+        let (r, _) = fixture(); let t = anchored(3, 1, "G1_2", 1, &r);
+        assert_eq!(t.cursor(), c(3, 1));
+    }
+    #[test] fn route_grows_before_cursor_follows_zone() {
+        let r = route_of(&[("G1_1", 3), ("G1_4", 1), ("G1_2", 2), ("G1_3", 1), ("G1_2", 2)]);
+        assert_eq!(anchored(2, 0, "G1_3", 0, &r).cursor(), c(3, 0));
+    }
+    #[test] fn route_shrinks_before_cursor_follows_zone() {
+        let r = route_of(&[("G1_2", 2), ("G1_3", 1), ("G1_2", 2)]);
+        assert_eq!(anchored(3, 1, "G1_2", 1, &r).cursor(), c(2, 1));
+    }
+    #[test] fn reordered_route_follows_zone() {
+        let r = route_of(&[("G1_3", 1), ("G1_1", 3), ("G1_2", 2)]);
+        assert_eq!(anchored(2, 0, "G1_3", 0, &r).cursor(), c(0, 0));
+    }
+    #[test] fn repeated_zone_keeps_occurrence() {
+        let r = route_of(&[("G1_1", 3), ("G1_2", 2), ("G1_3", 1), ("G1_5", 1), ("G1_2", 2)]);
+        assert_eq!(anchored(3, 1, "G1_2", 1, &r).cursor(), c(4, 1));
+    }
+    #[test] fn missing_occurrence_falls_back_to_nearest_same_zone() {
+        let r = route_of(&[("G1_1", 3), ("G1_2", 2), ("G1_3", 1)]);
+        assert_eq!(anchored(3, 0, "G1_2", 1, &r).cursor(), c(1, 0));
+    }
+    #[test] fn nearest_tie_prefers_earlier() {
+        let (r, _) = fixture();
+        assert_eq!(anchored(2, 0, "G1_2", 5, &r).cursor(), c(1, 0));
+    }
+    #[test] fn step_is_limited_to_found_visit() {
+        let r = route_of(&[("G1_4", 1), ("G1_1", 2)]);
+        assert_eq!(anchored(0, 2, "G1_1", 0, &r).cursor(), c(1, 1));
+    }
+    #[test] fn zone_removed_falls_back_to_clamp() {
+        let r = route_of(&[("G1_1", 3), ("G1_2", 2)]);
+        let t = anchored(2, 0, "G1_3", 0, &r);
+        assert_eq!(t.cursor(), c(1, 0));
+        assert_eq!(t.progress().characters[""].anchor, anc("G1_2", 0));
+    }
+    #[test] fn empty_route_with_anchor_does_not_panic() {
+        let r = parse_route(&json!({"gameVersion": "0", "generatedAt": "0", "sources": [], "acts": []}).to_string()).unwrap();
+        assert_eq!(anchored(2, 0, "G1_3", 0, &r).cursor(), c(0, 0));
+    }
+    #[test] fn anchor_is_optional_in_json() {
+        let p: CharProgress = serde_json::from_str(r#"{"cursor":{"visit":1,"step":0}}"#).unwrap();
+        assert_eq!(p.anchor, None);
+        assert!(!serde_json::to_string(&p).unwrap().contains("anchor"));
+        let p = CharProgress { anchor: anc("G1_2", 1), ..Default::default() };
+        assert!(serde_json::to_string(&p).unwrap().contains(r#""anchor":{"areaId":"G1_2","occurrence":1}"#));
+    }
+    #[test] fn anchor_at_counts_previous_occurrences() {
+        let (r, _) = fixture(); let v = r.visits();
+        assert_eq!(anchor_at(&v, 3), anc("G1_2", 1));
+        assert_eq!(anchor_at(&v, 4), None);
+    }
 
     #[test] fn entering_area_ahead_moves_cursor() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
@@ -332,7 +481,7 @@ mod tests {
     }
     #[test] fn steps_clamp() {
         let (r, _) = fixture(); let mut t = at(0, 0, &r);
-        assert!(!t.step_prev());
+        assert!(!t.step_prev(&r));
         assert!(t.step_next(&r)); assert!(t.step_next(&r)); assert!(!t.step_next(&r));
         assert_eq!(t.cursor(), c(0, 2));
     }
