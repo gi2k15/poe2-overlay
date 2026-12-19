@@ -1,5 +1,6 @@
 pub mod config;
 pub mod core;
+pub mod data;
 pub mod full_guide;
 #[cfg(target_os = "linux")]
 pub mod focus;

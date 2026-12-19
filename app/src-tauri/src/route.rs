@@ -110,9 +110,12 @@ pub fn parse_areas(json: &str) -> Result<Areas, serde_json::Error> {
     Ok(Areas(list.into_iter().map(|a| (a.id.clone(), a)).collect()))
 }
 
+pub const EMBEDDED_ROUTE_JSON: &str = include_str!("../../../data/route.json");
+pub const EMBEDDED_AREAS_JSON: &str = include_str!("../../../data/areas.json");
+
 pub fn load_embedded() -> (Route, Areas) {
-    let route = parse_route(include_str!("../../../data/route.json")).expect("data/route.json inválido");
-    let areas = parse_areas(include_str!("../../../data/areas.json")).expect("data/areas.json inválido");
+    let route = parse_route(EMBEDDED_ROUTE_JSON).expect("data/route.json inválido");
+    let areas = parse_areas(EMBEDDED_AREAS_JSON).expect("data/areas.json inválido");
     (route, areas)
 }
 
