@@ -44,6 +44,8 @@
 4. Fases 4 (data loader; remapear o progresso por `areaId` ao trocar de rota), 5 (janela mapa) e 6 (empacotamento).
 5. Limpeza menor: os docs do plano da Fase 3 (`docs/superpowers/plans/2026-12-17-pipeline-rota.md`) descrevem o pipeline com LLM, hoje obsoleto; e-mail do autor em `pipeline/pyproject.toml`.
 
+**Atualizar os guias:** `scripts/update-guides` baixa o RePoE (atualiza `data/areas.json`), valida a rota online e relata mudanças de versão/áreas e pontos a rever (`pipeline/out/update-report.md`). Se houver áreas mudadas ou problemas, chama `claude -p` local (plano Pro; remove `ANTHROPIC_API_KEY` do ambiente, nunca usa a API paga) para propor edições em `data/route.json` e nos fatos; nunca faz commit nem push, o diff fica para revisar. Flags: `--check-only` (só relata), `--no-claude`, `--model`. Só a versão do jogo mudar é aviso (em 19/12 o RePoE está em 1.0.0.5.3 e a rota em 1.0.0.5.2, sem áreas mudadas). Testes em `pipeline/tests/test_update_guides.py`.
+
 **Como rodar:**
 - Instalar: `pnpm --dir app install`
 - Abrir o app: `cd app && pnpm tauri dev`. O `main.rs` já define `GDK_BACKEND=x11` e `WEBKIT_DISABLE_DMABUF_RENDERER=1`.

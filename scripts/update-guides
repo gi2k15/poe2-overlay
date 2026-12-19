@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Atualiza os guias (ver scripts/update_guides.py). Uso: scripts/update-guides [--check-only] [--no-claude]
+exec uv run --project "$(dirname "$0")/../pipeline" python "$(dirname "$0")/update_guides.py" "$@"
