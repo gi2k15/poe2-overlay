@@ -1,0 +1,144 @@
+[
+  {
+    "id": "F2-1",
+    "statement": "Vastiri Outskirts: chefe Rathbreaker fecha Earning Passage; Zarka dá Uncut Skill Gem nível 5.",
+    "kind": "boss",
+    "area": "Vastiri Outskirts",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-2",
+    "statement": "Mawdun Mine: chefe Rudja, the Dread Engineer (fogo); Risu é libertado em The Trail of Corruption.",
+    "kind": "boss",
+    "area": "Mawdun Mine",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-3",
+    "statement": "The Halani Gates: primeira passagem sem waypoint; na segunda, waypoint e chefe Jamanra, the Risen King.",
+    "kind": "boss",
+    "area": "The Halani Gates",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-4",
+    "statement": "Traitor's Passage: Balbala, the Traitor é opcional e libera o Trial of the Sekhemas.",
+    "kind": "optional",
+    "area": "Traitor's Passage",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-5",
+    "statement": "Depois de Jamanra as rotas do ato podem ser feitas em qualquer ordem; Maxroll sugere Mastodon Badlands e Keth antes de Valley of the Titans.",
+    "kind": "optional",
+    "area": "The Halani Gates",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F2-6",
+    "statement": "The Bone Pits: Iktab, the Deathlord e Ekbab, Ancient Steed (A Theft of Ivory); Zarka dá Uncut Support Gem.",
+    "kind": "boss",
+    "area": "The Bone Pits",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-7",
+    "statement": "Keth: Kabala, Constrictor Queen é opcional e dá +2 pontos de passiva de Weapon Set.",
+    "kind": "reward",
+    "area": "Keth",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-8",
+    "statement": "Ancient Vows: Kabala Clan Relic e Sun Clan Relic entregues no Relic Altar de Valley of the Titans dão +1 Charm Slot e um bônus à escolha (30% de cargas de Charm ganhas ou 15% de recuperação de Mana por Flasks, segundo a wiki e o poe2db; o Maxroll cita 30% de duração do efeito do Charm); os relics ficam em Mastodon Badlands/Bone Pits e Lost City/Buried Shrines.",
+    "kind": "reward",
+    "area": "Valley of the Titans",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://poe2db.tw/us/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F2-9",
+    "statement": "Buried Shrines: Azarian, the Forsaken Son (City of Seven Waters, fogo); Elemental Shrine dá um anel (Ruby Ring contra fogo); Water Goddess dá a Essence of Water.",
+    "kind": "boss",
+    "area": "Buried Shrines",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-10",
+    "statement": "The Titan Grotto: Zalmarath, the Colossus (A Crown of Stone) dá a Flame Ruby; o Horn of the Vastiri limpa a tempestade do Halani Gates.",
+    "kind": "boss",
+    "area": "The Titan Grotto",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-11",
+    "statement": "Deshar: Tradition's Toll (Final Letter a Shambrin) dá +2 pontos de passiva de Weapon Set.",
+    "kind": "reward",
+    "area": "Deshar",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-12",
+    "statement": "The Spires of Deshar: Tor Gul, the Defiler; Sisters of Garukhan dão +10% de resistência a raio.",
+    "kind": "reward",
+    "area": "The Spires of Deshar",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://www.poe2wiki.net/wiki/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-13",
+    "statement": "Dreadnought: Jamanra, the Abomination encerra o ato; Sekhema Asala, Hooded One e viagem ao Sandswept Marsh (Ato 3).",
+    "kind": "boss",
+    "area": "Dreadnought",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  }
+]

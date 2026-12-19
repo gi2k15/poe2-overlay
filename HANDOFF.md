@@ -24,6 +24,8 @@
 
 **Rumo novo (18/12): sem API do Claude.** A API exige créditos pagos à parte do plano Pro, então o pipeline LLM foi removido (`272ebc6`). A rota (`data/route.json`) agora é escrita localmente pelo Claude Code (pesquisa na web + dados do RePoE/wiki) e o Bruno sobe pelo GitHub. O `pipeline/` ficou só determinístico: `poe2route areas` gera `data/areas.json` (RePoE, versão 1.0.0.5.2, já gerado) e `poe2route validate [--acts 1,2] [--offline]` confere a rota (schema, cobertura de áreas, recompensas da wiki, marcações, ≥2 domínios e ≥1 URL de fato, cópia literal). Notas de pesquisa: `pipeline/state/facts/act-N.json` (as URLs citadas num passo precisam estar ali). Sem workflow de geração; `ci.yml` testa pipeline e app.
 
+**Ato 2 feito (19/12):** 17 visitas (`G2_3` Halani Gates duas vezes, com `altAreaIds`), 4 recompensas permanentes (+2 pontos de Weapon Set em Keth e em Deshar, +1 Charm Slot e bônus em Valley of the Titans, +10% resistência a raio nos Spires), opcionais (Balbala/Trial of the Sekhemas, Kabala, Ancient Vows, Tradition's Toll). Validado online sem erros nem avisos (`validate --acts 2`). Excluídos: 5 áreas Conquerors, `G2_13` (Trial) e `G2_11` (The Dreadnought's Wake, ausente das três fontes; confirmar no jogo). Ordem após Jamanra segue o Maxroll (as rotas do ato podem ser feitas em qualquer ordem). Na recompensa do Relic Altar o Maxroll diz "30% de duração do charm", mas wiki e poe2db dizem "15% de recuperação de mana por Flasks": usei a wiki. Falta conferir no jogo: se o Sun/Kabala Clan Relic ficam mesmo onde as fontes dizem, e a transição Spires→Caravan→Dreadnought.
+
 **Ato 1 feito:** `data/route.json` tem só o Ato 1 (20 visitas, 5 recompensas permanentes, 5 áreas Conquerors e `G1_10` em `excluded`), validado online sem erros nem avisos. Fontes: poe2wiki, Maxroll e poe2db (Destructoid, Overgear, Mobalytics, game8 dão 403 ao leitor). **Falta revisar no jogo.**
 
 **Overlay só com o jogo em foco (18/12):** `focus.rs` (x11rb, polling 300 ms de `_NET_ACTIVE_WINDOW`) esconde o overlay por CSS quando a janela ativa não é o PoE2 (`steam_app_2694490`/título `Path of Exile 2`) nem o próprio app; F10 e modo edição continuam valendo; desligar com `only_when_game_focused = false` no `config.toml`. Não verificado no jogo: se `_NET_ACTIVE_WINDOW` muda no Alt+Tab (com app Wayland nativo ativo o valor é fixo, 0x200000, e o overlay deve esconder).
@@ -33,7 +35,7 @@
 **Próximos passos:**
 0. Tarefa 7 do Guia completo: o Bruno testa com o jogo (F8, foco, repaint); reiniciar o app antes.
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
-2. Atos 2–6 (um por vez): pesquisar, escrever, `uv run --project pipeline poe2route validate --acts N`. Atos 5–6 não têm tabela de recompensas na wiki (aviso esperado).
+2. Atos 3–6 (um por vez): pesquisar, escrever, `uv run --project pipeline poe2route validate --acts N`. Atos 5–6 não têm tabela de recompensas na wiki (aviso esperado).
 3. Layouts: os dois autores (Path of Levelling 2 e Lolcohol) autorizaram o uso das imagens dos Atos 1–4 (17/12). Confirmar o texto de crédito e se ficam no repositório ou são baixadas.
 4. Fases 4 (data loader; remapear o progresso por `areaId` ao trocar de rota), 5 (janela mapa) e 6 (empacotamento).
 5. Limpeza menor: os docs do plano da Fase 3 (`docs/superpowers/plans/2026-12-17-pipeline-rota.md`) descrevem o pipeline com LLM, hoje obsoleto; e-mail do autor em `pipeline/pyproject.toml`.

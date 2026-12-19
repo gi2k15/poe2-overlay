@@ -663,6 +663,640 @@
           ]
         }
       ]
+    },
+    {
+      "act": 2,
+      "zones": [
+        {
+          "areaId": "G2_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Vastiri Outskirts}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Rathbreaker}, que fecha {quest:Earning Passage}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            },
+            {
+              "text": "Fale com Zarka para receber uma Uncut Skill Gem de nível 5.",
+              "kind": "quest",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:Mawdun Quarry}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_10_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Mawdun Quarry}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Mawdun Mine}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_10_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Mawdun Mine}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Rudja, the Dread Engineer}: o dano é de fogo, então leve resistência a fogo.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            },
+            {
+              "text": "Liberte Risu, parte de {quest:The Trail of Corruption}.",
+              "kind": "quest",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Halani Gates}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_3",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Nesta primeira passagem não há waypoint: atravesse {area:The Halani Gates} a pé.",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:Traitor's Passage}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "altAreaIds": [
+            "G2_3a",
+            "G2_3s"
+          ]
+        },
+        {
+          "areaId": "G2_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Traitor's Passage}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Balbala, the Traitor} se quiser: ele libera o {trial:Trial of the Sekhemas}. É difícil em nível baixo.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            },
+            {
+              "text": "Volte para {area:The Halani Gates}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_3",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Halani Gates}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Jamanra, the Risen King}: dano de raio e físico; suba de nível e equipamento antes, se precisar.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:Mastodon Badlands}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "altAreaIds": [
+            "G2_3a",
+            "G2_3s"
+          ],
+          "tips": [
+            {
+              "text": "Depois de Jamanra as rotas do ato podem ser feitas em qualquer ordem. Esta rota faz {area:Mastodon Badlands} e {area:Keth} antes de {area:Valley of the Titans}, para fechar {quest:Ancient Vows} de uma vez.",
+              "kind": "info",
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_5_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Mastodon Badlands}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Se quiser {quest:Ancient Vows}, procure o Sun Clan Relic (em {area:Mastodon Badlands} ou em {area:The Bone Pits}).",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Bone Pits}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_5_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Bone Pits}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Iktab, the Deathlord} e {boss:Ekbab, Ancient Steed} para pegar as presas de {quest:A Theft of Ivory}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Leve as presas a Zarka no caravan e receba uma Uncut Support Gem.",
+              "kind": "quest",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:Keth}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_4_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Keth}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Kabala, Constrictor Queen}, opcional; ele também é parte de {quest:Ancient Vows}.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Lost City}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_4_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Lost City}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Se quiser {quest:Ancient Vows}, procure o Kabala Clan Relic (em {area:The Lost City} ou em {area:Buried Shrines}).",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Siga para {area:Buried Shrines}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_4_3",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Buried Shrines}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "No Elemental Shrine escolha uma oferenda antes do chefe: o Ruby Ring dá resistência a fogo contra Azarian.",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Mate {boss:Azarian, the Forsaken Son}, parte de {quest:The City of Seven Waters}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            },
+            {
+              "text": "Acenda a Water Goddess para obter The Essence of Water e leve-a a Zarka (Uncut Support Gem).",
+              "kind": "quest",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:Valley of the Titans}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_6",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Valley of the Titans}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Entregue o Kabala Clan Relic e o Sun Clan Relic no Relic Altar, se os tiver, de {quest:Ancient Vows}.",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+1 Charm Slot e um bônus à escolha: 30% de cargas de Charm ganhas ou 15% de recuperação de Mana por Flasks} (dá para trocar depois).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Titan Grotto}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_7",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Titan Grotto}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Zalmarath, the Colossus} e pegue a Flame Ruby de {quest:A Crown of Stone}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            },
+            {
+              "text": "Leve a Flame Ruby a Zarka (Uncut Support Gem) e toque o Horn of the Vastiri no topo do caravan para limpar a tempestade de areia.",
+              "kind": "quest",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:Deshar}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_8",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Deshar}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Se quiser, faça {quest:Tradition's Toll}: ache o Final Letter e entregue-o a Shambrin.",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Siga para {area:Path of Mourning}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "altAreaIds": [
+            "G2_8a"
+          ]
+        },
+        {
+          "areaId": "G2_9_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Path of Mourning}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Spires of Deshar}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_9_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Spires of Deshar}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Tor Gul, the Defiler}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+10% de resistência a raio} no monumento das Sisters of Garukhan (permanente).",
+              "kind": "buff",
+              "optional": false,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
+              "text": "Volte à {area:The Ardura Caravan} e siga para {area:Dreadnought}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G2_12",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Dreadnought}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Jamanra, the Abomination}: ele encerra o Ato 2. Na segunda fase, atravessar os portões elétricos aplica Shocked.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            },
+            {
+              "text": "Fale com Sekhema Asala, volte à {area:The Ardura Caravan}, fale com o Hooded One e escolha viajar para o Sandswept Marsh (Ato 3).",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Act_2"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "excluded": [
@@ -695,6 +1329,41 @@
       "act": 1,
       "areaId": "G1_10",
       "reason": "Área sem objetivo na rota principal; não consta na progressão da wiki."
+    },
+    {
+      "act": 2,
+      "areaId": "Conquerors_Caravan",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 2 por enquanto."
+    },
+    {
+      "act": 2,
+      "areaId": "Conquerors_FaridunGates",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 2 por enquanto."
+    },
+    {
+      "act": 2,
+      "areaId": "Conquerors_FaridunQimah",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 2 por enquanto."
+    },
+    {
+      "act": 2,
+      "areaId": "Conquerors_SerpentClan",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 2 por enquanto."
+    },
+    {
+      "act": 2,
+      "areaId": "Conquerors_WaterTemple",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 2 por enquanto."
+    },
+    {
+      "act": 2,
+      "areaId": "G2_13",
+      "reason": "Trial of the Sekhemas: instância opcional de Ascensão, aberta ao vencer Balbala; fora do guia por enquanto (citada no passo de Traitor's Passage)."
+    },
+    {
+      "act": 2,
+      "areaId": "G2_11",
+      "reason": "The Dreadnought's Wake não aparece na wiki, no Maxroll nem no poe2db (a wiki liga Dreadnought direto ao caravan); provável área não usada. Confirmar no jogo."
     }
   ]
 }
