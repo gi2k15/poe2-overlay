@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest';
-import { bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guide';
+import { applyFullVisible, bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guide';
 import type { FullGuide } from './types';
 
 const base: FullGuide = {
@@ -139,4 +139,11 @@ test('arrastar e fechar por delegação sobrevivem a re-render sem duplicar', ()
   expect(onStartMove).toHaveBeenCalledTimes(1);
   root.querySelector<HTMLElement>('.cab button.fechar')!.click();
   expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('classe oculto alterna com a visibilidade', () => {
+  applyFullVisible(document.body, false);
+  expect(document.body.classList.contains('oculto')).toBe(true);
+  applyFullVisible(document.body, true);
+  expect(document.body.classList.contains('oculto')).toBe(false);
 });

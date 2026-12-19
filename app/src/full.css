@@ -85,3 +85,8 @@ li[data-step]:hover {
   color: var(--quest);
   font-weight: bold;
 }
+
+body.oculto {
+  opacity: 0;
+  pointer-events: none;
+}

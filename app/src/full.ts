@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guide';
+import { applyFullVisible, bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guide';
 import { installFullRepaint } from './repaint';
 import type { FullGuide } from './types';
 
@@ -48,14 +48,20 @@ async function start(): Promise<void> {
     guide = e.payload;
     refresh();
   });
-  await listen('full-guide-shown', () => {
-    scrollToCurrent(root);
-    // A janela transparente é mapeada (e exposta pelo KWin) algum tempo depois do evento, e abria
-    // só com a barra de rolagem pintada até o mouse passar. Simula a exposição (o repaint em
-    // rajada escuta `pageshow`) a cada 100ms durante ~2s, em vez de uma tentativa só.
-    const expose = () => window.dispatchEvent(new Event('pageshow'));
-    for (let t = 0; t <= 2000; t += 100) window.setTimeout(expose, t);
+  // Estado inicial oculto (classe no HTML); o evento é mais novo que o snapshot.
+  let visible: boolean | null = null;
+  await listen<boolean>('full-guide-visible', (e) => {
+    visible = e.payload;
+    applyFullVisible(document.body, visible);
+    if (visible) scrollToCurrent(root);
   });
+  invoke<boolean>('get_full_visible')
+    .then((v) => {
+      visible ??= v;
+      applyFullVisible(document.body, visible);
+      if (visible) scrollToCurrent(root);
+    })
+    .catch((e) => console.error(e));
 
   let snap: FullGuide;
   try {

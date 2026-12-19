@@ -90,3 +90,8 @@ export function bindHeaderActions(root: HTMLElement, actions: { onStartMove: () 
     if ((e.target as HTMLElement).closest('.cab button.fechar')) actions.onClose();
   });
 }
+
+/** Alterna a classe que deixa a página transparente e sem cliques enquanto a janela está "oculta". */
+export function applyFullVisible(body: HTMLElement, visible: boolean): void {
+  body.classList.toggle('oculto', !visible);
+}
