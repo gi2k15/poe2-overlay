@@ -1,3 +1,4 @@
+import { appendReward } from './guide';
 import { renderMarkup } from './markup';
 import type { FullGuide } from './types';
 
@@ -56,6 +57,7 @@ export function renderFullGuide(
         else if (atual && i === cursor.step) li.className = 'atual';
         else if (step.optional) li.className = 'opc';
         li.append(renderMarkup(step.text, document));
+        appendReward(li, step.reward);
         li.addEventListener('click', () => onGoto(visit.index, i));
         ol.append(li);
       });

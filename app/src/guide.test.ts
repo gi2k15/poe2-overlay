@@ -14,11 +14,11 @@ const base: GuideView = {
   characters: ['Bruno'],
   offRoute: null,
   steps: [
-    { text: 'Pegue o {area:waypoint}', optional: false },
-    { text: 'Siga a estrada', optional: false },
-    { text: 'Mate {boss:Beira} → {buff:+10% frio}', optional: false },
-    { text: 'Opcional: limpe o acampamento', optional: true },
-    { text: 'Saia para {area:The Grelwood}', optional: false },
+    { text: 'Pegue o {area:waypoint}', optional: false, reward: null },
+    { text: 'Siga a estrada', optional: false, reward: null },
+    { text: 'Mate {boss:Beira}', optional: false, reward: '{buff:+10% frio} <b>x</b>' },
+    { text: 'Opcional: limpe o acampamento', optional: true, reward: null },
+    { text: 'Saia para {area:The Grelwood}', optional: false, reward: null },
   ],
   tips: ['venda os itens azuis'],
   sourcesLabel: 'dados: poe2wiki',
@@ -98,4 +98,13 @@ test('re-render substitui o conteúdo', () => {
   render();
   render();
   expect(root.querySelectorAll('.cab').length).toBe(1);
+});
+
+test('recompensa abaixo do texto, com marcação e sem HTML', () => {
+  render();
+  const r = lis()[2].querySelector('.recompensa')!;
+  expect(r.textContent).toBe('Recompensa: +10% frio <b>x</b>');
+  expect(r.querySelector('span.buff')!.textContent).toBe('+10% frio');
+  expect(r.querySelector('b')).toBeNull();
+  expect(lis()[0].querySelector('.recompensa')).toBeNull();
 });

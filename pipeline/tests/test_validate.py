@@ -243,3 +243,28 @@ def test_domistae_must_cover_the_act():
     assert errors_with(issues, "domistae não cobre o ato 1")
     r2 = set_step(valid, 0, 1, 0, kind="quest", sources=["domistae", "https://a.example/x"])
     assert not errors_with(run(r2), "não cobre")
+
+
+def test_reward_satisfies_reward_rule():
+    r = set_step(valid, 0, 1, 0, text="Mate o chefe.", kind="boss",
+                 reward="{buff:+10% resistência a frio}")
+    assert not has_errors(run(r))
+
+
+def test_invalid_markup_in_reward():
+    r = set_step(valid, 0, 1, 0, reward="{xyz:a}")
+    assert errors_with(run(r), "marcação inválida")
+
+
+def test_unknown_area_in_reward():
+    r = set_step(valid, 0, 1, 0, reward="{area:Lugar Nenhum}")
+    assert errors_with(run(r), "Lugar Nenhum")
+
+
+def test_reward_on_move_requires_url_and_two_domains():
+    r = set_step(valid, 0, 0, 0, reward="{buff:x}")
+    assert errors_with(run(r), "ao menos uma fonte com URL")
+
+
+def test_empty_reward_is_schema_error():
+    assert any("schema" in i.message for i in run(set_step(valid, 0, 1, 0, reward="")))

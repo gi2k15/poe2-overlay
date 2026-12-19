@@ -45,7 +45,7 @@ pub fn build_full_guide(route: &Route, areas: &Areas, cursor: Cursor, character:
                         index,
                         zone_name: areas.name_or_id(&v.area_id),
                         area_level: areas.get(&v.area_id).map(|i| i.level),
-                        steps: v.steps.iter().map(|s| StepView { text: s.text.clone(), optional: s.optional }).collect(),
+                        steps: v.steps.iter().map(StepView::from).collect(),
                         tips: v.tips.iter().map(|t| t.text.clone()).collect(),
                     };
                     index += 1;
@@ -65,7 +65,11 @@ mod tests {
 
     fn visit(area: &str, steps: usize, tips: &[&str]) -> Value {
         let steps: Vec<Value> = (0..steps)
-            .map(|i| json!({"text": format!("{area} passo {i}"), "kind": "do", "optional": i == 1, "sources": []}))
+            .map(|i| {
+                let mut s = json!({"text": format!("{area} passo {i}"), "kind": "do", "optional": i == 1, "sources": []});
+                if i == 0 { s["reward"] = json!("{buff:+1}"); }
+                s
+            })
             .collect();
         let tips: Vec<Value> = tips.iter().map(|t| json!({"text": t, "kind": "tip", "sources": []})).collect();
         json!({"areaId": area, "skippable": false, "steps": steps, "tips": tips})
@@ -112,6 +116,7 @@ mod tests {
         let (r, a) = fixture(); let j = serde_json::to_value(build_full_guide(&r, &a, Cursor::default(), None)).unwrap();
         let v = &j["acts"][0]["visits"][0];
         assert!(v["zoneName"].is_string() && v["areaLevel"].is_number() && v["steps"][0]["optional"].is_boolean());
+        assert_eq!(v["steps"][0]["reward"], json!("{buff:+1}")); assert!(v["steps"][1]["reward"].is_null());
         assert_eq!(j["cursor"], json!({"visit": 0, "step": 0}));
         assert!(j["character"].is_null());
     }

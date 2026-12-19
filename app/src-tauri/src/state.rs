@@ -1,5 +1,5 @@
 use crate::log::parser::LogEvent;
-use crate::route::{Areas, Route, Visit};
+use crate::route::{Areas, Route, Step, Visit};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -48,6 +48,13 @@ impl Default for Progress {
 pub struct StepView {
     pub text: String,
     pub optional: bool,
+    pub reward: Option<String>,
+}
+
+impl From<&Step> for StepView {
+    fn from(s: &Step) -> Self {
+        StepView { text: s.text.clone(), optional: s.optional, reward: s.reward.clone() }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -236,7 +243,7 @@ impl Tracker {
             Some((act, v)) => (
                 *act,
                 areas.name_or_id(&v.area_id),
-                v.steps.iter().map(|s| StepView { text: s.text.clone(), optional: s.optional }).collect(),
+                v.steps.iter().map(StepView::from).collect(),
                 v.tips.iter().map(|t| t.text.clone()).collect(),
             ),
             None => (0, String::new(), Vec::new(), Vec::new()),
@@ -307,7 +314,11 @@ mod tests {
 
     fn visit(area: &str, steps: usize) -> Value {
         let steps: Vec<Value> = (0..steps)
-            .map(|i| json!({"text": format!("{area} passo {i}"), "kind": "do", "optional": i == 1, "sources": []}))
+            .map(|i| {
+                let mut s = json!({"text": format!("{area} passo {i}"), "kind": "do", "optional": i == 1, "sources": []});
+                if i == 0 { s["reward"] = json!("{buff:+1}"); }
+                s
+            })
             .collect();
         json!({"areaId": area, "skippable": false, "steps": steps, "tips": [{"text": format!("dica {area}"), "kind": "tip", "sources": []}]})
     }
@@ -521,6 +532,12 @@ mod tests {
     }
     #[test] fn cursor_is_clamped_when_route_shrinks() {
         let (r, _) = fixture(); let t = at(99, 0, &r); assert_eq!(t.cursor(), c(3, 0));
+    }
+    #[test] fn view_carries_reward() {
+        let (r, a) = fixture();
+        let v = at(0, 0, &r).view(&r, &a);
+        assert_eq!(v.steps[0].reward.as_deref(), Some("{buff:+1}"));
+        assert_eq!(v.steps[1].reward, None);
     }
     #[test] fn view_header() {
         let (r, a) = fixture(); let t = at(1, 1, &r); let v = t.view(&r, &a);

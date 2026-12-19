@@ -123,15 +123,18 @@ def validate_route(
             items += [(f"{vw} / dica {ti + 1}", t, False) for ti, t in enumerate(v.get("tips", []))]
             for where, item, is_step in items:
                 text = item["text"]
-                texts.append((where, text))
-                if is_step and "{buff:" in text:
-                    has_buff = True
-                # 5. marcações
-                for bad in invalid_markup(text):
-                    issues.append(Issue("error", n, where, f"marcação inválida: {bad}"))
-                for name in tagged(text, "area"):
-                    if name not in names:
-                        issues.append(Issue("error", n, where, f"área desconhecida na marcação: {name}"))
+                reward = item.get("reward")
+                checked = [text] + ([reward] if reward else [])
+                for t in checked:
+                    texts.append((where, t))
+                    if is_step and "{buff:" in t:
+                        has_buff = True
+                    # 5. marcações
+                    for bad in invalid_markup(t):
+                        issues.append(Issue("error", n, where, f"marcação inválida: {bad}"))
+                    for name in tagged(t, "area"):
+                        if name not in names:
+                            issues.append(Issue("error", n, where, f"área desconhecida na marcação: {name}"))
                 # 6. fontes
                 srcs = item["sources"]
                 for s in srcs:
@@ -142,10 +145,10 @@ def validate_route(
                     elif registry[s].acts and n not in registry[s].acts:
                         issues.append(Issue("error", n, where, f"{s} não cobre o ato {n}"))
                 doms = source_domains(srcs, registry)
-                authoritative = is_step and any(
+                authoritative = is_step and not reward and any(
                     item["kind"] in registry[s].authoritative_for for s in srcs if s in registry
                 )
-                is_move = is_step and item["kind"] in ("move", "waypoint")
+                is_move = is_step and not reward and item["kind"] in ("move", "waypoint")
                 if not is_move and not any(_is_url(s) for s in srcs):
                     issues.append(Issue(
                         "error", n, where,

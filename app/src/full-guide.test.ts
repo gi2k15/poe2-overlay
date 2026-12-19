@@ -13,8 +13,8 @@ const base: FullGuide = {
           zoneName: 'The Riverbank',
           areaLevel: 1,
           steps: [
-            { text: 'Siga a estrada', optional: false },
-            { text: 'Mate os monstros', optional: false },
+            { text: 'Siga a estrada', optional: false, reward: null },
+            { text: 'Mate os monstros', optional: false, reward: null },
           ],
           tips: [],
         },
@@ -23,9 +23,9 @@ const base: FullGuide = {
           zoneName: 'Clearfell',
           areaLevel: 2,
           steps: [
-            { text: 'Pegue o {area:waypoint}', optional: false },
-            { text: 'Mate {boss:Beira}', optional: false },
-            { text: '<b>opcional</b>', optional: true },
+            { text: 'Pegue o {area:waypoint}', optional: false, reward: null },
+            { text: 'Mate {boss:Beira}', optional: false, reward: '{buff:+30 de Spirit}' },
+            { text: '<b>opcional</b>', optional: true, reward: null },
           ],
           tips: ['venda {quest:itens}'],
         },
@@ -38,7 +38,7 @@ const base: FullGuide = {
           index: 2,
           zoneName: 'G2_9',
           areaLevel: null,
-          steps: [{ text: 'Explore', optional: false }],
+          steps: [{ text: 'Explore', optional: false, reward: null }],
           tips: [],
         },
       ],
@@ -139,4 +139,10 @@ test('arrastar e fechar por delegação sobrevivem a re-render sem duplicar', ()
   expect(onStartMove).toHaveBeenCalledTimes(1);
   root.querySelector<HTMLElement>('.cab button.fechar')!.click();
   expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('recompensa no guia completo', () => {
+  render();
+  const r = root.querySelector('li[data-visit="1"][data-step="1"] .recompensa')!;
+  expect(r.textContent).toBe('Recompensa: +30 de Spirit');
 });

@@ -55,6 +55,7 @@
         "text": { "type": "string", "minLength": 1 },
         "kind": { "enum": ["move", "waypoint", "quest", "boss", "buff", "trial", "info"] },
         "optional": { "type": "boolean" },
+        "reward": { "type": "string", "minLength": 1 },
         "sources": { "$ref": "#/$defs/stringList" }
       }
     },

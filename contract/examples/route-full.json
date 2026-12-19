@@ -20,7 +20,7 @@
         {
           "areaId": "G2_3",
           "skippable": true,
-          "steps": [{ "text": "Explore a área e pegue o waypoint.", "kind": "waypoint", "optional": true, "sources": ["x"] }],
+          "steps": [{ "text": "Explore a área e pegue o waypoint.", "kind": "waypoint", "optional": true, "reward": "{buff:+2 pontos de passiva do conjunto de armas}", "sources": ["x"] }],
           "altAreaIds": ["G2_3a", "G2_3s"]
         }
       ]

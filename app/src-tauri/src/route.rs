@@ -51,6 +51,8 @@ pub struct Step {
     pub text: String,
     pub kind: String,
     pub optional: bool,
+    #[serde(default)]
+    pub reward: Option<String>,
     pub sources: Vec<String>,
 }
 
@@ -136,5 +138,12 @@ mod tests {
     #[test] fn sample_towns_and_hideouts() { let (_, a) = load_sample(); assert!(a.is_town_or_hideout("G1_town")); assert!(a.is_town_or_hideout("G2_town")); assert!(a.is_town_or_hideout("HideoutShoreline")); assert!(!a.is_town_or_hideout("G1_2")); assert!(!a.is_town_or_hideout("Abyss_Hub")); }
     #[test] fn contract_min_example_parses() { let r = parse_route(include_str!("../../../contract/examples/route-min.json")).unwrap(); assert_eq!(r.visits().len(), 1); assert!(r.visits()[0].1.tips.is_empty()); }
     #[test] fn contract_full_example_parses_alt_ids() { let r = parse_route(include_str!("../../../contract/examples/route-full.json")).unwrap(); let v = r.visits().into_iter().find(|(_, v)| v.area_id == "G2_3").unwrap().1; assert!(v.matches("G2_3s")); assert!(!v.matches("G2_4_1")); }
+    #[test] fn step_reward_is_optional() {
+        let full = parse_route(include_str!("../../../contract/examples/route-full.json")).unwrap();
+        let v = full.visits().into_iter().find(|(_, v)| v.area_id == "G2_3").unwrap().1;
+        assert_eq!(v.steps[0].reward.as_deref(), Some("{buff:+2 pontos de passiva do conjunto de armas}"));
+        let min = parse_route(include_str!("../../../contract/examples/route-min.json")).unwrap();
+        assert_eq!(min.visits()[0].1.steps[0].reward, None);
+    }
     #[test] fn embedded_data_is_consistent() { let (r, a) = load_embedded(); assert!(!r.acts.is_empty()); for act in &r.acts { assert!(!act.zones.is_empty(), "ato {} vazio", act.act); } for (act, v) in r.visits() { let info = a.get(&v.area_id).unwrap_or_else(|| panic!("{} sem área", v.area_id)); assert_eq!(info.act, act, "{}", v.area_id); for alt in &v.alt_area_ids { assert!(a.get(alt).is_some(), "{alt}"); } } }
 }
