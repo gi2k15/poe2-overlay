@@ -40,7 +40,7 @@
 0. Tarefa 7 do Guia completo: o Bruno testa com o jogo (F8, foco, repaint); reiniciar o app antes.
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
 2. Enriquecer os Atos 5–6 (recompensas, opcionais, dicas) quando surgirem guias; conferir os Atos 2–6 no jogo.
-3. Layouts: os dois autores (Path of Levelling 2 e Lolcohol) autorizaram o uso das imagens dos Atos 1–4 (17/12). Confirmar o texto de crédito e se ficam no repositório ou são baixadas.
+3. Layouts (janela de mapa, Fase 5) **em espera**: o Bruno só aceita fontes atualizadas depois do 1.0 e hoje não há nenhuma (Path of Levelling 2 e Mobalytics são de antes de 11/12/2026; Maxroll, wiki e poe2db não têm mapas). Design pronto, com a direção "baixar sob demanda com cache e commit fixo", em `docs/superpowers/specs/2026-12-19-mapa-layouts-design.md`. `scripts/update-guides` vigia a data das imagens (`LAYOUT_SOURCES`) e avisa quando houver fonte pós-1.0; os autores (Kami-Guru, Lolcohol) autorizaram o uso dos Atos 1–4 em 17/12, mas isso não resolve a defasagem.
 4. Fases 4 (data loader; remapear o progresso por `areaId` ao trocar de rota), 5 (janela mapa) e 6 (empacotamento).
 5. Limpeza menor: os docs do plano da Fase 3 (`docs/superpowers/plans/2026-12-17-pipeline-rota.md`) descrevem o pipeline com LLM, hoje obsoleto; e-mail do autor em `pipeline/pyproject.toml`.
 

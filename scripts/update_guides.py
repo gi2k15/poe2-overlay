@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +26,40 @@ CLAUDE_TOOLS = ",".join([
     "Bash(uv run --project pipeline poe2route:*)", "Bash(uv run --project pipeline pytest:*)",
     "Bash(git diff:*)", "Bash(git status:*)",
 ])
+
+
+# Fontes candidatas de layouts de zona (repositório, pasta das imagens). A janela de mapa só usa
+# imagens com commit depois do lançamento do 1.0 (11/12/2026); ver docs/superpowers/specs/2026-12-19-mapa-layouts-design.md.
+LAYOUT_SOURCES = [("Kami-Guru/path-of-levelling-2", "assets/Layout Images/poe2")]
+RELEASE_1_0 = "2026-12-11"
+
+
+def layout_source_date(repo: str, path: str, get=None) -> str | None:
+    """Data (AAAA-MM-DD) do último commit que mexeu em `path` no repositório, ou None se falhar."""
+    url = f"https://api.github.com/repos/{repo}/commits?per_page=1&path={path.replace(' ', '%20')}"
+    try:
+        if get is None:
+            req = urllib.request.Request(url, headers={"User-Agent": "poe2-overlay-update-guides"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                data = json.load(r)
+        else:
+            data = get(url)
+        return data[0]["commit"]["committer"]["date"][:10]
+    except Exception:
+        return None
+
+
+def layout_report(get=None) -> list[str]:
+    out = []
+    for repo, path in LAYOUT_SOURCES:
+        d = layout_source_date(repo, path, get)
+        if d is None:
+            out.append(f"{repo}: não deu para consultar")
+        elif d >= RELEASE_1_0:
+            out.append(f"{repo}: imagens atualizadas em {d}, DEPOIS do 1.0 → rever a janela de mapa (design em espera)")
+        else:
+            out.append(f"{repo}: última atualização das imagens em {d} (antes do 1.0)")
+    return out
 
 
 def run(cmd: list[str]) -> tuple[int, str]:
@@ -110,6 +145,7 @@ def main() -> int:
     lines += [f"  {c}" for c in area_changes[:80]]
     lines += [f"- Validação online: {'erros' if code else 'sem erros'}; pontos a rever: {len(probs)}"]
     lines += [f"  {p}" for p in probs]
+    lines += ["- Fontes de layouts (janela de mapa em espera):"] + [f"  {l}" for l in layout_report()]
     report = "\n".join(lines)
     out_dir = ROOT / "pipeline" / "out"
     out_dir.mkdir(parents=True, exist_ok=True)

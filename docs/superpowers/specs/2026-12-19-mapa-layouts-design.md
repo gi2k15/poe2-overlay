@@ -1,6 +1,17 @@
 # Janela de mapa com layouts de zona: design
 
-Data: 2026-12-19 · Fase 5 do [design do overlay](2026-12-16-overlay-campanha-design.md) · **Status: aguardando aprovação do Bruno** (revisado por um construtor; as dúvidas dele viraram as decisões marcadas abaixo)
+Data: 2026-12-19 · Fase 5 do [design do overlay](2026-12-16-overlay-campanha-design.md) · **Status: EM ESPERA (19/12). O Bruno só aceita fontes de layouts atualizadas depois do 1.0 (11/12/2026) e não há nenhuma hoje** (ver "Fontes pesquisadas em 19/12"). Versão anterior: aguardava aprovação do Bruno (revisado por um construtor; as dúvidas dele viraram as decisões marcadas abaixo)
+
+## Fontes pesquisadas em 19/12 (nenhuma serve)
+
+Regra do Bruno: só imagens de fontes atualizadas depois do 1.0. Resultado:
+- **Path of Levelling 2 (Kami-Guru):** imagens e releases de 28/05/2026; os forks recentes são idênticos ao original.
+- **Mobalytics (Lolcohol), layouts dos Atos 1–4:** buscas indicam atualização em maio/2026 (Ato 1) e dezembro/2025 (Ato 3); páginas dão 403 ao leitor, datas dos Atos 2 e 4 não verificadas.
+- **Maxroll (12/12/2026), outputlag, poe2wiki, poe2db:** sem mapas de zona (só capturas, ícones e quadros de trailer).
+- **Exile Compass (12/12/2026):** código fechado.
+- Domistae avisa que muitos layouts foram refeitos; o outputlag não diz se os layouts dos Atos 1–4 mudaram no 1.0.
+
+`scripts/update-guides` consulta a data do último commit das imagens de cada fonte candidata (`LAYOUT_SOURCES`) e avisa quando houver imagens posteriores ao 1.0. Quando surgir uma fonte (ou os autores atualizarem), retomar este design com o novo `source` no `layouts.json`.
 
 ## Por quê
 

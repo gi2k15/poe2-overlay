@@ -35,3 +35,19 @@ def test_problems_ignores_expected_reward_warning():
 def test_prompt_forbids_commit_and_api_files():
     p = ug.build_prompt("rel")
     assert "NÃO faça commit" in p and "data/areas.json" in p and "rel" in p
+
+
+def test_layout_report_flags_only_post_1_0_sources(monkeypatch):
+    monkeypatch.setattr(ug, "LAYOUT_SOURCES", [("a/old", "x"), ("b/new", "y"), ("c/down", "z")])
+    dates = {"a/old": "2026-05-28", "b/new": "2026-12-12"}
+
+    def get(url):
+        for repo, d in dates.items():
+            if f"/{repo}/" in url:
+                return [{"commit": {"committer": {"date": d + "T10:00:00Z"}}}]
+        raise OSError("sem rede")
+
+    out = ug.layout_report(get)
+    assert "antes do 1.0" in out[0]
+    assert "DEPOIS do 1.0" in out[1]
+    assert "não deu para consultar" in out[2]
