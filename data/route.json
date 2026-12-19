@@ -1297,6 +1297,580 @@
           ]
         }
       ]
+    },
+    {
+      "act": 3,
+      "zones": [
+        {
+          "areaId": "G3_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Sandswept Marsh}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Rootdredge} se quiser: ele solta uma Uncut Skill Gem de nível 9.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3"
+              ]
+            },
+            {
+              "text": "Siga para {area:Jungle Ruins}, passando pela cidade {area:Ziggurat Encampment} se precisar (fale com Alva, Oswald e o Hooded One).",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_3",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Jungle Ruins}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Mighty Silverfist} se quiser: esquive do golpe e da pancada no chão.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Ache a entrada de {area:The Matlan Waterways}, que está submersa, e a de {area:The Venom Crypts}.",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_4",
+          "skippable": true,
+          "steps": [
+            {
+              "text": "Faça {quest:The Slithering Dead}: ache o Corpse-snake Venom e entregue a Servi.",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Escolha uma recompensa permanente: {buff:+25% de limiar de atordoamento, +30% de limiar de ailments elementais ou +25% de regeneração de mana} (sem trocar depois).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Volte a pé para {area:Jungle Ruins}: não há waypoint aqui.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_2_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Infested Barrens}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Siga para {area:Chimeral Wetlands}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_5",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Chimeral Wetlands}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Xyclucian, the Chimera}: quebre a plataforma sob ele nos marcos de 25% de vida para atordoá-lo.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3"
+              ]
+            },
+            {
+              "text": "Siga para {area:Jiquani's Machinarium}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_6_1",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Jiquani's Machinarium}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Blackjaw, the Remnant} e pegue a Flame Core.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+10% de resistência a fogo} (permanente).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Siga para {area:Jiquani's Sanctum}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_6_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Jiquani's Sanctum}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Zicoatl, Warden of the Core}: fique perto dos vértices do golpe triangular. Ele solta o Large Soul Core, que abre o caminho para {area:The Matlan Waterways}.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3"
+              ]
+            },
+            {
+              "text": "Volte e siga para {area:The Matlan Waterways}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "text": "Há um altar de corrupção neste setor: ele altera um item de forma imprevisível.",
+              "kind": "crafting",
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_2_2",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Drene a água pisando nas placas de pressão e acione a alavanca final: não há waypoint aqui.",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Azak Bog}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_7",
+          "skippable": true,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Azak Bog}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Antes da luta, interaja com os efígies do Flameskin Ritual para ganhar resistência a fogo temporária.",
+              "kind": "info",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Mate {boss:Ignagduk, the Bog Witch}, em duas fases.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+              ]
+            },
+            {
+              "text": "Ganhe {buff:+30 de Spirit} (permanente) e uma Uncut Spirit Gem de nível 10.",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Volte e siga para {area:The Drowned City}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_8",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Drowned City}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Esta zona não tem chefe obrigatório; siga para o fundo da cidade.",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Siga para {area:Apex of Filth} (ou, se quiser, antes para {area:The Molten Vault}).",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_9",
+          "skippable": true,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Molten Vault}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Mektul, the Forgemaster} em menos de quatro minutos, antes que o ouro derretido cubra o aqueduto; é parte de {quest:Treasures of Utzaal}.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3"
+              ]
+            },
+            {
+              "text": "Volte para {area:The Drowned City}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_11",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Apex of Filth}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:The Queen of Filth}: ela é muito móvel, evite o chão amaldiçoado. Ela solta a chave do templo (Temple Door).",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3"
+              ]
+            },
+            {
+              "text": "Siga para {area:Temple of Kopec}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "text": "O Cauldron Keeper de Apex of Filth vende equipamento de caster e joias e troca cogumelos por flasks de vida e mana.",
+              "kind": "vendor",
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_12",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Nesta zona não há waypoint.",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Mate {boss:Ketzuli, High Priest of the Sun}: bolas de fogo, buraco negro e lasers. Depois, invoque Alva.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3"
+              ]
+            },
+            {
+              "text": "Siga para {area:Utzaal}, no passado.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_14",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Utzaal}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Viper Napuatzi}, a luta mais difícil do ato: meteoros, cobras venenosas e arena que encolhe. Suba de nível antes, se precisar.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3"
+              ]
+            },
+            {
+              "text": "Leve resistência a frio por causa dos casters Eye of Winter.",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Siga para {area:Aggorat}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_16",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:Aggorat}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "No altar, sacrifique o Sacrificial Heart (obtido matando inimigos) e ganhe {buff:+2 pontos de passiva de Weapon Set} (permanente).",
+              "kind": "buff",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3"
+              ]
+            },
+            {
+              "text": "Siga para {area:The Black Chambers}.",
+              "kind": "move",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "G3_17",
+          "skippable": false,
+          "steps": [
+            {
+              "text": "Ative o waypoint de {area:The Black Chambers}.",
+              "kind": "waypoint",
+              "optional": false,
+              "sources": [
+                "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Doryani, Royal Thaumaturge}, em três fases; na terceira ele luta montado num mech.",
+              "kind": "boss",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3"
+              ]
+            },
+            {
+              "text": "Volte pelo portal à cidade, fale com Doryani, com o Hooded One e com Alva, e viaje para Kingsmarch (Ato 4).",
+              "kind": "info",
+              "optional": false,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_3",
+                "https://www.poe2wiki.net/wiki/Act_3"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "excluded": [
@@ -1364,6 +1938,46 @@
       "act": 2,
       "areaId": "G2_11",
       "reason": "The Dreadnought's Wake não aparece na wiki, no Maxroll nem no poe2db (a wiki liga Dreadnought direto ao caravan); provável área não usada. Confirmar no jogo."
+    },
+    {
+      "act": 3,
+      "areaId": "Conquerors_Carver",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 3 por enquanto."
+    },
+    {
+      "act": 3,
+      "areaId": "Conquerors_Picts_Ritual",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 3 por enquanto."
+    },
+    {
+      "act": 3,
+      "areaId": "Conquerors_Picts_Village",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 3 por enquanto."
+    },
+    {
+      "act": 3,
+      "areaId": "Conquerors_Ziggurat",
+      "reason": "Missão (Conquerors) opcional; fora do guia do Ato 3 por enquanto."
+    },
+    {
+      "act": 3,
+      "areaId": "ExpeditionSubArea_Kalguur_Act3",
+      "reason": "Mystic Refuge (Expedition): conteúdo opcional fora da campanha; aparece só na tabela de áreas."
+    },
+    {
+      "act": 3,
+      "areaId": "G3_10",
+      "reason": "Trial of Chaos: instância opcional de Ascensão; fora do guia por enquanto."
+    },
+    {
+      "act": 3,
+      "areaId": "G3_15",
+      "reason": "Library of Kamasa não consta na progressão da wiki, do Maxroll nem do poe2db; confirmar no jogo."
+    },
+    {
+      "act": 3,
+      "areaId": "G3_10_Airlock",
+      "reason": "The Temple of Chaos: entrada do Trial of Chaos, opcional; fora do guia por enquanto."
     }
   ]
 }

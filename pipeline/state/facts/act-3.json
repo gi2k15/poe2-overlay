@@ -1,0 +1,155 @@
+[
+  {
+    "id": "F3-1",
+    "statement": "Sandswept Marsh: Rootdredge opcional solta Uncut Skill Gem nível 9.",
+    "kind": "optional",
+    "area": "Sandswept Marsh",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3",
+      "https://www.poe2wiki.net/wiki/Act_3"
+    ]
+  },
+  {
+    "id": "F3-2",
+    "statement": "Jungle Ruins: Mighty Silverfist opcional dá +2 pontos de passiva de Weapon Set.",
+    "kind": "reward",
+    "area": "Jungle Ruins",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-3",
+    "statement": "The Venom Crypts: The Slithering Dead (Corpse-snake Venom a Servi) dá uma bênção à escolha: 25% de limiar de atordoamento, 30% de limiar de ailments ou 25% de regeneração de mana.",
+    "kind": "reward",
+    "area": "The Venom Crypts",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-4",
+    "statement": "Xyclucian, the Chimera em Chimeral Wetlands: quebrar a plataforma nos 25% de vida.",
+    "kind": "boss",
+    "area": "Chimeral Wetlands",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_3",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-5",
+    "statement": "Jiquani's Machinarium: Blackjaw, the Remnant dá a Flame Core, +10% de resistência a fogo.",
+    "kind": "reward",
+    "area": "Jiquani's Machinarium",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-6",
+    "statement": "Jiquani's Sanctum: Zicoatl, Warden of the Core solta o Large Soul Core que abre The Matlan Waterways; altar de corrupção no setor.",
+    "kind": "boss",
+    "area": "Jiquani's Sanctum",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_3",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-7",
+    "statement": "The Matlan Waterways: sem waypoint no texto (a tabela do poe2db mostra waypoint); drene a água com placas de pressão e alavanca; Azak Bog parte daqui (Maxroll) ou de Infested Barrens (poe2db).",
+    "kind": "optional",
+    "area": "The Matlan Waterways",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-8",
+    "statement": "The Azak Bog: Ignagduk, the Bog Witch dá +30 de Spirit e Uncut Spirit Gem nível 10; Flameskin Ritual dá resistência a fogo temporária.",
+    "kind": "reward",
+    "area": "The Azak Bog",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-9",
+    "statement": "The Molten Vault: Mektul, the Forgemaster opcional, menos de quatro minutos; Treasures of Utzaal.",
+    "kind": "optional",
+    "area": "The Molten Vault",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3",
+      "https://www.poe2wiki.net/wiki/Act_3"
+    ]
+  },
+  {
+    "id": "F3-10",
+    "statement": "Apex of Filth: The Queen of Filth solta a chave do templo; Cauldron Keeper vende equipamento.",
+    "kind": "boss",
+    "area": "Apex of Filth",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_3",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-11",
+    "statement": "Temple of Kopec: sem waypoint; Ketzuli, High Priest of the Sun; depois se invoca Alva.",
+    "kind": "boss",
+    "area": "Temple of Kopec",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_3",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-12",
+    "statement": "Utzaal (passado): Viper Napuatzi, luta mais difícil do ato; casters Eye of Winter pedem resistência a frio.",
+    "kind": "boss",
+    "area": "Utzaal",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_3",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-13",
+    "statement": "Aggorat (passado): sacrificar o Sacrificial Heart no altar dá +2 pontos de passiva de Weapon Set.",
+    "kind": "reward",
+    "area": "Aggorat",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  },
+  {
+    "id": "F3-14",
+    "statement": "The Black Chambers: Doryani, Royal Thaumaturge em três fases encerra o ato; viagem a Kingsmarch (Ato 4).",
+    "kind": "boss",
+    "area": "The Black Chambers",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Act_3",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_3"
+    ]
+  }
+]
