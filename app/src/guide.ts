@@ -60,11 +60,11 @@ export function renderGuide(root: HTMLElement, view: GuideView): void {
     nodes.push(prox);
   }
 
+  if (view.notice) nodes.push(el('div', 'aviso', view.notice));
+
   const rodape = el('div', 'rodape');
   rodape.append(el('span', undefined, view.hotkeyHint), el('span', undefined, view.sourcesLabel));
   nodes.push(rodape);
-
-  if (view.notice) nodes.push(el('div', 'aviso', view.notice));
 
   root.replaceChildren(...nodes);
 }

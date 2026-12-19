@@ -4,6 +4,7 @@ import { bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guid
 import type { FullGuide } from './types';
 
 const base: FullGuide = {
+  hotkeyHint: 'F8 fecha · Clique conclui o passo · Shift+clique conclui até aqui',
   acts: [
     {
       act: 1,
@@ -189,4 +190,12 @@ test('recompensa no guia completo', () => {
   render();
   const r = root.querySelector('li[data-visit="1"][data-step="1"] .recompensa')!;
   expect(r.textContent).toBe('Recompensa: +30 de Spirit');
+});
+
+test('legenda fixa no fim, também sem atos', () => {
+  render();
+  expect(root.lastElementChild!.className).toBe('rodape');
+  expect(root.lastElementChild!.textContent).toBe('F8 fecha · Clique conclui o passo · Shift+clique conclui até aqui');
+  render({ acts: [] });
+  expect(root.lastElementChild!.className).toBe('rodape');
 });

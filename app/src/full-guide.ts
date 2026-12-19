@@ -31,7 +31,7 @@ export function renderFullGuide(
   nodes.push(cab);
 
   if (guide.acts.length === 0) {
-    nodes.push(el('div', 'aviso', 'A rota ainda não tem atos.'));
+    nodes.push(el('div', 'aviso', 'A rota ainda não tem atos.'), el('div', 'rodape', guide.hotkeyHint));
     root.replaceChildren(...nodes);
     return;
   }
@@ -82,6 +82,7 @@ export function renderFullGuide(
     }
     nodes.push(sec);
   }
+  nodes.push(el('div', 'rodape', guide.hotkeyHint));
 
   root.replaceChildren(...nodes);
 }

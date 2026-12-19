@@ -110,3 +110,9 @@ test('recompensa abaixo do texto, com marcação e sem HTML', () => {
   expect(r.querySelector('b')).toBeNull();
   expect(lis()[0].querySelector('.recompensa')).toBeNull();
 });
+
+test('rodapé é o último nó, depois do aviso', () => {
+  render({ notice: 'x' });
+  expect(root.lastElementChild!.className).toBe('rodape');
+  expect(root.querySelector('.aviso')!.nextElementSibling!.className).toBe('rodape');
+});

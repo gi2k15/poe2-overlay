@@ -184,7 +184,12 @@ impl AppCore {
     }
 
     pub fn full_guide(&self) -> FullGuide {
-        build_full_guide(&self.route, &self.areas, self.tracker.cursor(), self.tracker.character(), self.tracker.done())
+        let mut g = build_full_guide(&self.route, &self.areas, self.tracker.cursor(), self.tracker.character(), self.tracker.done());
+        g.hotkey_hint = format!(
+            "{} fecha · Clique conclui o passo · Shift+clique conclui até aqui",
+            hotkey_label(&self.config.hotkeys.full_guide)
+        );
+        g
     }
 
     /// Alterna a conclusão de um passo a pedido do usuário (clique no guia completo).
@@ -197,10 +202,11 @@ impl AppCore {
         let mut v = self.tracker.view(&self.route, &self.areas);
         let h = &self.config.hotkeys;
         v.hotkey_hint = format!(
-            "{} avança · {} volta · {} edição",
+            "{} avança · {} volta · {} edição · {} guia completo",
             hotkey_label(&h.step_next),
             hotkey_label(&h.step_prev),
-            hotkey_label(&h.edit_mode)
+            hotkey_label(&h.edit_mode),
+            hotkey_label(&h.full_guide)
         );
         let mut parts: Vec<String> = Vec::new();
         match &self.log_status {
@@ -272,6 +278,13 @@ mod tests {
     #[test] fn toggle_step_invalid_is_error_without_effects() {
         let mut c = core(); assert!(c.toggle_step(5, 0, false).is_err()); assert!(c.toggle_step(0, 9, true).is_err());
         assert_eq!(c.tracker.cursor(), Cursor { visit: 0, step: 0 });
+    }
+    #[test]
+    fn full_guide_hint_uses_config_key() {
+        let mut c = core();
+        assert_eq!(c.full_guide().hotkey_hint, "F8 fecha · Clique conclui o passo · Shift+clique conclui até aqui");
+        c.config.hotkeys.full_guide = "F7".into();
+        assert!(c.full_guide().hotkey_hint.starts_with("F7 fecha"));
     }
     #[test] fn full_guide_has_whole_route() { assert_eq!(core().full_guide().acts[0].visits.len(), 5); }
 
@@ -374,7 +387,7 @@ mod tests {
 
     #[test]
     fn hotkey_hint_in_view() {
-        assert_eq!(core().view().hotkey_hint, "Alt+↓ avança · Alt+↑ volta · F9 edição");
+        assert_eq!(core().view().hotkey_hint, "Alt+↓ avança · Alt+↑ volta · F9 edição · F8 guia completo");
     }
 
     #[test]

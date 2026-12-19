@@ -88,3 +88,7 @@ li[data-step]:hover {
   color: var(--quest);
   font-weight: bold;
 }
+
+.completo > .rodape {
+  background: #141414;
+}

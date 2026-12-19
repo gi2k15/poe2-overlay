@@ -58,4 +58,5 @@ export interface FullGuide {
   acts: FullAct[];
   cursor: Cursor;
   character: string | null;
+  hotkeyHint: string;
 }

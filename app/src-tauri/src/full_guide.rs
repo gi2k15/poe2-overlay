@@ -11,6 +11,7 @@ pub struct FullGuide {
     pub acts: Vec<FullAct>,
     pub cursor: Cursor,
     pub character: Option<String>,
+    pub hotkey_hint: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -61,7 +62,7 @@ pub fn build_full_guide(route: &Route, areas: &Areas, cursor: Cursor, character:
                 .collect(),
         })
         .collect();
-    FullGuide { acts, cursor, character }
+    FullGuide { acts, cursor, character, hotkey_hint: String::new() }
 }
 
 #[cfg(test)]
