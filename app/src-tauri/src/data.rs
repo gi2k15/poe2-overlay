@@ -50,6 +50,11 @@ pub fn validate_pair(route_json: &str, areas_json: &str) -> Result<(Route, Areas
             }
         }
     }
+    // Rota antiga (passos `buff` em vez de `reward`): não entra no cache, senão uma build nova
+    // que abre antes do push do main regravaria a rota velha por cima da embutida.
+    if route.visits().iter().any(|(_, v)| v.steps.iter().any(|s| s.kind == "buff")) {
+        return Err("route.json no formato antigo (passos buff); use reward".to_string());
+    }
     Ok((route, areas))
 }
 
@@ -165,6 +170,11 @@ mod tests {
     #[test] fn validate_rejects_empty_acts() { let r = edited_route(|v| v["acts"] = serde_json::json!([])); assert!(validate_pair(&r, AREAS).is_err()); }
     #[test] fn validate_rejects_unknown_area() { let r = edited_route(|v| v["acts"][0]["zones"][1]["areaId"] = "G9_9".into()); let err = validate_pair(&r, AREAS).err().unwrap(); assert!(err.contains("G9_9"), "{err}"); }
     #[test] fn validate_rejects_unknown_alt_area() { let r = edited_route(|v| v["acts"][0]["zones"][1]["altAreaIds"] = serde_json::json!(["G9_8"])); let err = validate_pair(&r, AREAS).err().unwrap(); assert!(err.contains("G9_8"), "{err}"); }
+    #[test] fn validate_rejects_old_buff_step_format() {
+        let r = edited_route(|v| v["acts"][0]["zones"][0]["steps"][0]["kind"] = "buff".into());
+        let err = validate_pair(&r, AREAS).err().unwrap();
+        assert!(err.contains("buff"), "{err}");
+    }
     #[test] fn validate_rejects_oversize() { assert!(validate_pair(&" ".repeat(MAX_DATA_BYTES + 1), AREAS).is_err()); }
 
     #[test]

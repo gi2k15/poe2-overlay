@@ -186,7 +186,7 @@ impl AppCore {
     pub fn full_guide(&self) -> FullGuide {
         let mut g = build_full_guide(&self.route, &self.areas, self.tracker.cursor(), self.tracker.character(), self.tracker.done());
         g.hotkey_hint = format!(
-            "{} fecha · Clique conclui o passo · Shift+clique conclui até aqui",
+            "{} fecha · Clique alterna o passo · Shift+clique alterna até aqui",
             hotkey_label(&self.config.hotkeys.full_guide)
         );
         g
@@ -282,7 +282,7 @@ mod tests {
     #[test]
     fn full_guide_hint_uses_config_key() {
         let mut c = core();
-        assert_eq!(c.full_guide().hotkey_hint, "F8 fecha · Clique conclui o passo · Shift+clique conclui até aqui");
+        assert_eq!(c.full_guide().hotkey_hint, "F8 fecha · Clique alterna o passo · Shift+clique alterna até aqui");
         c.config.hotkeys.full_guide = "F7".into();
         assert!(c.full_guide().hotkey_hint.starts_with("F7 fecha"));
     }
