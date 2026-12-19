@@ -8,7 +8,17 @@ import type { FullGuide } from './types';
 async function start(): Promise<void> {
   const root = document.getElementById('completo');
   if (!root) return;
-  installFullRepaint(document, root);
+  const invalidate = installFullRepaint(document, root);
+  // Sem evento de ponteiro a janela transparente grande às vezes abre só com a barra de rolagem
+  // pintada (WebKit sem DMA-BUF). Enquanto visível, força um repaint total a cada 150ms.
+  let ticker: number | undefined;
+  const setTicker = (on: boolean) => {
+    if (on && ticker === undefined) ticker = window.setInterval(invalidate, 150);
+    if (!on && ticker !== undefined) {
+      window.clearInterval(ticker);
+      ticker = undefined;
+    }
+  };
 
   bindHeaderActions(root, {
     onStartMove: () => void getCurrentWindow().startDragging(),
@@ -53,12 +63,14 @@ async function start(): Promise<void> {
   await listen<boolean>('full-guide-visible', (e) => {
     visible = e.payload;
     applyFullVisible(document.body, visible);
+    setTicker(visible);
     if (visible) scrollToCurrent(root);
   });
   invoke<boolean>('get_full_visible')
     .then((v) => {
       visible ??= v;
       applyFullVisible(document.body, visible);
+      setTicker(visible);
       if (visible) scrollToCurrent(root);
     })
     .catch((e) => console.error(e));
