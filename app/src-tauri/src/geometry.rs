@@ -77,6 +77,12 @@ pub fn centered(width: u32, height: u32, monitor: Rect) -> Rect {
     Rect { x: to_i32(x), y: to_i32(y), width, height }
 }
 
+/// Canto superior direito do monitor.
+pub fn top_right(width: u32, height: u32, monitor: Rect, margin: u32) -> Rect {
+    let x = monitor.x as i64 + monitor.width as i64 - width as i64 - margin as i64;
+    Rect { x: to_i32(x), y: to_i32(monitor.y as i64 + margin as i64), width, height }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -114,6 +120,9 @@ mod tests {
         assert_eq!(keep_reachable(r(5, 5, 380, 520), &none), r(5, 5, 380, 520));
         keep_reachable(r(i32::MAX, i32::MIN, u32::MAX, 1), &l());
         moved(r(i32::MAX, 0, 380, 520), i32::MAX, i32::MIN, &l());
+    }
+    #[test] fn top_right_corner() {
+        assert_eq!(top_right(380, 520, r(1920, 0, 2560, 1440), 24), r(4076, 24, 380, 520));
     }
     #[test] fn centered_fits() {
         assert_eq!(centered(760, 860, r(1920, 0, 2560, 1440)), r(2820, 290, 760, 860));

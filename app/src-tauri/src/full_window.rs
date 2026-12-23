@@ -1,8 +1,7 @@
 //! Janela do guia completo (F11). Não gerenciada (ver unmanaged.rs), sem decoração e opaca (a janela grande transparente piscava no WebKitGTK); usa hide()/show() nativos; arrastar e redimensionar vêm da página.
 
 use crate::config::WindowGeometry;
-use crate::drag::{finish_drag, limits, FULL_GUIDE_MIN};
-use crate::geometry::{centered, for_opening, Rect};
+use crate::drag::{finish_drag, FULL_GUIDE_MIN};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
@@ -47,24 +46,7 @@ pub fn create_full_guide_window(app: &AppHandle, g: &WindowGeometry) -> tauri::R
         .build()?;
     #[cfg(target_os = "linux")]
     crate::unmanaged::make_unmanaged(&window)?;
-    // Mesma regra do overlay: com x e y salvos, a geometria está em pixels físicos; sem eles,
-    // largura/altura são lógicas. Sem gerenciador de janelas, quem centraliza é o app.
-    let rect = match (g.x, g.y, window.primary_monitor()?) {
-        (Some(x), Some(y), _) => {
-            Some(for_opening(Rect { x, y, width: g.width, height: g.height }, &limits(&window)?))
-        }
-        (_, _, Some(m)) => {
-            let px = |v: u32| (v as f64 * m.scale_factor()).round() as u32;
-            let (pos, size) = (m.position(), m.size());
-            let area = Rect { x: pos.x, y: pos.y, width: size.width, height: size.height };
-            Some(centered(px(g.width), px(g.height), area))
-        }
-        _ => None,
-    };
-    if let Some(r) = rect {
-        window.set_size(tauri::PhysicalSize::new(r.width, r.height))?;
-        window.set_position(tauri::PhysicalPosition::new(r.x, r.y))?;
-    }
+    crate::placement::place(&window, g)?;
     let hidden = window.clone();
     let handle = app.clone();
     window.on_window_event(move |event| {
@@ -112,6 +94,7 @@ pub fn toggle_full_guide(app: &AppHandle, can_show: bool) {
         ToggleAction::Ignore => return,
         ToggleAction::Show => {}
     }
+    crate::placement::reposition(app, FULL_GUIDE);
     SHOWN.store(true, Ordering::SeqCst);
     if let Err(e) = window.show() {
         eprintln!("guia completo: não foi possível mostrar: {e}");

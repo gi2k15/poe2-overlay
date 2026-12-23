@@ -40,7 +40,10 @@ impl ActiveDrag {
             DragKind::Move => moved(self.start, dx, dy, &self.limits),
             DragKind::Resize => resized(self.start, dx, dy, &self.limits),
         };
-        self.last = Some(rect);
+        // Um clique sem movimento não conta: gravaria a posição corrigida ao abrir por cima da salva.
+        if self.last.is_some() || (dx, dy) != (0, 0) {
+            self.last = Some(rect);
+        }
         rect
     }
 }
@@ -56,6 +59,10 @@ pub struct WindowDrag(Mutex<Option<ActiveDrag>>);
 
 fn lock(app: &AppHandle) -> MutexGuard<'_, Option<ActiveDrag>> {
     app.state::<WindowDrag>().inner().0.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+pub fn is_dragging(app: &AppHandle, label: &str) -> bool {
+    lock(app).as_ref().is_some_and(|d| d.label == label)
 }
 
 pub fn limits(window: &WebviewWindow) -> tauri::Result<Limits> {
@@ -170,8 +177,16 @@ mod tests {
         assert_eq!(take(&mut slot, "guide").unwrap().last, Some(want));
         assert!(slot.is_none());
     }
-    #[test] fn no_movement_saves_nothing() {
+    /// O clique simples manda `end(0, 0)`: não pode gravar a posição corrigida ao abrir por cima da salva.
+    #[test] fn click_without_movement_saves_nothing() {
         let mut slot = Some(drag(DragKind::Move, 1.0));
+        assert_eq!(slot.as_mut().unwrap().apply(0.0, 0.0), START);
         assert_eq!(take(&mut slot, "guide").unwrap().last, None);
+    }
+    #[test] fn returning_to_start_after_moving_is_saved() {
+        let mut d = drag(DragKind::Move, 1.0);
+        d.apply(10.0, 0.0);
+        d.apply(0.0, 0.0);
+        assert_eq!(d.last, Some(START));
     }
 }

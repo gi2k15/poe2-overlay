@@ -9,7 +9,7 @@
   - tem config, progresso por personagem e a janela guia conforme o mockup;
   - tem modo edição (opacidade, fonte, personagem, mover e redimensionar);
   - segue a rota de exemplo do Ato 1 (`data/`).
-- **Testes (23/12):** 198 em Rust (193 + 5 com o `Client.txt` real anonimizado), 87 em Vitest e 112 em pytest.
+- **Testes (23/12):** 200 em Rust (195 + 5 com o `Client.txt` real anonimizado), 87 em Vitest e 112 em pytest.
 
 **Decisões:**
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
@@ -21,7 +21,7 @@
 **Janelas (Fase 6, parte 1, 23/12):** overlay e guia completo são X11 `override-redirect` (`unmanaged.rs`): ficam por cima do jogo **sem regra no KWin** nem em outro desktop. Testado só no KDE; nos demais com XWayland é experimental; jogo como cliente Wayland nativo não é suportado. Consequências:
 - O gerenciador não move nem dá teclado a essas janelas. Mover e redimensionar são do app (`drag.ts` mede o ponteiro; `drag.rs` + `geometry.rs` calculam, aplicam e gravam **ao soltar**; é o único caminho de gravação). Controles só com mouse: nada de `<select>`, campo de texto ou `startDragging`.
 - `make_unmanaged` declara a janela "decorada" de propósito: sem isso o tao/Tauri captura o clique a 5 px da borda e a alça morre.
-- Ao abrir, a posição é corrigida para caber na tela, sem regravar o config. O `focus.rs` roda sempre e reergue as janelas quando o jogo ganha foco.
+- `placement.rs` corrige a posição ao abrir, ao entrar na edição, no F11 e quando o jogo ganha foco (monitor desligado), sem regravar o config. O `focus.rs` roda sempre e reergue as janelas quando o jogo ganha foco.
 - As regras antigas `[poe2overlay-keep-above]` e `[poe2overlay-full-guide]` podem ser apagadas. No KWin 6.8, tirar de `Order` não desativa; use `Enabled=false` no grupo ou apague o grupo.
 
 **Estado atual:** todo o código está pronto, revisado e na `main`. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho. Outro achado do teste: com a janela transparente e o WebKit sem DMA-BUF, um repaint parcial (hover de slider/select, caret) apaga o resto da janela. `app/src/repaint.ts` força um repaint total no mesmo quadro de cada evento de ponteiro, foco ou input (camada `#repaint-layer`), e o caret do campo de fonte fica invisível.

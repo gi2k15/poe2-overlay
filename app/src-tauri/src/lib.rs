@@ -11,6 +11,7 @@ mod geometry;
 mod hotkeys;
 pub mod log;
 mod paths;
+mod placement;
 pub mod route;
 pub mod state;
 mod storage;
@@ -33,7 +34,6 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
-const MARGIN: f64 = 24.0;
 const GUIDE: &str = "guide";
 pub(crate) const GUIDE_TITLE: &str = "poe2-overlay";
 
@@ -115,6 +115,10 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
             Effect::SetEditMode(on) => set_edit_mode(app, on),
             Effect::ToggleFullGuide { can_show } => full_window::toggle_full_guide(app, can_show),
             Effect::RaiseWindows => {
+                placement::reposition(app, GUIDE);
+                if full_window::is_shown() {
+                    placement::reposition(app, FULL_GUIDE);
+                }
                 #[cfg(target_os = "linux")]
                 unmanaged::raise_windows(app);
             }
@@ -164,7 +168,9 @@ fn set_edit_mode(app: &AppHandle, on: bool) {
     // Entrar/sair da edição muda a visibilidade efetiva quando o jogo não está em foco.
     let _ = app.emit_to(GUIDE, "visible", effective);
     sync_exit_key(app);
-    if !on {
+    if on {
+        placement::reposition(app, GUIDE);
+    } else {
         // Sair no meio de um arraste (Esc, F10): encerra e grava a última posição.
         drag::finish_drag(app, GUIDE);
     }
@@ -298,36 +304,7 @@ fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<(
     #[cfg(target_os = "linux")]
     unmanaged::make_unmanaged(&window)?;
 
-    // Regra: com posição salva (x e y), a geometria foi gravada em pixels físicos (ver
-    // drag.rs) e só é corrigida para caber na tela. Sem posição salva, largura/altura são o padrão
-    // em pixels lógicos e são convertidas pelo scale do monitor atual.
-    // Monitor principal (o atual pode ser o secundário em +0+0 antes do show).
-    let monitor = match window.primary_monitor()? {
-        Some(m) => Some(m),
-        None => window.current_monitor()?,
-    };
-    let scale = monitor.as_ref().map_or(1.0, |m| m.scale_factor());
-    match (g.x, g.y) {
-        (Some(x), Some(y)) => {
-            let saved = geometry::Rect { x, y, width: g.width, height: g.height };
-            // Corrige só a abertura (monitor desligado, por exemplo); o config não é regravado.
-            let r = geometry::for_opening(saved, &drag::limits(&window)?);
-            window.set_size(tauri::PhysicalSize::new(r.width, r.height))?;
-            window.set_position(tauri::PhysicalPosition::new(r.x, r.y))?;
-        }
-        _ => {
-            let w = (g.width as f64 * scale).round();
-            let h = (g.height as f64 * scale).round();
-            window.set_size(tauri::PhysicalSize::new(w as u32, h as u32))?;
-            if let Some(monitor) = monitor {
-                let pos = monitor.position();
-                let size = monitor.size();
-                let x = pos.x as f64 + size.width as f64 - w - MARGIN * scale;
-                let y = pos.y as f64 + MARGIN * scale;
-                window.set_position(tauri::PhysicalPosition::new(x as i32, y as i32))?;
-            }
-        }
-    }
+    placement::place(&window, g)?;
     // No GTK, set_ignore_cursor_events precisa da janela já realizada (show antes).
     window.show()?;
     window.set_ignore_cursor_events(true)?;
