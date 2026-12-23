@@ -14,6 +14,12 @@ pub enum HotkeyAction {
     ToggleFullGuide,
     /// Mudança de foco: `true` quando o jogo (ou o próprio app) é a janela ativa. Vem do poller, não de atalho.
     GameActive(bool),
+    /// Guia completo pelo menu da bandeja: abre mesmo sem o jogo em foco.
+    TrayFullGuide,
+    /// Menu da bandeja: abre o `config.toml` no editor padrão.
+    OpenConfig,
+    /// Menu da bandeja: salva a geometria e encerra o app.
+    Quit,
 }
 
 /// Tecla que sai do modo edição; registrada só enquanto o modo estiver ativo.
@@ -55,6 +61,21 @@ pub fn bindings(cfg: &HotkeysConfig) -> (Vec<(Shortcut, HotkeyAction)>, Vec<Stri
         out.push((shortcut, action));
     }
     (out, warnings)
+}
+
+/// Tecla que vale de fato para a ação, já legível: a do config ou, se ela for inválida, a padrão.
+/// `None` se a ação ficou sem atalho (tecla repetida) ou não tem um.
+pub fn effective_key(cfg: &HotkeysConfig, list: &[(Shortcut, HotkeyAction)], action: HotkeyAction) -> Option<String> {
+    let def = HotkeysConfig::default();
+    let (configured, default) = match action {
+        HotkeyAction::ToggleVisible => (&cfg.toggle_visible, &def.toggle_visible),
+        HotkeyAction::ToggleFullGuide => (&cfg.full_guide, &def.full_guide),
+        HotkeyAction::ToggleEdit => (&cfg.edit_mode, &def.edit_mode),
+        _ => return None,
+    };
+    let (active, _) = list.iter().find(|(_, a)| *a == action)?;
+    let key = if configured.parse::<Shortcut>().is_ok_and(|s| s == *active) { configured } else { default };
+    Some(hotkey_label(key))
 }
 
 /// Rótulo legível: troca os nomes das setas pelos símbolos.
@@ -112,6 +133,19 @@ mod tests {
         assert_eq!((b.len(), w.len()), (5, 1));
         assert!(b.iter().any(|(s, a)| *a == HotkeyAction::ToggleEdit && *s == "F8".parse().unwrap()));
         assert!(!b.iter().any(|(_, a)| *a == HotkeyAction::ToggleFullGuide));
+    }
+
+    #[test]
+    fn effective_key_follows_bindings() {
+        let mut h = HotkeysConfig::default();
+        h.edit_mode = "Alt+ArrowUp+???".into(); // inválido: vale o padrão
+        h.toggle_visible = "Ctrl+ArrowLeft".into();
+        h.full_guide = "Ctrl+ArrowLeft".into(); // repetido: sem atalho
+        let (b, _) = bindings(&h);
+        assert_eq!(effective_key(&h, &b, HotkeyAction::ToggleEdit).as_deref(), Some("F9"));
+        assert_eq!(effective_key(&h, &b, HotkeyAction::ToggleVisible).as_deref(), Some("Ctrl+←"));
+        assert_eq!(effective_key(&h, &b, HotkeyAction::ToggleFullGuide), None);
+        assert_eq!(effective_key(&h, &b, HotkeyAction::Quit), None);
     }
 
     #[test]

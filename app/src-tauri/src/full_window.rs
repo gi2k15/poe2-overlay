@@ -92,6 +92,13 @@ pub fn hide_full_guide(app: &AppHandle) {
     }
 }
 
+/// Ao encerrar o app: salva a geometria se a janela estiver visível.
+pub fn save_on_quit(app: &AppHandle) {
+    if SHOWN.load(Ordering::SeqCst) {
+        hide_full_guide(app);
+    }
+}
+
 /// Roda na thread de ações (via `run_effects`), nunca no handler do atalho.
 pub fn toggle_full_guide(app: &AppHandle, can_show: bool) {
     let Some(window) = app.get_webview_window(FULL_GUIDE) else {

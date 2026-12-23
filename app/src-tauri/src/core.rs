@@ -18,6 +18,8 @@ pub enum Effect {
     ToggleVisible,
     EmitAppearance,
     ToggleFullGuide { can_show: bool },
+    OpenConfig,
+    Quit,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -123,6 +125,12 @@ impl AppCore {
                 vec![Effect::ToggleVisible]
             }
             HotkeyAction::GameActive(_) => vec![],
+            // Clicar na bandeja pode tirar o foco do jogo; por isso não exige `game_active`.
+            HotkeyAction::TrayFullGuide => vec![Effect::ToggleFullGuide { can_show: true }],
+            HotkeyAction::OpenConfig => vec![Effect::OpenConfig],
+            // Sair do modo edição salva a geometria do overlay.
+            HotkeyAction::Quit if self.edit_mode => vec![Effect::SetEditMode(false), Effect::Quit],
+            HotkeyAction::Quit => vec![Effect::Quit],
             // Até existir a janela do mapa.
             HotkeyAction::NextLayout => vec![],
         }
@@ -267,6 +275,19 @@ mod tests {
         c.config.only_when_game_focused = false;
         assert_eq!(c.on_action(HotkeyAction::ToggleFullGuide), vec![Effect::ToggleFullGuide { can_show: true }]);
         assert!(c.visible); assert!(!c.edit_mode);
+    }
+
+    #[test] fn tray_full_guide_opens_without_game_focus() {
+        let mut c = core();
+        leave_game(&mut c);
+        assert_eq!(c.on_action(HotkeyAction::TrayFullGuide), vec![Effect::ToggleFullGuide { can_show: true }]);
+    }
+
+    #[test] fn quit_leaves_edit_mode_first() {
+        let mut c = core();
+        assert_eq!(c.on_action(HotkeyAction::Quit), vec![Effect::Quit]);
+        c.edit_mode = true;
+        assert_eq!(c.on_action(HotkeyAction::Quit), vec![Effect::SetEditMode(false), Effect::Quit]);
     }
 
     #[test] fn toggle_step_marks_and_saves() {

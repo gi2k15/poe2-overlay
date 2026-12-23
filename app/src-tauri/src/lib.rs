@@ -12,6 +12,7 @@ mod paths;
 pub mod route;
 pub mod state;
 mod storage;
+mod tray;
 mod watcher;
 
 use crate::config::{load_config, save_config};
@@ -109,8 +110,38 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
             }
             Effect::SetEditMode(on) => set_edit_mode(app, on),
             Effect::ToggleFullGuide { can_show } => full_window::toggle_full_guide(app, can_show),
+            Effect::OpenConfig => open_config(app),
+            Effect::Quit => {
+                full_window::save_on_quit(app);
+                app.exit(0);
+            }
         }
     }
+}
+
+/// Abre o `config.toml` no editor padrão, numa thread própria (o `xdg-open` pode demorar a voltar).
+fn open_config(app: &AppHandle) {
+    let path = config_path();
+    if !path.exists() {
+        run_effects(app, vec![Effect::SaveConfig]);
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        // Variáveis que o `main.rs` define só para o overlay; o editor não deve herdá-las.
+        let result = std::process::Command::new("xdg-open")
+            .arg(&path)
+            .env_remove("GDK_BACKEND")
+            .env_remove("WEBKIT_DISABLE_DMABUF_RENDERER")
+            .status();
+        let error = match result {
+            Ok(status) if status.success() => return,
+            Ok(status) => status.to_string(),
+            Err(e) => e.to_string(),
+        };
+        let effects = lock_core(&app)
+            .add_warning(format!("Não foi possível abrir {}: {error}", path.display()));
+        run_effects(&app, effects);
+    });
 }
 
 fn set_edit_mode(app: &AppHandle, on: bool) {
@@ -177,7 +208,7 @@ fn sync_exit_key(app: &AppHandle) {
     });
 }
 
-/// Chamado pelos handlers de atalho: só enfileira, nunca bloqueia (ver `Dispatcher`).
+/// Chamado pelos handlers de atalho e do menu da bandeja: só enfileira, nunca bloqueia (ver `Dispatcher`).
 fn dispatch(app: &AppHandle, action: HotkeyAction) {
     let tx = app.state::<Dispatcher>();
     let tx = tx.0.lock().unwrap_or_else(|e| e.into_inner());
@@ -356,7 +387,10 @@ pub fn run() {
             app.manage(Mutex::new(core));
             create_window(&handle, &guide)?;
             create_full_guide_window(&handle, &full)?;
-            register_hotkeys(&handle, list, Vec::new());
+            // Sem bandeja (biblioteca ausente, por exemplo) o app segue funcionando pelos atalhos.
+            let hotkeys_config = lock_core(&handle).config.hotkeys.clone();
+            let tray_warning = tray::create_tray(&handle, &hotkeys_config, &list).err();
+            register_hotkeys(&handle, list, tray_warning.into_iter().collect());
             #[cfg(target_os = "linux")]
             if lock_core(&handle).config.only_when_game_focused {
                 let h = handle.clone();
