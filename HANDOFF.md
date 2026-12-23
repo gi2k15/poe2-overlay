@@ -38,6 +38,8 @@
 
 **Ícone na bandeja (23/12):** `tray.rs` (Tauri `tray-icon`; requer `libayatana-appindicator`, e sem ela o app abre com aviso). Menu: overlay (F10), guia completo (abre mesmo sem o jogo em foco), modo edição (F9), abrir `config.toml` e Sair (salva a geometria). O menu só enfileira no `Dispatcher`. Conferido via D-Bus: guia, edição, config e Sair. O Tauri não emite clique no ícone no Linux. O ícone ainda é o padrão do Tauri (`app/src-tauri/icons/`).
 
+**Fase 6 em design (23/12):** pública, para qualquer desktop Linux (só XWayland, o padrão do Proton). Caminho escolhido: janela X11 `override-redirect` própria (dispensa a regra do KWin); depois, a parte de distribuição (download, instalação, instruções, revisão do conteúdo de terceiros). Protótipo descartável na branch local `spike/override-redirect`. No KDE passou (por cima do jogo, clique atravessa, atalhos, F11, some fora do jogo); no modo edição só os sliders funcionam: arrastar, redimensionar e digitar terão de ser feitos pelo app. **Falta testar em GNOME e Hyprland** (nesta máquina): na branch do protótipo, `env POE2_SPIKE_OR=1 pnpm --dir app tauri dev`, abrir o PoE2 e conferir por cima do jogo (também após Alt+Tab e troca de zona), clique atravessa, Alt+↓/↑, F10, F11 (abre, clica, rola), some fora do jogo, piscadas. Depois do teste: escrever o design.
+
 **Próximos passos:**
 0. **Bruno testa no jogo (reiniciar o app antes):** F11 com outro app em foco (não deve abrir), F11 com o jogo (foco, repaint, F11 repetido, Alt+Tab), Shift+clique entre atos, progresso antigo abrindo no mesmo passo, legenda na base com poucos passos nas duas janelas.
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
