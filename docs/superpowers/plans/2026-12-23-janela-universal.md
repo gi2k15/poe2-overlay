@@ -43,7 +43,7 @@
 
 ---
 
-### Tarefa 1: teste no KDE sem as regras do KWin (Bruno, com o jogo)
+### Task 1: teste no KDE sem as regras do KWin (Bruno, com o jogo)
 
 A abordagem depende deste resultado: no teste de 23/12 as duas regras estavam ativas. Nenhum código é escrito antes dele.
 
@@ -58,7 +58,7 @@ A abordagem depende deste resultado: no teste de 23/12 as duas regras estavam at
 
 ---
 
-### Tarefa 2: modo edição só com o mouse
+### Task 2: modo edição só com o mouse
 
 **Arquivos:** `app/src/edit.ts`, `app/src/styles.css`; testes em `app/src/edit.test.ts`.
 
@@ -111,7 +111,7 @@ test('nenhum controle pede teclado ou popup nativo', () => {
 
 ---
 
-### Tarefa 3: mover e redimensionar pelo app
+### Task 3: mover e redimensionar pelo app
 
 **Arquivos:** criar `geometry.rs`, `drag.rs`, `app/src/drag.ts`, `app/src/drag.test.ts`; alterar `lib.rs`, `full_window.rs`, `capabilities/*.json`, `edit.ts`, `main.ts`, `full.ts`, `full-guide.ts`, `full.css` e os testes afetados.
 
@@ -225,7 +225,7 @@ test('begin rejeitado não envia update nem end, e o próximo arraste funciona')
 
 ---
 
-### Tarefa 4: janelas não gerenciadas, reerguidas quando o jogo ganha foco
+### Task 4: janelas não gerenciadas, reerguidas quando o jogo ganha foco
 
 **Arquivos:** criar `unmanaged.rs`; alterar `Cargo.toml` (`gtk = "0.19"` na seção Linux), `lib.rs`, `full_window.rs`, `core.rs`.
 
@@ -283,7 +283,7 @@ pub fn raise_windows(app: &AppHandle);
 
 ---
 
-### Tarefa 5: teste final no KDE e documentação
+### Task 5: teste final no KDE e documentação
 
 - [ ] **Passo 1:** com o "sim" do Bruno, desativar de novo as duas regras (Tarefa 1, Passos 2 e 3).
 - [ ] **Passo 2: Bruno testa com o jogo:**
