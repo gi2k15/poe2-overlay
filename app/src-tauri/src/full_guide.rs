@@ -1,4 +1,4 @@
-//! Payload do guia completo (janela F8): a rota inteira agrupada por ato.
+//! Payload do guia completo (janela F11): a rota inteira agrupada por ato.
 
 use crate::route::{Areas, Route};
 use crate::state::{step_keys, Cursor, StepKey, StepView};

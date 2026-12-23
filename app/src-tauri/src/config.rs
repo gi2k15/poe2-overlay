@@ -78,7 +78,7 @@ impl Default for HotkeysConfig {
             next_layout: "Alt+ArrowRight".into(),
             edit_mode: "F9".into(),
             toggle_visible: "F10".into(),
-            full_guide: "F8".into(),
+            full_guide: "F11".into(),
         }
     }
 }
@@ -160,7 +160,7 @@ mod tests {
         assert_eq!(c.hotkeys.next_layout, "Alt+ArrowRight");
         assert_eq!(c.hotkeys.edit_mode, "F9");
         assert_eq!(c.hotkeys.toggle_visible, "F10");
-        assert_eq!(c.hotkeys.full_guide, "F8");
+        assert_eq!(c.hotkeys.full_guide, "F11");
         assert!(c.log_path.is_none());
         assert!(c.guide.x.is_none());
         assert!(c.auto_update_data);
@@ -206,7 +206,7 @@ mod tests {
     #[test]
     fn old_config_without_full_guide_gets_f8() {
         let c: Config = toml::from_str("[hotkeys]\nstep_next = \"Alt+J\"\n").unwrap();
-        assert_eq!((c.hotkeys.step_next.as_str(), c.hotkeys.full_guide.as_str()), ("Alt+J", "F8"));
+        assert_eq!((c.hotkeys.step_next.as_str(), c.hotkeys.full_guide.as_str()), ("Alt+J", "F11"));
     }
 
     #[test]

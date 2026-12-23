@@ -4,7 +4,7 @@ import { bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guid
 import type { FullGuide } from './types';
 
 const base: FullGuide = {
-  hotkeyHint: 'F8 fecha · Clique alterna o passo · Shift+clique alterna até aqui',
+  hotkeyHint: 'F11 fecha · Clique alterna o passo · Shift+clique alterna até aqui',
   acts: [
     {
       act: 1,
@@ -168,7 +168,7 @@ test('scrollToCurrent centraliza o passo atual', () => {
 test('botão fechar no cabeçalho, só com textContent', () => {
   render();
   const b = root.querySelector<HTMLButtonElement>('.cab button.fechar')!;
-  expect([b.textContent, b.title, b.type]).toEqual(['✕', 'Fechar (F8)', 'button']);
+  expect([b.textContent, b.title, b.type]).toEqual(['✕', 'Fechar', 'button']);
 });
 test('arrastar e fechar por delegação sobrevivem a re-render sem duplicar', () => {
   const onStartMove = vi.fn();
@@ -195,7 +195,7 @@ test('recompensa no guia completo', () => {
 test('legenda fixa no fim, também sem atos', () => {
   render();
   expect(root.lastElementChild!.className).toBe('rodape');
-  expect(root.lastElementChild!.textContent).toBe('F8 fecha · Clique alterna o passo · Shift+clique alterna até aqui');
+  expect(root.lastElementChild!.textContent).toBe('F11 fecha · Clique alterna o passo · Shift+clique alterna até aqui');
   render({ acts: [] });
   expect(root.lastElementChild!.className).toBe('rodape');
 });

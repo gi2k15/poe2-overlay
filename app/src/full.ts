@@ -12,7 +12,7 @@ async function start(): Promise<void> {
 
   bindHeaderActions(root, {
     onStartMove: () => void getCurrentWindow().startDragging(),
-    // O Rust oculta e grava a geometria (mesmo caminho do F8).
+    // O Rust oculta e grava a geometria (mesmo caminho do F11).
     onClose: () => void invoke('hide_full_guide').catch((e) => console.error(e)),
   });
   document.getElementById('alca')?.addEventListener('mousedown', (e) => {

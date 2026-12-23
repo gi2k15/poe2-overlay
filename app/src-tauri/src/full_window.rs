@@ -1,4 +1,4 @@
-//! Janela do guia completo (F8). Título próprio, para a regra do KWin do overlay não casar com ela.
+//! Janela do guia completo (F11). Título próprio, para a regra do KWin do overlay não casar com ela.
 //! Sem decoração e opaca (a janela grande transparente piscava no WebKitGTK); usa hide()/show() nativos; arrastar e redimensionar vêm da página.
 
 use crate::config::WindowGeometry;
@@ -9,10 +9,10 @@ pub const FULL_GUIDE: &str = "full-guide";
 pub const FULL_GUIDE_TITLE: &str = "Guia completo — poe2-overlay";
 
 /// Estado de visibilidade controlado por nós: `is_visible()` do tao devolve `true` para a janela
-/// recém-criada e oculta, e o primeiro F8 ocultava em vez de mostrar.
+/// recém-criada e oculta, e o primeiro F11 ocultava em vez de mostrar.
 static SHOWN: AtomicBool = AtomicBool::new(false);
 
-/// Decide o que o F8 faz: visível e não minimizada oculta (com qualquer foco); oculta ou minimizada
+/// Decide o que o F11 faz: visível e não minimizada oculta (com qualquer foco); oculta ou minimizada
 /// mostra só com o jogo ativo (`can_show`); senão ignora.
 #[derive(Debug, PartialEq)]
 enum ToggleAction {
@@ -25,7 +25,7 @@ fn decide_toggle(shown: bool, minimized: bool, can_show: bool) -> ToggleAction {
     if shown && !minimized { ToggleAction::Hide } else if can_show { ToggleAction::Show } else { ToggleAction::Ignore }
 }
 
-/// Cria a janela oculta e opaca; o F8 a mostra.
+/// Cria a janela oculta e opaca; o F11 a mostra.
 pub fn create_full_guide_window(app: &AppHandle, g: &WindowGeometry) -> tauri::Result<()> {
     let window = WebviewWindowBuilder::new(app, FULL_GUIDE, WebviewUrl::App("full.html".into()))
         .title(FULL_GUIDE_TITLE)
@@ -105,7 +105,7 @@ pub fn toggle_full_guide(app: &AppHandle, can_show: bool) {
         eprintln!("guia completo: janela {FULL_GUIDE} não existe");
         return;
     };
-    // A regra do KWin mantém a janela por cima do jogo; visível e não minimizada, F8 sempre oculta.
+    // A regra do KWin mantém a janela por cima do jogo; visível e não minimizada, F11 sempre oculta.
     match decide_toggle(SHOWN.load(Ordering::SeqCst), window.is_minimized().unwrap_or(false), can_show) {
         ToggleAction::Hide => {
             hide_full_guide(app);

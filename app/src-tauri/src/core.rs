@@ -303,7 +303,7 @@ mod tests {
     #[test]
     fn full_guide_hint_uses_config_key() {
         let mut c = core();
-        assert_eq!(c.full_guide().hotkey_hint, "F8 fecha · Clique alterna o passo · Shift+clique alterna até aqui");
+        assert_eq!(c.full_guide().hotkey_hint, "F11 fecha · Clique alterna o passo · Shift+clique alterna até aqui");
         c.config.hotkeys.full_guide = "F7".into();
         assert!(c.full_guide().hotkey_hint.starts_with("F7 fecha"));
     }
@@ -408,7 +408,7 @@ mod tests {
 
     #[test]
     fn hotkey_hint_in_view() {
-        assert_eq!(core().view().hotkey_hint, "Alt+↓ avança · Alt+↑ volta · F9 edição · F8 guia completo");
+        assert_eq!(core().view().hotkey_hint, "Alt+↓ avança · Alt+↑ volta · F9 edição · F11 guia completo");
     }
 
     #[test]

@@ -122,16 +122,16 @@ mod tests {
     #[test]
     fn full_guide_default_is_f8() {
         let (b, _) = bindings(&HotkeysConfig::default());
-        assert!(b.iter().any(|(s, a)| *a == HotkeyAction::ToggleFullGuide && *s == "F8".parse().unwrap()));
+        assert!(b.iter().any(|(s, a)| *a == HotkeyAction::ToggleFullGuide && *s == "F11".parse().unwrap()));
     }
 
     #[test]
     fn full_guide_conflict_drops_full_guide() {
         let mut h = HotkeysConfig::default();
-        h.edit_mode = "F8".into();
+        h.edit_mode = "F11".into();
         let (b, w) = bindings(&h);
         assert_eq!((b.len(), w.len()), (5, 1));
-        assert!(b.iter().any(|(s, a)| *a == HotkeyAction::ToggleEdit && *s == "F8".parse().unwrap()));
+        assert!(b.iter().any(|(s, a)| *a == HotkeyAction::ToggleEdit && *s == "F11".parse().unwrap()));
         assert!(!b.iter().any(|(_, a)| *a == HotkeyAction::ToggleFullGuide));
     }
 

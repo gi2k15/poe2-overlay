@@ -26,7 +26,7 @@ export function renderFullGuide(
   const cab = el('div', 'cab');
   const fechar = el('button', 'fechar', '✕');
   fechar.type = 'button';
-  fechar.title = 'Fechar (F8)';
+  fechar.title = 'Fechar';
   cab.append(el('span', 'zona', 'Guia completo'), el('span', 'ato', guide.character ?? 'sem personagem'), fechar);
   nodes.push(cab);
 
