@@ -47,12 +47,12 @@
 
 A abordagem depende deste resultado: no teste de 23/12 as duas regras estavam ativas. Nenhum código é escrito antes dele.
 
-- [ ] **Passo 1: preparar o protótipo.** `git worktree add ../poe2-overlay-spike spike/override-redirect`, depois `pnpm --dir ../poe2-overlay-spike/app install` e `pnpm tauri build --debug --no-bundle` na pasta `app` dele. Compilar do mesmo jeito a `main`, para o controle.
-- [ ] **Passo 2: confirmar com o Bruno e fazer o backup.** Copiar `~/.config/kwinrulesrc` para `~/.config/kwinrulesrc.bak-janela-universal` e mostrar o valor atual de `[General] Order`. **Só seguir com o "sim" dele.**
-- [ ] **Passo 3: desativar as regras.** Tirar `poe2overlay-keep-above` e `poe2overlay-full-guide` de `[General] Order` com `kwriteconfig6`; os grupos ficam no arquivo e as outras regras não mudam. Depois: `qdbus6 org.kde.KWin /KWin reconfigure`.
-- [ ] **Passo 4: controle.** Bruno abre o app da `main` com o jogo em foco. Esperado: o jogo **cobre** o overlay. Se não cobrir, as regras ainda valem e o teste não prova nada: parar e investigar.
-- [ ] **Passo 5: teste.** Bruno fecha o da `main` e abre o protótipo com `POE2_SPIKE_OR=1`. Conferir: por cima do jogo; idem após Alt+Tab e após trocar de zona; clique atravessa; F11 abre, clica e rola; overlay some fora do jogo.
-- [ ] **Passo 6: restaurar.** Regravar o `Order` original, `reconfigure`, remover a worktree e anotar o resultado em "Fatos" da spec. Commit: `docs: resultado do teste sem as regras do KWin`.
+- [x] **Passo 1: preparar o protótipo.** `git worktree add ../poe2-overlay-spike spike/override-redirect`, depois `pnpm --dir ../poe2-overlay-spike/app install` e `pnpm tauri build --debug --no-bundle` na pasta `app` dele. Compilar do mesmo jeito a `main`, para o controle.
+- [x] **Passo 2: confirmar com o Bruno e fazer o backup.** Copiar `~/.config/kwinrulesrc` para `~/.config/kwinrulesrc.bak-janela-universal` e mostrar o valor atual de `[General] Order`. **Só seguir com o "sim" dele.**
+- [x] **Passo 3: desativar as regras.** `kwriteconfig6 --file kwinrulesrc --group <regra> --key Enabled --type bool false` nas duas, depois `qdbus6 org.kde.KWin /KWin reconfigure`. Tirar o nome de `[General] Order` **não** desativa: o KWin 6.8 recoloca na lista todo grupo do arquivo.
+- [x] **Passo 4: controle.** Bruno abre o app da `main` com o jogo em foco. Esperado: o jogo **cobre** o overlay. Se não cobrir, as regras ainda valem e o teste não prova nada: parar e investigar.
+- [x] **Passo 5: teste.** Bruno fecha o da `main` e abre o protótipo com `POE2_SPIKE_OR=1`. Conferir: por cima do jogo; idem após Alt+Tab e após trocar de zona; clique atravessa; F11 abre, clica e rola; overlay some fora do jogo.
+- [x] **Passo 6: restaurar.** Regravar o `Order` original, `reconfigure`, remover a worktree e anotar o resultado em "Fatos" da spec. Commit: `docs: resultado do teste sem as regras do KWin`.
 
 **Se o Passo 5 falhar:** parar aqui, restaurar as regras e voltar à spec com o Bruno.
 
