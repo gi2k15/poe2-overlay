@@ -1,6 +1,6 @@
 # Janela universal: overlay por cima do jogo sem depender do desktop (Fase 6, parte 1)
 
-Data: 2026-12-23 · Fase 6 do [design do overlay](2026-12-16-overlay-campanha-design.md) · **Status: aguardando aprovação do Bruno**
+Data: 2026-12-23 · Fase 6 do [design do overlay](2026-12-16-overlay-campanha-design.md) · **Status: aprovado pelo Bruno em 23/12**
 
 ## Por quê
 
