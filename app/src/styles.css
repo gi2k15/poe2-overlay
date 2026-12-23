@@ -57,11 +57,18 @@ li.opc { font-style: italic; color: var(--opcional); }
   cursor: move; user-select: none;
 }
 .barra input[type=range] { width: 90px; }
-.barra input[type=number] { width: 52px; }
+.barra button {
+  min-width: 22px; min-height: 22px; padding: 0 6px; background: #2b2b2b; color: #fff;
+  border: 1px solid #ffffff33; border-radius: 3px; font: inherit; cursor: pointer;
+}
+.barra button:disabled { opacity: 0.4; cursor: default; }
+.barra button[aria-pressed="true"] { border-color: var(--quest); cursor: default; }
+.fonte { display: flex; align-items: center; gap: 5px; }
+.fonte-valor { min-width: 16px; text-align: center; }
+.personagens { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; max-height: 84px; overflow-y: auto; cursor: default; }
+.barra .personagem { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .alca { position: fixed; right: 0; bottom: 0; width: 12px; height: 12px; background: var(--quest); cursor: se-resize; z-index: 3; }
 
 /* Camada de repaint total (ver repaint.ts). Os alfas diferem em 8 bits (1/255 e 3/255). */
 #repaint-layer { position: fixed; inset: 0; pointer-events: none; z-index: -1; background: rgba(0, 0, 0, 0.004); }
 #repaint-layer[data-tick="1"] { background: rgba(0, 0, 0, 0.012); }
-/* O caret piscando repinta uma região pequena sem evento de DOM. */
-.barra input { caret-color: transparent; }

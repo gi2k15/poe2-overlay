@@ -41,33 +41,48 @@ test('opacidade chama o callback', () => {
   expect(cb.onAppearance).toHaveBeenCalledWith({ opacity: 0.5, fontSize: 14 });
 });
 
-test('fonte chama o callback', () => {
+const q = (sel: string) => root.querySelector<HTMLButtonElement>(sel)!;
+
+test('botões da fonte respeitam 10..24 e acumulam cliques', () => {
   setEditMode(root, true, s, cb);
-  const n = root.querySelector<HTMLInputElement>('input[type=number]')!;
-  expect(n.min).toBe('10');
-  expect(n.max).toBe('24');
-  n.value = '16';
-  n.dispatchEvent(new Event('input', { bubbles: true }));
-  expect(cb.onAppearance).toHaveBeenCalledWith({ opacity: 0.82, fontSize: 16 });
+  q('.fonte-mais').click();
+  q('.fonte-mais').click();
+  expect(cb.onAppearance).toHaveBeenLastCalledWith({ opacity: 0.82, fontSize: 16 });
+  expect(q('.fonte-valor').textContent).toBe('16');
+  setEditMode(root, true, { ...s, appearance: { ...s.appearance, fontSize: 24 } }, cb);
+  expect(q('.fonte-mais').disabled).toBe(true);
+  setEditMode(root, true, { ...s, appearance: { ...s.appearance, fontSize: 10 } }, cb);
+  expect(q('.fonte-menos').disabled).toBe(true);
 });
 
-test('seletor de personagem', () => {
+test('chegar ao limite desabilita o botão e voltar o reabilita', () => {
+  setEditMode(root, true, { ...s, appearance: { ...s.appearance, fontSize: 23 } }, cb);
+  q('.fonte-mais').click();
+  expect(q('.fonte-mais').disabled).toBe(true);
+  q('.fonte-menos').click();
+  expect(q('.fonte-mais').disabled).toBe(false);
+  expect(cb.onAppearance).toHaveBeenLastCalledWith({ opacity: 0.82, fontSize: 23 });
+});
+
+test('personagens são botões; o atual fica marcado e não dispara', () => {
   setEditMode(root, true, s, cb);
-  const sel = root.querySelector<HTMLSelectElement>('select')!;
-  expect([...sel.options].map((o) => o.value)).toEqual(['A', 'B']);
-  expect(sel.value).toBe('A');
-  sel.value = 'B';
-  sel.dispatchEvent(new Event('change', { bubbles: true }));
+  const b = [...root.querySelectorAll<HTMLButtonElement>('.personagens .personagem')];
+  expect(b.map((x) => [x.textContent, x.getAttribute('aria-pressed')])).toEqual([['A', 'true'], ['B', 'false']]);
+  b[0].click();
+  expect(cb.onSelectCharacter).not.toHaveBeenCalled();
+  b[1].click();
   expect(cb.onSelectCharacter).toHaveBeenCalledWith('B');
 });
 
-test('personagem anônimo mostra opção desabilitada', () => {
+test('sem personagem atual mostra o aviso', () => {
   setEditMode(root, true, { ...s, current: null }, cb);
-  const sel = root.querySelector<HTMLSelectElement>('select')!;
-  const o = sel.options[0];
-  expect(o.textContent).toBe('(sem personagem)');
-  expect(o.disabled).toBe(true);
-  expect(sel.selectedIndex).toBe(0);
+  expect(root.querySelector('.personagens')!.textContent).toContain('(sem personagem)');
+  expect(root.querySelector('[aria-pressed="true"]')).toBeNull();
+});
+
+test('nenhum controle pede teclado ou popup nativo', () => {
+  setEditMode(root, true, s, cb);
+  expect(root.querySelector('select, input:not([type=range])')).toBeNull();
 });
 
 test('alça e barra', () => {
@@ -78,7 +93,7 @@ test('alça e barra', () => {
   root.querySelector('.barra')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
   expect(cb.onStartMove).toHaveBeenCalledTimes(1);
   root.querySelector('input')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-  root.querySelector('select')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+  root.querySelector('.personagens')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
   expect(cb.onStartMove).toHaveBeenCalledTimes(1);
 });
 
