@@ -52,7 +52,7 @@ li.opc { font-style: italic; color: var(--opcional); }
 /* Modo edição */
 .guia.edicao { outline: 2px dashed var(--quest); outline-offset: -2px; }
 .barra {
-  position: sticky; top: 0; z-index: 2; margin-bottom: 8px; min-height: 26px; background: #1d1d1d; color: #fff;
+  position: sticky; top: 0; z-index: 2; flex-shrink: 0; margin-bottom: 8px; min-height: 26px; background: #1d1d1d; color: #fff;
   font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 2px 8px; border-radius: 3px;
   cursor: move; user-select: none;
 }

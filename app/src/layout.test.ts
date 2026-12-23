@@ -16,3 +16,7 @@ test('rodapé preso à base nas duas janelas', () => {
   expect(rule(base, '.guia')).toContain('flex-direction: column');
   expect(rule(css('full.css'), '.completo > .rodape')).toMatch(/background:\s*#141414/);
 });
+
+test('a barra de edição não encolhe em janelas baixas (os botões cairiam sobre o texto)', () => {
+  expect(rule(css('styles.css'), '.barra')).toContain('flex-shrink: 0');
+});
