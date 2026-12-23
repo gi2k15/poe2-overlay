@@ -18,6 +18,8 @@ pub enum Effect {
     ToggleVisible,
     EmitAppearance,
     ToggleFullGuide { can_show: bool },
+    /// Traz as janelas visíveis para a frente do jogo.
+    RaiseWindows,
     OpenConfig,
     Quit,
 }
@@ -122,7 +124,12 @@ impl AppCore {
             HotkeyAction::ToggleFullGuide => vec![Effect::ToggleFullGuide { can_show: self.game_active || !self.config.only_when_game_focused }],
             HotkeyAction::GameActive(active) if active != self.game_active => {
                 self.game_active = active;
-                vec![Effect::ToggleVisible]
+                let mut effects = vec![Effect::ToggleVisible];
+                // Alguns compositores sobem o jogo quando ele ganha foco.
+                if active {
+                    effects.push(Effect::RaiseWindows);
+                }
+                effects
             }
             HotkeyAction::GameActive(_) => vec![],
             // Clicar na bandeja pode tirar o foco do jogo; por isso não exige `game_active`.
@@ -277,6 +284,21 @@ mod tests {
         assert!(c.visible); assert!(!c.edit_mode);
     }
 
+    #[test] fn game_focus_raises_windows() {
+        let mut c = core();
+        assert_eq!(c.on_action(HotkeyAction::GameActive(false)), vec![Effect::ToggleVisible]);
+        assert_eq!(c.on_action(HotkeyAction::GameActive(true)), vec![Effect::ToggleVisible, Effect::RaiseWindows]);
+        assert_eq!(c.on_action(HotkeyAction::GameActive(true)), vec![]);
+    }
+
+    #[test] fn raise_also_without_focus_option() {
+        let mut c = core();
+        c.config.only_when_game_focused = false;
+        c.on_action(HotkeyAction::GameActive(false));
+        assert!(c.effective_visible());
+        assert!(c.on_action(HotkeyAction::GameActive(true)).contains(&Effect::RaiseWindows));
+    }
+
     #[test] fn tray_full_guide_opens_without_game_focus() {
         let mut c = core();
         leave_game(&mut c);
@@ -355,7 +377,7 @@ mod tests {
         assert!(c.game_active && c.effective_visible());
         leave_game(&mut c);
         assert!(!c.effective_visible());
-        assert_eq!(c.on_action(HotkeyAction::GameActive(true)), vec![Effect::ToggleVisible]);
+        assert_eq!(c.on_action(HotkeyAction::GameActive(true)), vec![Effect::ToggleVisible, Effect::RaiseWindows]);
         assert!(c.effective_visible());
         assert_eq!(c.on_action(HotkeyAction::GameActive(true)), vec![]);
     }

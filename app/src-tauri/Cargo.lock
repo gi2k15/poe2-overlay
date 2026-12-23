@@ -2215,6 +2215,7 @@ dependencies = [
 name = "poe2-overlay"
 version = "0.1.0"
 dependencies = [
+ "gtk",
  "regex",
  "serde",
  "serde_json",

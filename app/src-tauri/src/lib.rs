@@ -15,6 +15,8 @@ pub mod route;
 pub mod state;
 mod storage;
 mod tray;
+#[cfg(target_os = "linux")]
+mod unmanaged;
 mod watcher;
 
 use crate::config::{load_config, save_config};
@@ -112,6 +114,10 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
             }
             Effect::SetEditMode(on) => set_edit_mode(app, on),
             Effect::ToggleFullGuide { can_show } => full_window::toggle_full_guide(app, can_show),
+            Effect::RaiseWindows => {
+                #[cfg(target_os = "linux")]
+                unmanaged::raise_windows(app);
+            }
             Effect::OpenConfig => open_config(app),
             Effect::Quit => {
                 full_window::save_on_quit(app);
@@ -289,8 +295,11 @@ fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<(
         }
     });
 
+    #[cfg(target_os = "linux")]
+    unmanaged::make_unmanaged(&window)?;
+
     // Regra: com posição salva (x e y), a geometria foi gravada em pixels físicos (ver
-    // drag.rs) e é usada como está. Sem posição salva, largura/altura são o padrão
+    // drag.rs) e só é corrigida para caber na tela. Sem posição salva, largura/altura são o padrão
     // em pixels lógicos e são convertidas pelo scale do monitor atual.
     // Monitor principal (o atual pode ser o secundário em +0+0 antes do show).
     let monitor = match window.primary_monitor()? {
@@ -300,8 +309,11 @@ fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<(
     let scale = monitor.as_ref().map_or(1.0, |m| m.scale_factor());
     match (g.x, g.y) {
         (Some(x), Some(y)) => {
-            window.set_size(tauri::PhysicalSize::new(g.width, g.height))?;
-            window.set_position(tauri::PhysicalPosition::new(x, y))?;
+            let saved = geometry::Rect { x, y, width: g.width, height: g.height };
+            // Corrige só a abertura (monitor desligado, por exemplo); o config não é regravado.
+            let r = geometry::for_opening(saved, &drag::limits(&window)?);
+            window.set_size(tauri::PhysicalSize::new(r.width, r.height))?;
+            window.set_position(tauri::PhysicalPosition::new(r.x, r.y))?;
         }
         _ => {
             let w = (g.width as f64 * scale).round();
@@ -393,8 +405,9 @@ pub fn run() {
             let hotkeys_config = lock_core(&handle).config.hotkeys.clone();
             let tray_warning = tray::create_tray(&handle, &hotkeys_config, &list).err();
             register_hotkeys(&handle, list, tray_warning.into_iter().collect());
+            // Roda sempre: além da visibilidade (`only_when_game_focused`), o foco reergue as janelas.
             #[cfg(target_os = "linux")]
-            if lock_core(&handle).config.only_when_game_focused {
+            {
                 let h = handle.clone();
                 focus::spawn_poller(move |active| dispatch(&h, HotkeyAction::GameActive(active)));
             }
