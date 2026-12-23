@@ -61,6 +61,10 @@ A Fase 6 tem duas partes. **Esta é a primeira: a janela.** A distribuição (do
 - Botões no lugar do campo numérico e da lista, para não precisar de foco de teclado.
 - Reerguer só na transição de foco do jogo, sem temporizador.
 - O app não apaga a regra antiga do KWin.
+- Tamanho mínimo do overlay: hoje não há; fixa-se um pequeno em que a barra de edição e a alça continuem usáveis (o guia completo mantém 420×320).
+- O poller do `focus.rs` passa a rodar sempre (para reerguer mesmo com `only_when_game_focused = false`); a opção continua decidindo só a visibilidade.
+- A regra de manter parte da janela dentro de um monitor vale também ao abrir, sem regravar o `config.toml` por isso.
+- **Primeira tarefa do plano:** repetir o teste do protótipo no KDE com as duas regras do KWin desativadas (no teste de 23/12 elas estavam ativas; a abordagem depende disso). Repetir no final.
 
 ## Fica para o construtor
 
