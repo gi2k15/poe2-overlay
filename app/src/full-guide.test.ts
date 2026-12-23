@@ -170,18 +170,11 @@ test('botão fechar no cabeçalho, só com textContent', () => {
   const b = root.querySelector<HTMLButtonElement>('.cab button.fechar')!;
   expect([b.textContent, b.title, b.type]).toEqual(['✕', 'Fechar', 'button']);
 });
-test('arrastar e fechar por delegação sobrevivem a re-render sem duplicar', () => {
-  const onStartMove = vi.fn();
+test('fechar por delegação sobrevive a re-render sem duplicar', () => {
   const onClose = vi.fn();
-  bindHeaderActions(root, { onStartMove, onClose });
+  bindHeaderActions(root, { onClose });
   render();
   render();
-  const down = (n: Element) => n.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
-  down(root.querySelector('.cab .zona')!);
-  expect(onStartMove).toHaveBeenCalledTimes(1);
-  down(root.querySelector('.cab button.fechar')!);
-  down(root.querySelector('details')!);
-  expect(onStartMove).toHaveBeenCalledTimes(1);
   root.querySelector<HTMLElement>('.cab button.fechar')!.click();
   expect(onClose).toHaveBeenCalledTimes(1);
 });

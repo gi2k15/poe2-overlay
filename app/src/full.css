@@ -10,6 +10,7 @@ body {
 
 .cab {
   cursor: move;
+  user-select: none;
   align-items: center;
   gap: 8px;
 }

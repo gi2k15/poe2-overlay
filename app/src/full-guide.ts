@@ -93,12 +93,7 @@ export function scrollToCurrent(root: HTMLElement): void {
 }
 
 // Delegação em `root`, uma vez: sobrevive aos re-renders (que só trocam os filhos) sem acumular listeners.
-export function bindHeaderActions(root: HTMLElement, actions: { onStartMove: () => void; onClose: () => void }): void {
-  root.addEventListener('mousedown', (e) => {
-    const target = e.target as HTMLElement;
-    if (e.button !== 0 || !target.closest('.cab') || target.closest('button')) return;
-    actions.onStartMove();
-  });
+export function bindHeaderActions(root: HTMLElement, actions: { onClose: () => void }): void {
   root.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('.cab button.fechar')) actions.onClose();
   });

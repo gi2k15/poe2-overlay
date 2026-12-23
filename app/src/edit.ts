@@ -7,8 +7,6 @@ const FONT_MAX = 24;
 export interface EditCallbacks {
   onAppearance(a: { opacity: number; fontSize: number }): void;
   onSelectCharacter(name: string): void;
-  onStartMove(): void;
-  onStartResize(): void;
 }
 
 export interface EditState {
@@ -96,17 +94,7 @@ export function setEditMode(root: HTMLElement, on: boolean, s: EditState, cb: Ed
 
   barra.append(range, pct, fonte, el('span', undefined, 'Esc sai'), personagens);
 
-  barra.addEventListener('mousedown', (e) => {
-    if ((e.target as HTMLElement).closest('input, button, .personagens')) return;
-    cb.onStartMove();
-  });
-
-  const alca = el('div', 'alca');
-  alca.addEventListener('mousedown', (e) => {
-    e.stopPropagation();
-    cb.onStartResize();
-  });
-
+  // Mover (barra) e redimensionar (alça) são tratados em drag.ts, por delegação no root.
   root.prepend(barra);
-  root.append(alca);
+  root.append(el('div', 'alca'));
 }

@@ -2,6 +2,7 @@
 //! Sem decoração e opaca (a janela grande transparente piscava no WebKitGTK); usa hide()/show() nativos; arrastar e redimensionar vêm da página.
 
 use crate::config::WindowGeometry;
+use crate::drag::{finish_drag, FULL_GUIDE_MIN};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
@@ -30,7 +31,7 @@ pub fn create_full_guide_window(app: &AppHandle, g: &WindowGeometry) -> tauri::R
     let window = WebviewWindowBuilder::new(app, FULL_GUIDE, WebviewUrl::App("full.html".into()))
         .title(FULL_GUIDE_TITLE)
         .inner_size(g.width as f64, g.height as f64)
-        .min_inner_size(420.0, 320.0)
+        .min_inner_size(FULL_GUIDE_MIN.0, FULL_GUIDE_MIN.1)
         .resizable(true)
         .decorations(false)
         .transparent(false)
@@ -51,28 +52,13 @@ pub fn create_full_guide_window(app: &AppHandle, g: &WindowGeometry) -> tauri::R
     window.on_window_event(move |event| {
         if let WindowEvent::CloseRequested { api, .. } = event {
             api.prevent_close();
-            // Lê a geometria aqui (thread da janela) e grava em outra thread: não bloqueia o evento.
-            let geometry = physical_geometry(&hidden);
             conceal(&hidden);
-            if let Some(geometry) = geometry {
-                let app = handle.clone();
-                std::thread::spawn(move || save_geometry(&app, geometry));
-            }
+            // Grava em outra thread: não bloqueia o evento.
+            let app = handle.clone();
+            std::thread::spawn(move || finish_drag(&app, FULL_GUIDE));
         }
     });
     Ok(())
-}
-
-fn physical_geometry(window: &WebviewWindow) -> Option<(i32, i32, u32, u32)> {
-    let pos = window.outer_position().ok()?;
-    let size = window.inner_size().ok()?;
-    Some((pos.x, pos.y, size.width, size.height))
-}
-
-/// Grava posição e tamanho (pixels físicos) pelo mesmo caminho do overlay. Não chamar de handler de atalho.
-fn save_geometry(app: &AppHandle, (x, y, w, h): (i32, i32, u32, u32)) {
-    let effects = crate::lock_core(app).set_full_guide_geometry(x, y, w, h);
-    crate::run_effects(app, effects);
 }
 
 fn conceal(window: &WebviewWindow) {
@@ -82,21 +68,16 @@ fn conceal(window: &WebviewWindow) {
     }
 }
 
-/// Oculta a janela e salva a geometria. Roda na thread de ações ou num comando, nunca no handler do atalho.
+/// Oculta a janela, encerrando um arraste em andamento. Roda na thread de ações ou num comando, nunca no handler do atalho.
 pub fn hide_full_guide(app: &AppHandle) {
     let Some(window) = app.get_webview_window(FULL_GUIDE) else { return };
-    let geometry = physical_geometry(&window);
     conceal(&window);
-    if let Some(geometry) = geometry {
-        save_geometry(app, geometry);
-    }
+    finish_drag(app, FULL_GUIDE);
 }
 
-/// Ao encerrar o app: salva a geometria se a janela estiver visível.
+/// Ao encerrar o app: grava a geometria de um arraste em andamento.
 pub fn save_on_quit(app: &AppHandle) {
-    if SHOWN.load(Ordering::SeqCst) {
-        hide_full_guide(app);
-    }
+    finish_drag(app, FULL_GUIDE);
 }
 
 /// Roda na thread de ações (via `run_effects`), nunca no handler do atalho.

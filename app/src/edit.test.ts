@@ -4,7 +4,7 @@ import { applyAppearance, setEditMode } from './edit';
 
 let root: HTMLElement;
 const s = { appearance: { opacity: 0.82, fontSize: 14, fontFamily: 'Inter' }, characters: ['A', 'B'], current: 'A' as string | null };
-const mkcb = () => ({ onAppearance: vi.fn(), onSelectCharacter: vi.fn(), onStartMove: vi.fn(), onStartResize: vi.fn() });
+const mkcb = () => ({ onAppearance: vi.fn(), onSelectCharacter: vi.fn() });
 let cb = mkcb();
 
 beforeEach(() => {
@@ -83,18 +83,6 @@ test('sem personagem atual mostra o aviso', () => {
 test('nenhum controle pede teclado ou popup nativo', () => {
   setEditMode(root, true, s, cb);
   expect(root.querySelector('select, input:not([type=range])')).toBeNull();
-});
-
-test('alça e barra', () => {
-  setEditMode(root, true, s, cb);
-  root.querySelector('.alca')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-  expect(cb.onStartResize).toHaveBeenCalledTimes(1);
-  expect(cb.onStartMove).not.toHaveBeenCalled();
-  root.querySelector('.barra')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-  expect(cb.onStartMove).toHaveBeenCalledTimes(1);
-  root.querySelector('input')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-  root.querySelector('.personagens')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-  expect(cb.onStartMove).toHaveBeenCalledTimes(1);
 });
 
 test('applyAppearance mantém a lista de fontes sem aspas globais', () => {

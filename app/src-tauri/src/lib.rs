@@ -5,7 +5,9 @@ pub mod data_loader;
 pub mod full_guide;
 #[cfg(target_os = "linux")]
 pub mod focus;
+mod drag;
 mod full_window;
+mod geometry;
 mod hotkeys;
 pub mod log;
 mod paths;
@@ -157,10 +159,8 @@ fn set_edit_mode(app: &AppHandle, on: bool) {
     let _ = app.emit_to(GUIDE, "visible", effective);
     sync_exit_key(app);
     if !on {
-        if let (Ok(pos), Ok(size)) = (window.outer_position(), window.inner_size()) {
-            let effects = lock_core(app).set_guide_geometry(pos.x, pos.y, size.width, size.height);
-            run_effects(app, effects);
-        }
+        // Sair no meio de um arraste (Esc, F10): encerra e grava a última posição.
+        drag::finish_drag(app, GUIDE);
     }
 }
 
@@ -275,6 +275,7 @@ fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<(
         .skip_taskbar(true)
         .shadow(false)
         .resizable(true)
+        .min_inner_size(drag::GUIDE_MIN.0, drag::GUIDE_MIN.1)
         .focusable(false)
         .visible(false)
         .build()?;
@@ -289,7 +290,7 @@ fn create_window(app: &AppHandle, g: &config::WindowGeometry) -> tauri::Result<(
     });
 
     // Regra: com posição salva (x e y), a geometria foi gravada em pixels físicos (ver
-    // set_edit_mode) e é usada como está. Sem posição salva, largura/altura são o padrão
+    // drag.rs) e é usada como está. Sem posição salva, largura/altura são o padrão
     // em pixels lógicos e são convertidas pelo scale do monitor atual.
     // Monitor principal (o atual pode ser o secundário em +0+0 antes do show).
     let monitor = match window.primary_monitor()? {
@@ -356,7 +357,7 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![get_snapshot, set_appearance, select_character,
             get_full_guide, hide_full_guide,
-            toggle_step
+            toggle_step, drag::drag_begin, drag::drag_update, drag::drag_end
         ])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -385,6 +386,7 @@ pub fn run() {
             app.manage(SaveLock(Mutex::new(())));
             app.manage(EscKey { lock: Mutex::new(()), registered: AtomicBool::new(false) });
             app.manage(Mutex::new(core));
+            app.manage(drag::WindowDrag::default());
             create_window(&handle, &guide)?;
             create_full_guide_window(&handle, &full)?;
             // Sem bandeja (biblioteca ausente, por exemplo) o app segue funcionando pelos atalhos.

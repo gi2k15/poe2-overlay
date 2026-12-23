@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { getCurrentWindow } from '@tauri-apps/api/window';
+import { installWindowDrag } from './drag';
 import { applyAppearance, setEditMode, type EditCallbacks } from './edit';
 import { renderGuide } from './guide';
 import { installFullRepaint } from './repaint';
@@ -10,6 +10,7 @@ async function start(): Promise<void> {
   const root = document.getElementById('guia');
   if (!root) return;
   installFullRepaint(document, root);
+  installWindowDrag(root, { move: '.barra', resize: '.alca', ignore: 'input, button, .personagens' });
 
   // Os listen são registrados antes do get_snapshot para não perder eventos. Um evento que
   // chegue antes do snapshot é mais novo para aquele campo, então o snapshot só preenche o que falta.
@@ -54,12 +55,6 @@ async function start(): Promise<void> {
     },
     onSelectCharacter: (name) => {
       void invoke('select_character', { name });
-    },
-    onStartMove: () => {
-      void getCurrentWindow().startDragging();
-    },
-    onStartResize: () => {
-      void getCurrentWindow().startResizeDragging('SouthEast');
     },
   };
 

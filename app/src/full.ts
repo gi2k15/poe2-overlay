@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { getCurrentWindow } from '@tauri-apps/api/window';
+import { installWindowDrag } from './drag';
 import { bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guide';
 import { installFullRepaint } from './repaint';
 import type { FullGuide } from './types';
@@ -11,14 +11,11 @@ async function start(): Promise<void> {
   installFullRepaint(document, root);
 
   bindHeaderActions(root, {
-    onStartMove: () => void getCurrentWindow().startDragging(),
     // O Rust oculta e grava a geometria (mesmo caminho do F11).
     onClose: () => void invoke('hide_full_guide').catch((e) => console.error(e)),
   });
-  document.getElementById('alca')?.addEventListener('mousedown', (e) => {
-    e.preventDefault();
-    void getCurrentWindow().startResizeDragging('SouthEast');
-  });
+  // No body: a alça fica fora do #completo.
+  installWindowDrag(document.body, { move: '.cab', resize: '#alca', ignore: 'button' });
   // Os listen são registrados antes do get_full_guide para não perder eventos. Um evento que
   // chegue antes do snapshot é mais novo, então o snapshot só preenche se ainda não houver guia.
   let guide: FullGuide | null = null;
