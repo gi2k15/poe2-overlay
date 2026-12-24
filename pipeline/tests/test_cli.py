@@ -5,8 +5,10 @@ from pathlib import Path
 import httpx
 import pytest
 
+from poe2route.check import CheckState
 from poe2route.cli import main
 from poe2route.fetch import Fetcher
+from poe2route.issue import render_body
 from poe2route.source_dates import load_seen
 
 FIX = Path(__file__).parent / "fixtures"
@@ -298,3 +300,32 @@ def test_check_issue_requires_assignee(env, capsys):
     with pytest.raises(SystemExit) as e:
         main(["check", "--state", "x.json", "--issue"])
     assert e.value.code == 2 and "--assignee" in capsys.readouterr().err
+
+
+def test_check_network_down_keeps_pending_finding_and_issue(env, monkeypatch):
+    import poe2route.cli as cli
+    put_route(env, cite_wiki)
+    monkeypatch.setattr(cli, "_build_fetcher", lambda r, c: make_fetcher(r, fail=True))
+    finding = f"mudou {URL}: {DATA_1} → {DATA_2}"
+    prev = CheckState({"poe2wiki.net": [finding]}, {}, {})
+    state = env / "estado/state.json"
+    state.parent.mkdir()
+    state.write_text(prev.to_json(), encoding="utf-8")
+    issue = {"number": 7, "state": "OPEN", "body": render_body(prev)}
+    calls = []
+
+    def gh(args):
+        calls.append(args)
+        if args[:2] == ["issue", "edit"]:
+            issue["body"] = args[-1]
+        return json.dumps([issue]) if args[:2] == ["issue", "list"] else ""
+
+    monkeypatch.setattr(cli, "_gh", gh)
+    args = ["check", "--state", str(state), "--issue", "--assignee", "gi2k15"]
+    assert main(args) == 0
+    saved = CheckState.from_json(state.read_text(encoding="utf-8"))
+    assert saved.findings == prev.findings and saved.failures["poe2wiki.net"] == 1
+    assert [c[:2] for c in calls] == [["issue", "list"]]  # nem fecha nem reescreve
+    assert main(args) == 0 and main(args) == 0  # na terceira, o corpo ganha as falhas
+    assert [c[:2] for c in calls if c[1] != "list"] == [["issue", "edit"]]
+    assert finding in issue["body"]

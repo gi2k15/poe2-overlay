@@ -15,6 +15,7 @@ jobs:
   conferir:
     if: github.repository == 'gi2k15/poe2-overlay'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       issues: write
@@ -28,7 +29,14 @@ jobs:
           enable-cache: true
           working-directory: pipeline
       - name: Estado da conferência anterior
-        run: gh run download -n guides-check-state -D "$RUNNER_TEMP/estado" || echo "Sem estado anterior"
+        shell: bash
+        run: |
+          # só a falta de artefato segue sem estado; outro erro derruba o job para não zerar o estado
+          if ! out=$(gh run download -n guides-check-state -D "$RUNNER_TEMP/estado" 2>&1); then
+            echo "$out"
+            grep -qE 'no valid artifacts|no artifact matches' <<<"$out" || exit 1
+            echo "Sem estado anterior"
+          fi
       - name: Conferir e sincronizar o aviso
         shell: bash
         run: |
@@ -37,9 +45,11 @@ jobs:
             --state "$RUNNER_TEMP/estado/state.json" --issue --assignee "$GITHUB_REPOSITORY_OWNER" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: guides-check-state
           path: ${{ runner.temp }}/estado/state.json
+          if-no-files-found: ignore  # o job já falhou antes de gravar o estado
   registro:
     needs: conferir
     if: ${{ always() && github.ref == 'refs/heads/main' && github.repository == 'gi2k15/poe2-overlay' }}
