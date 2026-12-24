@@ -2,8 +2,10 @@
 //! Sem Tauri.
 
 use crate::data::{
-    content_hash, embedded_hash, read_cache, validate_pair, write_cache, Meta, MAX_DATA_BYTES,
+    content_hash, embedded_hash, read_cache, validate_pair, write_cache, LoadedData, Meta,
+    MAX_DATA_BYTES,
 };
+use crate::route::{Areas, Route};
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -55,12 +57,18 @@ fn fetch_one(agent: &ureq::Agent, url: &str, etag: Option<&str>) -> Result<Fetch
     }
 }
 
-pub fn fetch_update(
-    dir: &Path,
-    base_url: &str,
-    loaded_hash: &str,
-    timeout: Duration,
-) -> Result<UpdateOutcome, String> {
+/// Par publicado, já validado, com a `Meta` a gravar no cache.
+struct Published {
+    route_json: String,
+    areas_json: String,
+    meta: Meta,
+    route: Route,
+    areas: Areas,
+}
+
+/// Busca o par publicado sem gravar nada. `None`: os dois responderam 304.
+fn fetch_published(dir: &Path, base_url: &str, timeout: Duration) -> Result<Option<Published>, String> {
+    // Mesmas condições de `load_data`: só assim o 304 duplo equivale a "igual ao que está em uso".
     let cached = read_cache(dir).filter(|c| {
         c.meta.embedded_hash == embedded_hash() && validate_pair(&c.route_json, &c.areas_json).is_ok()
     });
@@ -76,7 +84,7 @@ pub fn fetch_update(
     let areas = fetch_one(&agent, &file_url(base_url, "areas.json"), areas_etag.as_deref())?;
 
     let (route_json, new_route_etag, areas_json, new_areas_etag) = match (route, areas) {
-        (Fetched::NotModified, Fetched::NotModified) => return Ok(UpdateOutcome::NotModified),
+        (Fetched::NotModified, Fetched::NotModified) => return Ok(None),
         (r, a) => {
             let c = cached.as_ref();
             let (rt, re) = match r {
@@ -91,23 +99,68 @@ pub fn fetch_update(
         }
     };
 
-    let (route_parsed, _) = validate_pair(&route_json, &areas_json)?;
-    let game_version = route_parsed.game_version.clone();
+    let (route, areas) = validate_pair(&route_json, &areas_json)?;
     let fetched_at = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let meta = Meta {
         embedded_hash: embedded_hash(),
         route_etag: new_route_etag,
         areas_etag: new_areas_etag,
         fetched_at,
-        game_version: game_version.clone(),
+        game_version: route.game_version.clone(),
     };
-    write_cache(dir, &route_json, &areas_json, &meta)
-        .map_err(|e| format!("falha ao gravar o cache: {e}"))?;
+    Ok(Some(Published { route_json, areas_json, meta, route, areas }))
+}
 
-    if content_hash(&route_json, &areas_json) == loaded_hash {
+fn save(dir: &Path, p: &Published) -> Result<(), String> {
+    write_cache(dir, &p.route_json, &p.areas_json, &p.meta)
+        .map_err(|e| format!("falha ao gravar o cache: {e}"))
+}
+
+/// Diz se o publicado difere do que está em uso. Nunca grava.
+pub fn update_available(
+    dir: &Path,
+    base_url: &str,
+    loaded_hash: &str,
+    timeout: Duration,
+) -> Result<bool, String> {
+    Ok(fetch_published(dir, base_url, timeout)?
+        .is_some_and(|p| content_hash(&p.route_json, &p.areas_json) != loaded_hash))
+}
+
+/// Baixa, valida e grava o publicado. `None`: é igual ao que está em uso.
+pub fn download_update(
+    dir: &Path,
+    base_url: &str,
+    loaded_hash: &str,
+    timeout: Duration,
+) -> Result<Option<LoadedData>, String> {
+    let Some(p) = fetch_published(dir, base_url, timeout)? else {
+        return Ok(None);
+    };
+    save(dir, &p)?;
+    let hash = content_hash(&p.route_json, &p.areas_json);
+    Ok((hash != loaded_hash).then(|| LoadedData {
+        route: p.route,
+        areas: p.areas,
+        from_cache: true,
+        content_hash: hash,
+    }))
+}
+
+pub fn fetch_update(
+    dir: &Path,
+    base_url: &str,
+    loaded_hash: &str,
+    timeout: Duration,
+) -> Result<UpdateOutcome, String> {
+    let Some(p) = fetch_published(dir, base_url, timeout)? else {
+        return Ok(UpdateOutcome::NotModified);
+    };
+    save(dir, &p)?;
+    if content_hash(&p.route_json, &p.areas_json) == loaded_hash {
         Ok(UpdateOutcome::SameAsLoaded)
     } else {
-        Ok(UpdateOutcome::NewRoute { game_version })
+        Ok(UpdateOutcome::NewRoute { game_version: p.meta.game_version })
     }
 }
 
@@ -339,6 +392,74 @@ mod tests {
         let r = fetch_update(&d, &format!("http://127.0.0.1:{port}/data"), "x", Duration::from_millis(300));
         assert!(r.is_err());
         assert!(t.elapsed() < Duration::from_secs(3), "{:?}", t.elapsed());
+    }
+
+    #[test]
+    fn check_reports_difference_without_writing() {
+        let d = tmp("check-new");
+        let (base, _) = server(ok("\"r1\"", ROUTE), ok("\"a1\"", AREAS));
+        assert_eq!(update_available(&d, &base, "x", T), Ok(true));
+        assert_eq!(fs::read_dir(&d).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn check_same_content_is_false() {
+        let d = tmp("check-same");
+        let (base, _) = server(ok("\"r1\"", ROUTE), ok("\"a1\"", AREAS));
+        assert_eq!(update_available(&d, &base, &content_hash(ROUTE, AREAS), T), Ok(false));
+        assert_eq!(fs::read_dir(&d).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn check_not_modified_is_false() {
+        let d = seeded("check-nm", &embedded_hash());
+        let (base, log) = server(nm(), nm());
+        assert_eq!(update_available(&d, &base, "x", T), Ok(false));
+        let reqs = log.lock().unwrap().join("\n").to_lowercase();
+        assert!(reqs.contains("if-none-match: \"r1\""), "{reqs}");
+        assert!(reqs.contains("if-none-match: \"a1\""), "{reqs}");
+        assert_seeded(&d);
+    }
+
+    #[test]
+    fn check_invalid_pair_is_error_and_keeps_cache() {
+        let d = seeded("check-incons", &embedded_hash());
+        let mut v: serde_json::Value = serde_json::from_str(ROUTE).unwrap();
+        v["acts"][0]["zones"][1]["areaId"] = "G9_9".into();
+        let (base, _) = server(ok("\"r2\"", &v.to_string()), nm());
+        assert!(update_available(&d, &base, "x", T).is_err());
+        assert_seeded(&d);
+    }
+
+    #[test]
+    fn download_writes_cache_and_returns_data() {
+        let d = tmp("down-new");
+        let (base, _) = server(ok("\"r1\"", ROUTE), ok("\"a1\"", AREAS));
+        let l = download_update(&d, &base, "x", T).unwrap().expect("há rota nova");
+        assert_eq!(l.route.visits().len(), 5);
+        assert!(l.from_cache);
+        assert_eq!(l.content_hash, content_hash(ROUTE, AREAS));
+        let c = read_cache(&d).unwrap();
+        assert_eq!(c.route_json, ROUTE);
+        assert_eq!(c.areas_json, AREAS);
+        assert_eq!(c.meta.route_etag.as_deref(), Some("\"r1\""));
+        assert_eq!(c.meta.embedded_hash, embedded_hash());
+    }
+
+    #[test]
+    fn download_failure_keeps_cache() {
+        let d = seeded("down-500", &embedded_hash());
+        let (base, _) = server(Reply { status: 500, etag: None, body: "erro".into(), not_modified_if_etag: false }, nm());
+        assert!(download_update(&d, &base, "x", T).is_err());
+        assert_seeded(&d);
+    }
+
+    #[test]
+    fn download_same_content_is_none() {
+        let d = tmp("down-same");
+        let (base, _) = server(ok("\"r1\"", ROUTE), ok("\"a1\"", AREAS));
+        let r = download_update(&d, &base, &content_hash(ROUTE, AREAS), T);
+        assert!(matches!(r, Ok(None)));
     }
 
     #[test]
