@@ -1,4 +1,4 @@
-"""CLI: poe2route areas | validate.
+"""CLI: poe2route areas | validate | sources.
 
 Códigos de saída: 0 sucesso; 1 erros de validação (ou rota ausente); 2 falha de coleta
 ou argumentos inválidos.
@@ -9,12 +9,22 @@ import argparse
 import json
 import sys
 from collections import Counter
+from pathlib import Path
 
 from . import paths
 from .areas import WORLD_URL, areas_command, build_areas, coverage_groups
 from .config import load_config
 from .fetch import FetchError, Fetcher
+from .online import load_facts
 from .snapshot import collect_bundles
+from .source_dates import (
+    changed_sources,
+    fetch_source_dates,
+    load_seen,
+    mark_seen,
+    watched_urls,
+    write_dates,
+)
 from .sources import load_sources
 from .validate import has_errors, validate_route
 
@@ -28,15 +38,6 @@ def _fetcher(root, cfg) -> Fetcher:
 def _build_fetcher(root, cfg) -> Fetcher:
     """Os testes substituem esta função por um Fetcher com MockTransport."""
     return _fetcher(root, cfg)
-
-
-def load_facts(root, acts) -> dict[int, list[dict]]:
-    out: dict[int, list[dict]] = {}
-    for n in acts:
-        p = paths.state_dir(root) / "facts" / f"act-{n}.json"
-        if p.exists():
-            out[n] = json.loads(p.read_text(encoding="utf-8"))
-    return out
 
 
 def _areas(args) -> int:
@@ -101,6 +102,36 @@ def _validate(args, acts: set[int]) -> int:
     return 1 if has_errors(issues) else 0
 
 
+def _sources(args) -> int:
+    root = paths.repo_root()
+    cfg = load_config(root / "pipeline" / "config.yaml")
+    route_path = paths.data_dir(root) / "route.json"
+    if not route_path.exists():
+        print(f"erro: {route_path} não encontrado", file=sys.stderr)
+        return 1
+    snapshot: dict[str, str] = {}
+    if args.from_file:
+        if not args.from_file.is_file():
+            print(f"erro: {args.from_file} não encontrado", file=sys.stderr)
+            return 2
+        snapshot = load_seen(args.from_file)
+    route = json.loads(route_path.read_text(encoding="utf-8"))
+    urls = watched_urls(route, load_facts(root, range(1, 7)))
+    # com --from, a data anterior à revisão vale; só se consulta o que não está no arquivo
+    result = fetch_source_dates(_build_fetcher(root, cfg), [u for u in urls if u not in snapshot])
+    dates = {**result.dates, **{u: snapshot[u] for u in urls if u in snapshot}}
+    seen_path = paths.state_dir(root) / "sources-seen.json"
+    for c in changed_sources(load_seen(seen_path), dates):
+        print(f"mudou {c.url}: {c.before or 'nunca revisada'} → {c.after}")
+    for domain, message in sorted(result.failures.items()):
+        print(f"falha {domain}: {message}")
+    if args.out:
+        write_dates(args.out, dates)
+    if args.mark_seen:
+        mark_seen(seen_path, urls, dates)
+    return 2 if result.failures else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="poe2route", description="Utilitários determinísticos da rota do PoE2")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -109,9 +140,17 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("validate", help="valida data/route.json")
     v.add_argument("--offline", action="store_true", help="usa só data/areas.json")
     v.add_argument("--acts", help="atos separados por vírgula, ex.: 1,2")
+    s = sub.add_parser("sources", help="confere as datas de edição das páginas citadas pela rota")
+    s.add_argument("--out", type=Path, help="grava as datas lidas neste arquivo")
+    s.add_argument("--mark-seen", action="store_true", help="registra as datas como revisadas")
+    s.add_argument("--from", dest="from_file", type=Path, help="com --mark-seen, usa as datas gravadas por --out")
     args = ap.parse_args(argv)
     if args.cmd == "areas":
         return _areas(args)
+    if args.cmd == "sources":
+        if args.from_file and not args.mark_seen:
+            ap.error("--from só vale junto com --mark-seen")
+        return _sources(args)
     try:
         acts = {int(x) for x in args.acts.split(",") if x.strip()} if args.acts else set()
     except ValueError:

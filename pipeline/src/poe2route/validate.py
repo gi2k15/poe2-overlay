@@ -30,7 +30,7 @@ def _is_url(s: str) -> bool:
     return s.startswith(("http://", "https://"))
 
 
-def _domain_of_url(url: str) -> str:
+def domain_of_url(url: str) -> str:
     p = urlparse(url)
     host = (p.hostname or "").lower().removeprefix("www.")
     if host in ("github.com", "raw.githubusercontent.com"):
@@ -43,7 +43,7 @@ def source_domains(sources: list[str], registry: dict[str, Source]) -> set[str]:
     out: set[str] = set()
     for s in sources:
         if _is_url(s):
-            d = _domain_of_url(s)
+            d = domain_of_url(s)
         elif s in registry:
             d = registry[s].domain
         else:

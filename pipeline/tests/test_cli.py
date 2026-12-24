@@ -7,13 +7,20 @@ import pytest
 
 from poe2route.cli import main
 from poe2route.fetch import Fetcher
+from poe2route.source_dates import load_seen
 
 FIX = Path(__file__).parent / "fixtures"
 REPO = Path(__file__).resolve().parents[2]
 WORLD = json.loads((FIX / "world_areas.min.json").read_text(encoding="utf-8"))
 
 
-def make_fetcher(root, fail=False):
+URL = "https://www.poe2wiki.net/wiki/Act_1"
+MAXROLL = "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+DATA_1 = "2026-12-01T00:00:00Z"
+DATA_2 = "2026-12-20T00:00:00Z"
+
+
+def make_fetcher(root, fail=False, date=DATA_1, asked=None):
     quest = (FIX / "wiki_quest.txt").read_text(encoding="utf-8")
     rewards = (FIX / "wiki_rewards.txt").read_text(encoding="utf-8")
     dom = (FIX / "domistae_act.html").read_text(encoding="utf-8")
@@ -28,6 +35,16 @@ def make_fetcher(root, fail=False):
             return httpx.Response(200, json=WORLD)
         if "repoe-fork.github.io" in url:
             return httpx.Response(200, text="<html><title>RePoE - PoE2 version 1.0.0.5.2</title></html>")
+        if req.url.host == "maxroll.gg":
+            if asked is not None:
+                asked.append(url)
+            return httpx.Response(200, text=f'<meta property="article:modified_time" content="{date}"/>')
+        if req.url.params.get("action") == "query":
+            titles = req.url.params["titles"].split("|")
+            if asked is not None:
+                asked.extend(titles)
+            pages = [{"title": t, "revisions": [{"timestamp": date}]} for t in titles]
+            return httpx.Response(200, json={"query": {"pages": pages}})
         page = req.url.params["page"]
         text = {"Quest": quest, "List of quest rewards": rewards}.get(page, f"Texto de {page}")
         return httpx.Response(200, json={"parse": {"wikitext": {"*": text}}})
@@ -136,3 +153,57 @@ def test_validate_acts_filter_skips_broken_act(env):
     put_route(env, mutate)
     assert main(["validate", "--offline", "--acts", "2"]) != 2
     assert main(["validate", "--offline", "--acts", "1"]) == 1
+
+
+def cite_wiki(route):
+    route["acts"][0]["zones"][0]["steps"][0]["sources"].append(URL)
+
+
+def test_sources_prints_never_reviewed_then_changed(env, monkeypatch, capsys):
+    import poe2route.cli as cli
+    put_route(env, cite_wiki)
+    assert main(["sources"]) == 0
+    assert f"mudou {URL}: nunca revisada → {DATA_1}" in capsys.readouterr().out
+    assert main(["sources", "--mark-seen"]) == 0
+    capsys.readouterr()
+    assert main(["sources"]) == 0
+    assert "mudou" not in capsys.readouterr().out
+    monkeypatch.setattr(cli, "_build_fetcher", lambda r, c: make_fetcher(r, date=DATA_2))
+    assert main(["sources"]) == 0
+    assert f"mudou {URL}: {DATA_1} → {DATA_2}" in capsys.readouterr().out
+
+
+def test_mark_seen_from_snapshot_keeps_dates_read_before_the_review(env, monkeypatch):
+    import poe2route.cli as cli
+    put_route(env, cite_wiki)
+    snap = env / "pipeline/out/antes.json"
+    assert main(["sources", "--out", str(snap)]) == 0
+    assert json.loads(snap.read_text(encoding="utf-8"))[URL] == DATA_1
+    new = "https://www.poe2wiki.net/wiki/Pagina_Nova"
+    facts = env / "pipeline/state/facts"
+    facts.mkdir(parents=True)
+    (facts / "act-1.json").write_text(json.dumps([{"urls": [new]}]))
+    asked = []
+    monkeypatch.setattr(cli, "_build_fetcher", lambda r, c: make_fetcher(r, date=DATA_2, asked=asked))
+    assert main(["sources", "--mark-seen", "--from", str(snap)]) == 0
+    seen = load_seen(env / "pipeline/state/sources-seen.json")
+    assert seen[URL] == DATA_1 and seen[new] == DATA_2
+    assert asked == ["Pagina Nova"]
+
+
+def test_sources_network_failure_exits_2_and_writes_nothing_seen(env, monkeypatch, capsys):
+    import poe2route.cli as cli
+    put_route(env, cite_wiki)
+    monkeypatch.setattr(cli, "_build_fetcher", lambda r, c: make_fetcher(r, fail=True))
+    assert main(["sources", "--mark-seen"]) == 2
+    assert "falha poe2wiki.net:" in capsys.readouterr().out
+    assert not (env / "pipeline/state/sources-seen.json").exists()
+
+
+def test_sources_from_requires_mark_seen_and_existing_file(env, capsys):
+    put_route(env, cite_wiki)
+    with pytest.raises(SystemExit) as e:
+        main(["sources", "--from", "x.json"])
+    assert e.value.code == 2
+    assert main(["sources", "--mark-seen", "--from", str(env / "nao.json")]) == 2
+    assert "nao.json" in capsys.readouterr().err
