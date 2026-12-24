@@ -47,6 +47,7 @@ const base: FullGuide = {
   ],
   cursor: { visit: 1, step: 1 },
   character: 'Bruno',
+  update: 'none',
 };
 
 let root: HTMLElement;
@@ -173,7 +174,7 @@ test('botão fechar no cabeçalho, só com textContent', () => {
 });
 test('fechar por delegação sobrevive a re-render sem duplicar', () => {
   const onClose = vi.fn();
-  bindHeaderActions(root, { onClose });
+  bindHeaderActions(root, { onClose, onUpdate: () => {} });
   render();
   render();
   root.querySelector<HTMLElement>('.cab button.fechar')!.click();
@@ -192,4 +193,34 @@ test('legenda fixa no fim, também sem atos', () => {
   expect(root.lastElementChild!.textContent).toBe('F11 fecha · Clique vai ao passo · Ctrl+clique conclui · Shift+clique conclui até aqui');
   render({ acts: [] });
   expect(root.lastElementChild!.className).toBe('rodape');
+});
+
+test('sem atualização, nada aparece', () => {
+  render();
+  expect(root.querySelector('.atualizacao')).toBeNull();
+});
+test('rota nova mostra o botão, também sem atos', () => {
+  for (const over of [{}, { acts: [] }]) {
+    render({ update: 'available', ...over });
+    expect(root.querySelector('.atualizacao')!.textContent).toContain('Há uma versão nova dos guias.');
+    expect(root.querySelector('button.atualizar')!.textContent).toBe('Atualizar guias');
+  }
+});
+test('durante a atualização o botão fica desligado', () => {
+  render({ update: 'applying' });
+  const b = root.querySelector<HTMLButtonElement>('button.atualizar')!;
+  expect([b.disabled, b.textContent]).toEqual([true, 'Atualizando…']);
+});
+test('falha permite tentar de novo', () => {
+  render({ update: 'failed' });
+  expect(root.querySelector('.atualizacao')!.textContent).toContain('Não foi possível atualizar os guias.');
+  expect(root.querySelector<HTMLButtonElement>('button.atualizar')!.disabled).toBe(false);
+});
+test('o clique chama onUpdate uma vez, mesmo após re-render', () => {
+  const onUpdate = vi.fn();
+  bindHeaderActions(root, { onClose: () => {}, onUpdate });
+  render({ update: 'available' });
+  render({ update: 'available' });
+  root.querySelector<HTMLButtonElement>('button.atualizar')!.click();
+  expect(onUpdate).toHaveBeenCalledTimes(1);
 });

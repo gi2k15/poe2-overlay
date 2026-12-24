@@ -13,6 +13,7 @@ async function start(): Promise<void> {
   bindHeaderActions(root, {
     // O Rust oculta e grava a geometria (mesmo caminho do F11).
     onClose: () => void invoke('hide_full_guide').catch((e) => console.error(e)),
+    onUpdate: () => void invoke('update_guides').catch((e) => console.error(e)),
   });
   // No body: a alça fica fora do #completo.
   installWindowDrag(document.body, { move: '.cab', resize: '#alca', ignore: 'button' });

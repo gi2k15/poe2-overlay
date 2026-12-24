@@ -59,6 +59,7 @@ export interface FullGuide {
   cursor: Cursor;
   character: string | null;
   hotkeyHint: string;
+  update: 'none' | 'available' | 'applying' | 'failed';
 }
 
 /** O que o clique num passo pede (`ClickMode` no Rust). */

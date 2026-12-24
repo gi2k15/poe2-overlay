@@ -13,6 +13,20 @@ export interface FullGuideHandlers {
   onStep(visit: number, step: number, mode: ClickMode): void;
 }
 
+function updateBar(update: Exclude<FullGuide['update'], 'none'>): HTMLElement {
+  const bar = el('div', 'atualizacao');
+  const applying = update === 'applying';
+  const botao = el('button', 'atualizar', applying ? 'Atualizando…' : 'Atualizar guias');
+  botao.type = 'button';
+  botao.disabled = applying;
+  if (!applying) {
+    const texto = update === 'failed' ? 'Não foi possível atualizar os guias.' : 'Há uma versão nova dos guias.';
+    bar.append(el('span', undefined, texto));
+  }
+  bar.append(botao);
+  return bar;
+}
+
 // Substitui os filhos de `root` (mantém o próprio nó e o scrollTop). Só textContent/renderMarkup.
 export function renderFullGuide(
   root: HTMLElement,
@@ -29,6 +43,7 @@ export function renderFullGuide(
   fechar.title = 'Fechar';
   cab.append(el('span', 'zona', 'Guia completo'), el('span', 'ato', guide.character ?? 'sem personagem'), fechar);
   nodes.push(cab);
+  if (guide.update !== 'none') nodes.push(updateBar(guide.update));
 
   if (guide.acts.length === 0) {
     nodes.push(el('div', 'aviso', 'A rota ainda não tem atos.'), el('div', 'rodape', guide.hotkeyHint));
@@ -95,8 +110,10 @@ export function scrollToCurrent(root: HTMLElement): void {
 }
 
 // Delegação em `root`, uma vez: sobrevive aos re-renders (que só trocam os filhos) sem acumular listeners.
-export function bindHeaderActions(root: HTMLElement, actions: { onClose: () => void }): void {
+export function bindHeaderActions(root: HTMLElement, actions: { onClose: () => void; onUpdate: () => void }): void {
   root.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('.cab button.fechar')) actions.onClose();
+    const target = e.target as HTMLElement;
+    if (target.closest('.cab button.fechar')) actions.onClose();
+    if (target.closest('.atualizacao button.atualizar')) actions.onUpdate();
   });
 }

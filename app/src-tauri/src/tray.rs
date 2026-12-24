@@ -3,9 +3,10 @@
 
 use crate::config::HotkeysConfig;
 use crate::hotkeys::{effective_key, HotkeyAction};
-use tauri::menu::MenuBuilder;
+use std::sync::Mutex;
+use tauri::menu::{Menu, MenuBuilder, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager, Wry};
 use tauri_plugin_global_shortcut::Shortcut;
 
 const VISIBLE: &str = "tray-visible";
@@ -13,6 +14,14 @@ const FULL_GUIDE: &str = "tray-full-guide";
 const EDIT: &str = "tray-edit";
 const CONFIG: &str = "tray-config";
 const QUIT: &str = "tray-quit";
+const UPDATE: &str = "tray-update";
+
+/// Item "Atualizar guias", que só entra no menu quando há o que atualizar.
+struct UpdateItem {
+    menu: Menu<Wry>,
+    item: MenuItem<Wry>,
+    shown: Mutex<bool>,
+}
 
 fn action_for(id: &str) -> Option<HotkeyAction> {
     match id {
@@ -21,6 +30,7 @@ fn action_for(id: &str) -> Option<HotkeyAction> {
         EDIT => Some(HotkeyAction::ToggleEdit),
         CONFIG => Some(HotkeyAction::OpenConfig),
         QUIT => Some(HotkeyAction::Quit),
+        UPDATE => Some(HotkeyAction::UpdateGuides),
         _ => None,
     }
 }
@@ -63,7 +73,28 @@ fn build_tray(app: &AppHandle, cfg: &HotkeysConfig, list: &[(Shortcut, HotkeyAct
         tray = tray.icon(icon.clone());
     }
     tray.build(app)?;
+    let item = MenuItem::with_id(app, UPDATE, "Atualizar guias", true, None::<&str>)?;
+    app.manage(UpdateItem { menu, item, shown: Mutex::new(false) });
     Ok(())
+}
+
+/// Põe ou tira o item no topo do menu; sem bandeja, não faz nada. Os métodos de menu esperam a
+/// thread principal: chamar só de fora dela e sem o lock do núcleo.
+pub fn set_update_item(app: &AppHandle, visible: bool) {
+    let Some(update) = app.try_state::<UpdateItem>() else { return };
+    let mut shown = update.shown.lock().unwrap_or_else(|e| e.into_inner());
+    if *shown == visible {
+        return;
+    }
+    let result = if visible {
+        update.menu.insert_items(&[&update.item], 0)
+    } else {
+        update.menu.remove(&update.item)
+    };
+    match result {
+        Ok(()) => *shown = visible,
+        Err(e) => eprintln!("menu da bandeja: {e}"),
+    }
 }
 
 #[cfg(test)]
@@ -77,6 +108,7 @@ mod tests {
         assert_eq!(action_for(EDIT), Some(HotkeyAction::ToggleEdit));
         assert_eq!(action_for(CONFIG), Some(HotkeyAction::OpenConfig));
         assert_eq!(action_for(QUIT), Some(HotkeyAction::Quit));
+        assert_eq!(action_for("tray-update"), Some(HotkeyAction::UpdateGuides));
         assert_eq!(action_for("outro"), None);
     }
 

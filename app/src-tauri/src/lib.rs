@@ -22,7 +22,7 @@ mod watcher;
 
 use crate::config::{load_config, save_config};
 use crate::core::{AppCore, Effect, Snapshot};
-use crate::full_guide::FullGuide;
+use crate::full_guide::{FullGuide, GuideUpdate};
 use crate::full_window::{create_full_guide_window, FULL_GUIDE};
 use crate::hotkeys::{bindings, HotkeyAction, EXIT_EDIT_KEY};
 use crate::data::load_data;
@@ -124,8 +124,11 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
             }
             Effect::OpenConfig => open_config(app),
             Effect::UpdateGuides => spawn_download(app),
-            // O menu da bandeja ainda não tem o item de atualização.
-            Effect::SyncTray => {}
+            Effect::SyncTray => {
+                // O lock é solto no fim do `let`, antes de mexer no menu.
+                let update = lock_core(app).update;
+                tray::set_update_item(app, matches!(update, GuideUpdate::Available | GuideUpdate::Failed));
+            }
             Effect::Quit => {
                 full_window::save_on_quit(app);
                 app.exit(0);
