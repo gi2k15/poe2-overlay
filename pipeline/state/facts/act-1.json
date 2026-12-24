@@ -90,7 +90,7 @@
   },
   {
     "id": "F1-9",
-    "statement": "Hunting Grounds: The Crowbell dá +2 pontos de passiva do Weapon Set.",
+    "statement": "Hunting Grounds: The Crowbell é opcional e dá +2 pontos de passiva do Weapon Set.",
     "kind": "reward",
     "area": "Hunting Grounds",
     "urls": [
@@ -145,6 +145,100 @@
       "https://www.poe2wiki.net/wiki/Act_1",
       "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
       "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-14",
+    "statement": "Mud Burrow: The Devourer solta Uncut Skill Gem de nível 2.",
+    "kind": "boss",
+    "area": "Mud Burrow",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Mud_Burrow"
+    ]
+  },
+  {
+    "id": "F1-15",
+    "statement": "The Grelwood: The Brambleghast solta Uncut Skill Gem de nível 2. Areagne, Forgotten Witch (rara de nome fixo, opcional, listada em Bosses no Maxroll) dá Uncut Support Gem de nível 1 na primeira vitória.",
+    "kind": "boss",
+    "area": "The Grelwood",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Grelwood",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_1"
+    ]
+  },
+  {
+    "id": "F1-16",
+    "statement": "The Red Vale: The Rust King solta Runed Skull Cap (item de quest) e Uncut Skill Gem de nível 3. O Maxroll diz que ele solta a última Runed Girdle; a wiki (página da área e dos itens) diz Runed Skull Cap, e foi a wiki que entrou na rota.",
+    "kind": "reward",
+    "area": "The Red Vale",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Red_Vale",
+      "https://www.poe2wiki.net/wiki/Runed_Skull_Cap",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F1-17",
+    "statement": "The Grim Tangle: The Rotten Druid solta Uncut Support Gem de nível 1.",
+    "kind": "reward",
+    "area": "The Grim Tangle",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Grim_Tangle",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F1-18",
+    "statement": "Tomb of the Consort: Asinia, the Praetor's Consort solta Asinia's Memorial Key Piece.",
+    "kind": "reward",
+    "area": "Tomb of the Consort",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Asinia%27s_Memorial_Key_Piece",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F1-19",
+    "statement": "Mausoleum of the Praetor: Draven, the Eternal Praetor solta Draven's Memorial Key Piece.",
+    "kind": "reward",
+    "area": "Mausoleum of the Praetor",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Draven%27s_Memorial_Key_Piece",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F1-20",
+    "statement": "Cemetery of the Eternals: Lachlann of Endless Lament solta Count Lachlann's Ring (item de quest); a arena dele, Memorial of the Lost, solta Uncut Skill Gem de nível 3.",
+    "kind": "reward",
+    "area": "Cemetery of the Eternals",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Count_Lachlann%27s_Ring",
+      "https://www.poe2wiki.net/wiki/Cemetery_of_the_Eternals",
+      "https://www.poe2wiki.net/wiki/Draven%27s_Memorial_Key_Piece",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F1-21",
+    "statement": "Freythorn: The King in the Mists solta Gembloom Skull, que ao ser usado dá +30 de Spirit e cria uma Uncut Spirit Gem de nível 4.",
+    "kind": "reward",
+    "area": "Freythorn",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_King_in_the_Mists_(Freythorn)",
+      "https://www.poe2wiki.net/wiki/Freythorn",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F1-22",
+    "statement": "Ogham Village: a arena de The Executioner solta Uncut Support Gem de nível 1; a Uncut Skill Gem de nível 5 é entregue por Leitis, não pelo chefe.",
+    "kind": "reward",
+    "area": "Ogham Village",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Ogham_Village",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
     ]
   }
 ]

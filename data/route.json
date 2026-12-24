@@ -101,12 +101,14 @@
             },
             {
               "text": "Mate {boss:The Devourer}.",
+              "reward": "Uncut Skill Gem de nível 2",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_1",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/Mud_Burrow"
               ]
             },
             {
@@ -156,11 +158,24 @@
             },
             {
               "text": "Mate {boss:The Brambleghast} se quiser.",
+              "reward": "Uncut Skill Gem de nível 2",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_1",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://www.poe2wiki.net/wiki/The_Grelwood"
+              ]
+            },
+            {
+              "text": "Se quiser, mate {boss:Areagne, Forgotten Witch} na cabana.",
+              "reward": "Uncut Support Gem de nível 1 na primeira vitória",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/The_Grelwood",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_1"
               ]
             }
           ]
@@ -179,12 +194,14 @@
             },
             {
               "text": "Ative os três obeliscos de ferrugem e mate {boss:The Rust King}.",
+              "reward": "Runed Skull Cap (item de quest) e Uncut Skill Gem de nível 3",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_1",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/The_Red_Vale"
               ]
             },
             {
@@ -242,13 +259,15 @@
               ]
             },
             {
-              "text": "Mate {boss:The Rotten Druid} se quiser: rende uma Uncut Support Gem.",
+              "text": "Mate {boss:The Rotten Druid} se quiser.",
+              "reward": "Uncut Support Gem de nível 1",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_1",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/The_Grim_Tangle"
               ]
             },
             {
@@ -306,13 +325,15 @@
               ]
             },
             {
-              "text": "Mate {boss:Asinia, the Praetor's Consort} e pegue a peça-chave da tumba.",
+              "text": "Mate {boss:Asinia, the Praetor's Consort}.",
+              "reward": "Asinia's Memorial Key Piece",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_1",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/Asinia%27s_Memorial_Key_Piece"
               ]
             },
             {
@@ -352,13 +373,15 @@
               ]
             },
             {
-              "text": "Mate {boss:Draven, the Eternal Praetor} e pegue a segunda peça-chave.",
+              "text": "Mate {boss:Draven, the Eternal Praetor}.",
+              "reward": "Draven's Memorial Key Piece",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_1",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/Draven%27s_Memorial_Key_Piece"
               ]
             },
             {
@@ -377,12 +400,15 @@
           "steps": [
             {
               "text": "Com as duas peças, abra o portão perto de Lachlann e mate {boss:Lachlann of Endless Lament}.",
+              "reward": "Count Lachlann's Ring (item de quest) e Uncut Skill Gem de nível 3",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_1",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/Count_Lachlann%27s_Ring",
+                "https://www.poe2wiki.net/wiki/Cemetery_of_the_Eternals"
               ]
             },
             {
@@ -411,7 +437,7 @@
               "text": "Mate {boss:The Crowbell}.",
               "reward": "{buff:+2 pontos de passiva do Weapon Set}",
               "kind": "boss",
-              "optional": false,
+              "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
@@ -452,13 +478,14 @@
             },
             {
               "text": "Mate {boss:The King in the Mists}.",
-              "reward": "{buff:+30 de Spirit} (permanente)",
+              "reward": "{buff:+30 de Spirit} (permanente) e uma Uncut Spirit Gem de nível 4",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/The_King_in_the_Mists_(Freythorn)"
               ]
             },
             {
@@ -532,12 +559,14 @@
             },
             {
               "text": "Mate {boss:The Executioner}, parte de {quest:The Trail of Corruption}.",
+              "reward": "Uncut Support Gem de nível 1",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Quest",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_1"
+                "https://poe2db.tw/us/Act_1",
+                "https://www.poe2wiki.net/wiki/Ogham_Village"
               ]
             },
             {
