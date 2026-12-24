@@ -207,3 +207,52 @@ def test_sources_from_requires_mark_seen_and_existing_file(env, capsys):
     assert e.value.code == 2
     assert main(["sources", "--mark-seen", "--from", str(env / "nao.json")]) == 2
     assert "nao.json" in capsys.readouterr().err
+
+
+def test_mark_seen_from_partial_snapshot_keeps_old_date_of_unread_url(env, monkeypatch):
+    import poe2route.cli as cli
+    put_route(env, cite_wiki)
+    facts = env / "pipeline/state/facts"
+    facts.mkdir(parents=True)
+    (facts / "act-1.json").write_text(json.dumps([{"urls": [MAXROLL]}]))
+    assert main(["sources", "--mark-seen"]) == 0
+
+    def wiki_down(r, c):
+        ok = make_fetcher(r, date=DATA_2)
+
+        def handler(req):
+            if req.url.host == "maxroll.gg":
+                return httpx.Response(200, text=f'<meta property="article:modified_time" content="{DATA_2}"/>')
+            return httpx.Response(403)
+
+        return Fetcher(ok.cache_dir, "t", transport=httpx.MockTransport(handler), sleep=lambda s: None)
+
+    monkeypatch.setattr(cli, "_build_fetcher", wiki_down)
+    snap = env / "pipeline/out/antes.json"
+    assert main(["sources", "--out", str(snap)]) == 2
+    asked = []
+    monkeypatch.setattr(cli, "_build_fetcher", lambda r, c: make_fetcher(r, date=DATA_2, asked=asked))
+    assert main(["sources", "--mark-seen", "--from", str(snap)]) == 0
+    seen = load_seen(env / "pipeline/state/sources-seen.json")
+    assert seen[URL] == DATA_1 and seen[MAXROLL] == DATA_2
+    assert asked == []
+
+
+@pytest.mark.parametrize("content", ["{quebrado", "[]"])
+@pytest.mark.parametrize("broken", ["seen", "from"])
+def test_sources_invalid_json_exits_2_without_overwriting(env, capsys, broken, content):
+    put_route(env, cite_wiki)
+    seen = env / "pipeline/state/sources-seen.json"
+    seen.parent.mkdir(parents=True, exist_ok=True)
+    args = ["sources", "--mark-seen"]
+    if broken == "seen":
+        bad = seen
+    else:
+        bad = env / "antes.json"
+        args += ["--from", str(bad)]
+    bad.write_text(content)
+    assert main(args) == 2
+    err = capsys.readouterr().err
+    assert "erro:" in err and bad.name in err and "JSON" in err
+    assert bad.read_text() == content
+    assert broken == "seen" or not seen.exists()

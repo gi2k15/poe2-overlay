@@ -23,6 +23,10 @@ TITLES_PER_CALL = 50
 MODIFIED_META = re.compile(r'<meta property="article:modified_time" content="([^"]+)"')
 
 
+class SeenError(Exception):
+    pass
+
+
 @dataclass
 class SourceDates:
     dates: dict[str, str]  # URL -> data
@@ -80,9 +84,9 @@ def _wiki_dates(fetcher: Fetcher, urls: list[str], out: SourceDates) -> None:
             page = pages.get(final, {})
             if page.get("missing"):
                 date = GONE
-            elif page.get("revisions"):
-                date = page["revisions"][0]["timestamp"]
             else:
+                date = (page.get("revisions") or [{}])[0].get("timestamp")
+            if not date:
                 out.failures[WIKI] = f"sem data de edição para a página {title}"
                 continue
             out.dates.update({url: date for url in by_title[title]})
@@ -120,7 +124,13 @@ def changed_sources(seen: dict[str, str], now: dict[str, str]) -> list[SourceCha
 def load_seen(path: Path) -> dict[str, str]:
     if not path.exists():
         return {}
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise SeenError(f"{path}: JSON inválido ({exc})") from exc
+    if not isinstance(data, dict):
+        raise SeenError(f"{path}: JSON inválido (esperado um objeto {{url: data}})")
+    return data
 
 
 def write_dates(path: Path, dates: dict[str, str]) -> None:

@@ -141,3 +141,9 @@ def test_mark_seen_without_any_date_does_not_create_file(tmp_path):
     p = tmp_path / "sources-seen.json"
     mark_seen(p, ["a"], {})
     assert not p.exists()
+
+
+def test_revision_without_timestamp_is_failure(tmp_path):
+    f = make(tmp_path, lambda req: wiki({"pages": [{"title": "Act 1", "revisions": [{}]}]}))
+    r = fetch_source_dates(f, [W + "Act_1"])
+    assert r.dates == {} and set(r.failures) == {"poe2wiki.net"}

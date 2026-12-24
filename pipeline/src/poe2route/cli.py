@@ -18,6 +18,7 @@ from .fetch import FetchError, Fetcher
 from .online import load_facts
 from .snapshot import collect_bundles
 from .source_dates import (
+    SeenError,
     changed_sources,
     fetch_source_dates,
     load_seen,
@@ -109,19 +110,24 @@ def _sources(args) -> int:
     if not route_path.exists():
         print(f"erro: {route_path} não encontrado", file=sys.stderr)
         return 1
-    snapshot: dict[str, str] = {}
-    if args.from_file:
-        if not args.from_file.is_file():
-            print(f"erro: {args.from_file} não encontrado", file=sys.stderr)
-            return 2
-        snapshot = load_seen(args.from_file)
+    if args.from_file and not args.from_file.is_file():
+        print(f"erro: {args.from_file} não encontrado", file=sys.stderr)
+        return 2
+    seen_path = paths.state_dir(root) / "sources-seen.json"
+    try:
+        seen = load_seen(seen_path)
+        snapshot = load_seen(args.from_file) if args.from_file else {}
+    except SeenError as e:
+        print(f"erro: {e}", file=sys.stderr)
+        return 2
     route = json.loads(route_path.read_text(encoding="utf-8"))
     urls = watched_urls(route, load_facts(root, range(1, 7)))
-    # com --from, a data anterior à revisão vale; só se consulta o que não está no arquivo
-    result = fetch_source_dates(_build_fetcher(root, cfg), [u for u in urls if u not in snapshot])
+    # com --from, vale a data lida antes da revisão; só se consulta o que nunca foi lido, para
+    # não marcar como vista uma edição que ninguém revisou
+    skip = {*snapshot, *seen} if args.from_file else set()
+    result = fetch_source_dates(_build_fetcher(root, cfg), [u for u in urls if u not in skip])
     dates = {**result.dates, **{u: snapshot[u] for u in urls if u in snapshot}}
-    seen_path = paths.state_dir(root) / "sources-seen.json"
-    for c in changed_sources(load_seen(seen_path), dates):
+    for c in changed_sources(seen, dates):
         print(f"mudou {c.url}: {c.before or 'nunca revisada'} → {c.after}")
     for domain, message in sorted(result.failures.items()):
         print(f"falha {domain}: {message}")
