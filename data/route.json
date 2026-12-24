@@ -326,7 +326,7 @@
             },
             {
               "text": "Mate {boss:Asinia, the Praetor's Consort}.",
-              "reward": "Asinia's Memorial Key Piece",
+              "reward": "Asinia's Memorial Key Piece (item de quest)",
               "kind": "boss",
               "optional": false,
               "sources": [
@@ -374,7 +374,7 @@
             },
             {
               "text": "Mate {boss:Draven, the Eternal Praetor}.",
-              "reward": "Draven's Memorial Key Piece",
+              "reward": "Draven's Memorial Key Piece (item de quest)",
               "kind": "boss",
               "optional": false,
               "sources": [
@@ -435,7 +435,7 @@
             },
             {
               "text": "Mate {boss:The Crowbell}.",
-              "reward": "{buff:+2 pontos de passiva do Weapon Set}",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
@@ -480,7 +480,7 @@
               "text": "Mate {boss:The King in the Mists}.",
               "reward": "{buff:+30 de Spirit} (permanente) e uma Uncut Spirit Gem de nível 4",
               "kind": "boss",
-              "optional": false,
+              "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
@@ -526,7 +526,7 @@
             },
             {
               "text": "Ache o alaúde de Una na cabana e entregue-o na cidade ({quest:The Lost Lute}).",
-              "reward": "{buff:+2 pontos de passiva do Weapon Set}",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "quest",
               "optional": true,
               "sources": [
@@ -1980,7 +1980,7 @@
               ]
             },
             {
-              "text": "Volte com as Verisium Spikes e liberte Freya Hartlin e vença {boss:Omniphobia, Fear Manifest}.",
+              "text": "Volte com as Verisium Spikes, liberte Freya Hartlin e vença {boss:Omniphobia, Fear Manifest}.",
               "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente), no Mist-shrouded Tome entregue por Tujen, e Uncut Skill Gem de nível 13",
               "kind": "boss",
               "optional": true,
@@ -2215,7 +2215,7 @@
             },
             {
               "text": "Mate {boss:Yama The White}.",
-              "reward": "Silver Coin: entregue a Navali para ir ao Trial of the Ancestors, onde se ganham {buff:+2 pontos de passiva de Weapon Set} (permanente); Nos três testes (Tawhoa, Tasalio, Ngamahu) escolha {buff:+5% de resistência elemental ou +5 de atributo} em cada tatuagem (permanente)",
+              "reward": "Silver Coin: entregue a Navali para ir ao Trial of the Ancestors, onde se ganham {buff:+2 pontos de passiva de Weapon Set} (permanente); nos três testes (Tawhoa, Tasalio, Ngamahu) escolha {buff:+5% de resistência elemental ou +5 de atributo} em cada tatuagem (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
