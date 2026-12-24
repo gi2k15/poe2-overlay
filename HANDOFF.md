@@ -9,7 +9,7 @@
   - tem config, progresso por personagem e a janela guia conforme o mockup;
   - tem modo edição (opacidade, fonte, personagem, mover e redimensionar);
   - segue a rota de exemplo do Ato 1 (`data/`).
-- **Testes (23/12):** 217 em Rust (212 + 5 com o `Client.txt` real anonimizado), 88 em Vitest e 117 em pytest.
+- **Testes (23/12):** 224 em Rust (219 + 5 com o `Client.txt` real anonimizado), 88 em Vitest e 117 em pytest.
 
 **Decisões:**
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
@@ -40,7 +40,9 @@
 
 **Overlay só com o jogo em foco (18/12):** `focus.rs` (x11rb, polling 300 ms de `_NET_ACTIVE_WINDOW`) esconde o overlay por CSS quando a janela ativa não é o PoE2 (`steam_app_2694490`/título `Path of Exile 2`) nem o próprio app; F10 e modo edição continuam valendo; desligar com `only_when_game_focused = false` no `config.toml`. Não verificado no jogo: se `_NET_ACTIVE_WINDOW` muda no Alt+Tab (com app Wayland nativo ativo o valor é fixo, 0x200000, e o overlay deve esconder).
 
-**Guia completo (F11), ajustes concluídos na `main` (19/12):** F11 só abre com o jogo em foco (`only_when_game_focused`); atos colapsáveis (a escolha do leitor é lembrada entre re-renders); passos com `reward`; conclusão por passo com `done` em `progress.json` (clique alterna, Shift+clique alterna este e os anteriores; o cursor só avança; progresso antigo é migrado); legendas de atalho fixas na base das duas janelas (cinza `#999999`, tecla do F11 vinda do config). Janela `full-guide` sem decoração e OPACA (a transparente piscava no WebKit sem DMA-BUF); F11 usa `hide()`/`show()` e o estado `SHOWN`; arrasta pelo cabeçalho, ✕ oculta, geometria em `[full_guide_window]` do `config.toml`. Spec: `docs/superpowers/specs/2026-12-19-guia-completo-ajustes-design.md`. Minor: `cargo fmt` indisponível.
+**Guia completo (F11), ajustes concluídos na `main` (19/12):** F11 só abre com o jogo em foco (`only_when_game_focused`); atos colapsáveis (a escolha do leitor é lembrada entre re-renders); passos com `reward`; conclusão por passo com `done` em `progress.json` (progresso antigo é migrado); legendas de atalho fixas na base das duas janelas (cinza `#999999`, tecla do F11 vinda do config). Janela `full-guide` sem decoração e OPACA (a transparente piscava no WebKit sem DMA-BUF); F11 usa `hide()`/`show()` e o estado `SHOWN`; arrasta pelo cabeçalho, ✕ oculta, geometria em `[full_guide_window]` do `config.toml`. Spec: `docs/superpowers/specs/2026-12-19-guia-completo-ajustes-design.md`. Minor: `cargo fmt` indisponível.
+
+**Clique no F11 e personagem novo (24/12):** clique põe o guia no passo (ele e os seguintes voltam a pendentes; os anteriores ficam como estão), Ctrl+clique conclui, Shift+clique conclui até ali; nenhum clique desmarca. Entrar em The Riverbank (`G1_1`) com o cursor já adiante zera um guia sem nome, que ganha o nome no primeiro level up (mesmo nome com nível menor substitui o antigo). **O log não registra quest entregue**: etapas só são marcadas por zona, Alt+↓ ou clique; o Bruno não quis usar `You have received N Passive Skill Points` por agora. Falta testar no jogo (Ctrl/Shift na janela sem foco de teclado, personagem novo).
 
 **Ícone na bandeja (23/12):** `tray.rs` (Tauri `tray-icon`; requer `libayatana-appindicator`, e sem ela o app abre com aviso). Menu: overlay (F10), guia completo (abre mesmo sem o jogo em foco), modo edição (F9), abrir `config.toml` e Sair (salva a geometria). O menu só enfileira no `Dispatcher`. Conferido via D-Bus: guia, edição, config e Sair. O Tauri não emite clique no ícone no Linux. O ícone ainda é o padrão do Tauri (`app/src-tauri/icons/`).
 
@@ -51,7 +53,7 @@
 **Depois: Fase 6, parte 2 (distribuição)**, com design próprio: download, instalação, instruções, licença e conteúdo de terceiros.
 
 **Próximos passos:**
-0. **Bruno testa no jogo (reiniciar o app antes):** F11 com outro app em foco (não deve abrir), F11 com o jogo (foco, repaint, F11 repetido, Alt+Tab), Shift+clique entre atos, progresso antigo abrindo no mesmo passo, legenda na base com poucos passos nas duas janelas.
+0. **Bruno testa no jogo (reiniciar o app antes):** F11 com outro app em foco (não deve abrir), F11 com o jogo (foco, repaint, F11 repetido, Alt+Tab), clique/Ctrl+clique/Shift+clique entre atos, personagem novo, progresso antigo abrindo no mesmo passo, legenda na base com poucos passos nas duas janelas.
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
 2. Enriquecer os Atos 5–6 (recompensas, opcionais, dicas) quando surgirem guias; conferir os Atos 2–6 no jogo.
 3. Layouts (janela de mapa, Fase 5) **em espera**: o Bruno só aceita fontes atualizadas depois do 1.0 e hoje não há nenhuma (Path of Levelling 2 e Mobalytics são de antes de 11/12/2026; Maxroll, wiki e poe2db não têm mapas). Design pronto, com a direção "baixar sob demanda com cache e commit fixo", em `docs/superpowers/specs/2026-12-19-mapa-layouts-design.md`. `scripts/update-guides` vigia a data das imagens (`LAYOUT_SOURCES`) e avisa quando houver fonte pós-1.0; os autores (Kami-Guru, Lolcohol) autorizaram o uso dos Atos 1–4 em 17/12, mas isso não resolve a defasagem.

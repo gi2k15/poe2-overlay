@@ -60,3 +60,6 @@ export interface FullGuide {
   character: string | null;
   hotkeyHint: string;
 }
+
+/** O que o clique num passo pede (`ClickMode` no Rust). */
+export type ClickMode = 'go' | 'done' | 'doneUpTo';

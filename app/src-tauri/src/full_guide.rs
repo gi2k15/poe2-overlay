@@ -68,7 +68,7 @@ pub fn build_full_guide(route: &Route, areas: &Areas, cursor: Cursor, character:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::{Progress, Tracker};
+    use crate::state::{ClickMode, Progress, Tracker};
     use crate::route::{parse_areas, parse_route};
     use serde_json::{json, Value};
 
@@ -130,7 +130,7 @@ mod tests {
     #[test] fn range_crosses_acts() {
         let (r, a) = fixture();
         let mut t = Tracker::new(Progress::default(), &r);
-        assert_eq!(t.toggle_step(2, 0, true, &r), Ok(true));
+        assert_eq!(t.click_step(2, 0, ClickMode::DoneUpTo, &r), Ok(true));
         let g = build_full_guide(&r, &a, t.cursor(), None, t.done());
         let all: Vec<bool> = g.acts.iter().flat_map(|x| &x.visits).flat_map(|v| &v.steps).map(|s| s.done).collect();
         assert_eq!(all, [true; 5]);

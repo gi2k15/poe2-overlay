@@ -5,7 +5,7 @@ use crate::hotkeys::{hotkey_label, HotkeyAction};
 use crate::log::{parse_line, LogHistory, World};
 use crate::route::{Areas, Route};
 use crate::full_guide::{build_full_guide, FullGuide};
-use crate::state::{GuideView, Progress, Tracker};
+use crate::state::{ClickMode, GuideView, Progress, Tracker};
 use serde::Serialize;
 use std::path::PathBuf;
 
@@ -238,15 +238,15 @@ impl AppCore {
     pub fn full_guide(&self) -> FullGuide {
         let mut g = build_full_guide(&self.route, &self.areas, self.tracker.cursor(), self.tracker.character(), self.tracker.done());
         g.hotkey_hint = format!(
-            "{} fecha · Clique alterna o passo · Shift+clique alterna até aqui",
+            "{} fecha · Clique vai ao passo · Ctrl+clique conclui · Shift+clique conclui até aqui",
             hotkey_label(&self.config.hotkeys.full_guide)
         );
         g
     }
 
-    /// Alterna a conclusão de um passo a pedido do usuário (clique no guia completo).
-    pub fn toggle_step(&mut self, visit: usize, step: usize, range: bool) -> Result<Vec<Effect>, String> {
-        let changed = self.tracker.toggle_step(visit, step, range, &self.route)?;
+    /// Clique num passo do guia completo.
+    pub fn click_step(&mut self, visit: usize, step: usize, mode: ClickMode) -> Result<Vec<Effect>, String> {
+        let changed = self.tracker.click_step(visit, step, mode, &self.route)?;
         Ok(Self::changed(changed))
     }
 
@@ -415,20 +415,20 @@ mod tests {
         assert_eq!(c.on_action(HotkeyAction::Quit), vec![Effect::SetEditMode(false), Effect::Quit]);
     }
 
-    #[test] fn toggle_step_marks_and_saves() {
+    #[test] fn click_step_marks_and_saves() {
         let mut c = core();
-        assert_eq!(c.toggle_step(2, 0, true), Ok(vec![Effect::EmitView, Effect::SaveProgress]));
+        assert_eq!(c.click_step(2, 0, ClickMode::DoneUpTo), Ok(vec![Effect::EmitView, Effect::SaveProgress]));
         assert_eq!(c.view().zone_name, "Mud Burrow");
         assert_eq!(c.full_guide().cursor, Cursor { visit: 2, step: 1 });
     }
-    #[test] fn toggle_step_invalid_is_error_without_effects() {
-        let mut c = core(); assert!(c.toggle_step(5, 0, false).is_err()); assert!(c.toggle_step(0, 9, true).is_err());
+    #[test] fn click_step_invalid_is_error_without_effects() {
+        let mut c = core(); assert!(c.click_step(5, 0, ClickMode::Go).is_err()); assert!(c.click_step(0, 9, ClickMode::Done).is_err());
         assert_eq!(c.tracker.cursor(), Cursor { visit: 0, step: 0 });
     }
     #[test]
     fn full_guide_hint_uses_config_key() {
         let mut c = core();
-        assert_eq!(c.full_guide().hotkey_hint, "F11 fecha · Clique alterna o passo · Shift+clique alterna até aqui");
+        assert_eq!(c.full_guide().hotkey_hint, "F11 fecha · Clique vai ao passo · Ctrl+clique conclui · Shift+clique conclui até aqui");
         c.config.hotkeys.full_guide = "F7".into();
         assert!(c.full_guide().hotkey_hint.starts_with("F7 fecha"));
     }

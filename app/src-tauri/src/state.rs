@@ -41,6 +41,18 @@ impl StepKey {
     }
 }
 
+/// O que o clique num passo do guia completo pede.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ClickMode {
+    /// Põe o guia no passo: ele e os seguintes voltam a pendentes.
+    Go,
+    /// Conclui o passo.
+    Done,
+    /// Conclui o passo e todos os anteriores.
+    DoneUpTo,
+}
+
 /// `done` no JSON: lista de strings (`null` = progresso antigo, a migrar); string inválida é descartada.
 mod done_serde {
     use super::StepKey;
@@ -162,9 +174,14 @@ impl Tracker {
                 if areas.is_town_or_hideout(area_id) {
                     return self.off_route.take().is_some();
                 }
+                let visits = route.visits();
+                let new_character = self.cursor().visit > 0
+                    && visits.first().is_some_and(|(_, v)| v.matches(area_id));
+                if new_character {
+                    self.start_new_character();
+                }
                 let before = (self.cursor(), self.off_route.clone(), self.area_level);
                 let from = self.cursor().visit;
-                let visits = route.visits();
                 let keys = step_keys(&visits);
                 let found = visits
                     .iter()
@@ -190,7 +207,7 @@ impl Tracker {
                     }
                 }
                 self.area_level = Some(*level);
-                before != (self.cursor(), self.off_route.clone(), self.area_level)
+                new_character || before != (self.cursor(), self.off_route.clone(), self.area_level)
             }
             LogEvent::LevelUp { character, level, .. } => {
                 if *character == self.current {
@@ -202,7 +219,11 @@ impl Tracker {
                 // Primeiro uso: o progresso anônimo passa a pertencer ao personagem.
                 let anon = if self.current.is_empty() { self.progress.characters.remove("") } else { None };
                 if let Some(anon) = anon {
-                    self.progress.characters.entry(character.clone()).or_insert(anon);
+                    // Nome repetido com nível menor: o personagem antigo foi apagado e recriado.
+                    let recreated = self.progress.characters.get(character).is_none_or(|old| old.level > Some(*level));
+                    if recreated {
+                        self.progress.characters.insert(character.clone(), anon);
+                    }
                 }
                 self.current = character.clone();
                 self.cur_mut().level = Some(*level);
@@ -252,37 +273,53 @@ impl Tracker {
         };
         let ch = self.cur_mut();
         ch.done.get_or_insert_with(BTreeSet::new).remove(&key);
+        ch.cursor.step = key.step;
+        ch.anchor = anchor_at(&visits, cursor.visit);
         normalize(ch, &visits, &keys);
         self.clear_if_visit_changed(cursor);
         true
     }
 
-    /// Alterna a conclusão de um passo; com `range`, aplica o novo estado a ele e a todos os anteriores.
-    pub fn toggle_step(&mut self, visit: usize, step: usize, range: bool, route: &Route) -> Result<bool, String> {
+    /// Clique num passo do guia completo.
+    pub fn click_step(&mut self, visit: usize, step: usize, mode: ClickMode, route: &Route) -> Result<bool, String> {
         let visits = route.visits();
         let keys = step_keys(&visits);
         let Some(target) = keys.get(visit).and_then(|k| k.get(step)).cloned() else {
             return Err(format!("passo fora da rota: visita {visit}, passo {step}"));
         };
-        let new_state = !self.done().contains(&target);
-        let before = self.cursor();
+        let before = self.cur().clone();
         let ch = self.cur_mut();
         let done = ch.done.get_or_insert_with(BTreeSet::new);
-        let affected: Vec<&StepKey> = if range {
-            keys[..visit].iter().flatten().chain(keys[visit][..=step].iter()).collect()
-        } else {
-            vec![&target]
-        };
-        for key in affected {
-            if new_state {
-                done.insert(key.clone());
-            } else {
-                done.remove(key);
+        match mode {
+            ClickMode::Go => {
+                for key in keys[visit][step..].iter().chain(keys[visit + 1..].iter().flatten()) {
+                    done.remove(key);
+                }
+                ch.cursor = Cursor { visit, step };
+                ch.anchor = anchor_at(&visits, visit);
+            }
+            ClickMode::Done => {
+                done.insert(target);
+                normalize(ch, &visits, &keys);
+            }
+            ClickMode::DoneUpTo => {
+                done.extend(keys[..visit].iter().flatten().chain(&keys[visit][..=step]).cloned());
+                normalize(ch, &visits, &keys);
             }
         }
-        normalize(ch, &visits, &keys);
-        self.clear_if_visit_changed(before);
-        Ok(true)
+        let changed = *ch != before;
+        self.clear_if_visit_changed(before.cursor);
+        Ok(changed)
+    }
+
+    /// Entrar na primeira área do jogo com o personagem atual já adiante na rota: é um personagem
+    /// novo, ainda sem nome (o log só o traz no primeiro level up). Guia zerado até lá.
+    fn start_new_character(&mut self) {
+        self.current = String::new();
+        let fresh = CharProgress { done: Some(BTreeSet::new()), ..CharProgress::default() };
+        self.progress.characters.insert(String::new(), fresh);
+        self.progress.last_character = None;
+        self.off_route = None;
     }
 
     /// Passos concluídos do personagem atual.
@@ -394,7 +431,7 @@ fn keys_before(keys: &[Vec<StepKey>], cursor: Cursor) -> BTreeSet<StepKey> {
     out
 }
 
-/// Cursor = primeiro passo pendente a partir de `(cursor.visit, 0)`; sem pendente, o último passo da rota.
+/// Cursor = primeiro passo pendente a partir do próprio cursor; sem pendente, o último passo da rota.
 /// Nunca diminui `cursor.visit`. Atualiza a âncora quando o cursor muda.
 fn normalize(ch: &mut CharProgress, visits: &[(u8, &Visit)], keys: &[Vec<StepKey>]) {
     let empty = BTreeSet::new();
@@ -405,7 +442,7 @@ fn normalize(ch: &mut CharProgress, visits: &[(u8, &Visit)], keys: &[Vec<StepKey
         .enumerate()
         .skip(start)
         .flat_map(|(v, ks)| ks.iter().enumerate().map(move |(s, k)| (v, s, k)))
-        .find(|(_, _, k)| !done.contains(k))
+        .find(|&(v, s, k)| (v > start || s >= ch.cursor.step) && !done.contains(k))
         .map(|(v, s, _)| Cursor { visit: v, step: s });
     let target = pending
         .or_else(|| {
@@ -533,7 +570,7 @@ mod tests {
         let (r, _) = fixture(); let mut t = at(1, 0, &r);
         assert!(t.step_next(&r));
         assert_eq!(t.progress().characters[""].anchor, anc("G1_2", 0));
-        assert_eq!(t.toggle_step(1, 1, true, &r), Ok(true));
+        assert_eq!(t.click_step(1, 1, ClickMode::DoneUpTo, &r), Ok(true));
         assert_eq!(t.cursor(), c(2, 0));
         assert_eq!(t.progress().characters[""].anchor, anc("G1_3", 0));
         assert!(!t.step_prev(&r));
@@ -627,8 +664,8 @@ mod tests {
     }
     #[test] fn area_behind_is_off_route() {
         let (r, a) = fixture(); let mut t = at(3, 0, &r);
-        t.apply(&area_ev("G1_1"), &r, &a); assert_eq!(t.cursor(), c(3, 0));
-        assert_eq!(t.view(&r, &a).off_route, Some("The Riverbank".into()));
+        t.apply(&area_ev("G1_3"), &r, &a); assert_eq!(t.cursor(), c(3, 0));
+        assert_eq!(t.view(&r, &a).off_route, Some("Mud Burrow".into()));
     }
     #[test] fn alt_area_id_moves_cursor_to_visit() {
         let route = json!({
@@ -723,7 +760,7 @@ mod tests {
         let mut t = at(5, 2, &r);
         assert_eq!(t.cursor(), c(0, 0));
         assert!(!t.step_next(&r));
-        assert!(t.toggle_step(0, 0, false, &r).is_err());
+        assert!(t.click_step(0, 0, ClickMode::Done, &r).is_err());
         t.apply(&area_ev("G1_2"), &r, &a);
         let v = t.view(&r, &a);
         assert_eq!((v.zone_name.as_str(), v.step_count), ("", 0));
@@ -748,7 +785,7 @@ mod tests {
         let ch: CharProgress = serde_json::from_str(r#"{"cursor":{"visit":1,"step":1},"done":[]}"#).unwrap();
         let mut p = Progress::default(); p.characters.insert(String::new(), ch);
         let t = Tracker::new(p, &r);
-        assert!(t.done().is_empty()); assert_eq!(t.cursor(), c(1, 0));
+        assert!(t.done().is_empty()); assert_eq!(t.cursor(), c(1, 1));
     }
     #[test] fn done_json_is_string_list_and_skips_invalid() {
         let ch: CharProgress = serde_json::from_str(r#"{"done":["G1_1#0:0","lixo"]}"#).unwrap();
@@ -798,66 +835,57 @@ mod tests {
     }
     #[test] fn apply_keeps_unmarks_before_old_cursor() {
         let (r, a) = fixture(); let mut t = at(2, 0, &r);
-        t.toggle_step(0, 0, false, &r).unwrap();
+        t.click_step(0, 0, ClickMode::Go, &r).unwrap();
+        t.click_step(2, 0, ClickMode::Go, &r).unwrap();
         t.apply(&area_ev("G1_2"), &r, &a);
         assert_eq!(t.cursor(), c(3, 0));
         assert!(!t.done().contains(&k("G1_1", 0, 0)));
     }
     #[test] fn toggle_ahead_marks_without_moving_current() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
-        t.toggle_step(2, 0, false, &r).unwrap();
+        t.click_step(2, 0, ClickMode::Done, &r).unwrap();
         assert_eq!(t.cursor(), c(0, 0)); assert!(t.done().contains(&k("G1_3", 0, 0)));
         assert!(!t.view(&r, &a).steps[0].done);
     }
     #[test] fn completing_current_visit_by_click_advances() {
         let (r, _) = fixture(); let mut t = at(1, 0, &r);
-        t.toggle_step(1, 1, true, &r).unwrap(); assert_eq!(t.cursor(), c(2, 0));
-    }
-    #[test] fn range_unmark_keeps_visit() {
-        let (r, _) = fixture(); let mut t = at(3, 0, &r);
-        assert_eq!(t.toggle_step(3, 0, true, &r), Ok(true)); assert_eq!(t.cursor(), c(3, 1));
-        assert_eq!(t.toggle_step(3, 0, true, &r), Ok(true));
-        assert_eq!(t.cursor(), c(3, 0)); assert!(t.done().is_empty());
-    }
-    #[test] fn unmark_before_cursor_is_visual_only() {
-        let (r, _) = fixture(); let mut t = at(2, 0, &r);
-        t.toggle_step(0, 1, false, &r).unwrap(); assert_eq!(t.cursor(), c(2, 0));
+        t.click_step(1, 1, ClickMode::DoneUpTo, &r).unwrap(); assert_eq!(t.cursor(), c(2, 0));
     }
     #[test] fn log_still_searches_forward_after_unmark() {
         let (r, a) = fixture(); let mut t = at(3, 0, &r);
-        t.toggle_step(1, 0, true, &r).unwrap();
+        t.click_step(1, 0, ClickMode::DoneUpTo, &r).unwrap();
         t.apply(&area_ev("G1_2"), &r, &a);
         assert_eq!(t.cursor().visit, 3);
     }
     #[test] fn all_done_points_to_last_step() {
         let (r, _) = fixture(); let mut t = at(0, 0, &r);
-        t.toggle_step(3, 1, true, &r).unwrap();
+        t.click_step(3, 1, ClickMode::DoneUpTo, &r).unwrap();
         assert_eq!(t.cursor(), c(3, 1)); assert!(!t.step_next(&r));
         assert!(t.step_prev(&r)); assert_eq!(t.cursor(), c(3, 1)); assert!(!t.done().contains(&k("G1_2", 1, 1)));
     }
     #[test] fn toggle_out_of_range_is_error() {
         let (r, _) = fixture(); let mut t = at(1, 1, &r);
-        assert_eq!(t.toggle_step(4, 0, false, &r), Err("passo fora da rota: visita 4, passo 0".into()));
-        assert!(t.toggle_step(2, 1, false, &r).is_err());
+        assert_eq!(t.click_step(4, 0, ClickMode::Done, &r), Err("passo fora da rota: visita 4, passo 0".into()));
+        assert!(t.click_step(2, 1, ClickMode::Done, &r).is_err());
         assert_eq!(t.cursor(), c(1, 1));
     }
     #[test] fn toggle_to_other_visit_clears_off_route_and_area_level() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
         t.apply(&area_ev_lvl(7, "Abyss_Hub"), &r, &a);
         assert_eq!(t.view(&r, &a).off_route, Some("Abyss_Hub".into()));
-        t.toggle_step(0, 2, true, &r).unwrap();
+        t.click_step(0, 2, ClickMode::DoneUpTo, &r).unwrap();
         assert_eq!(t.cursor(), c(1, 0));
         let v = t.view(&r, &a); assert_eq!((v.off_route, v.area_level), (None, None));
     }
     #[test] fn toggle_same_visit_keeps_area_level() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
         t.apply(&area_ev_lvl(3, "G1_1"), &r, &a);
-        t.toggle_step(0, 0, false, &r).unwrap();
+        t.click_step(0, 0, ClickMode::Done, &r).unwrap();
         assert_eq!(t.cursor(), c(0, 1)); assert_eq!(t.view(&r, &a).area_level, Some(3));
     }
     #[test] fn view_marks_done_steps() {
         let (r, a) = fixture(); let mut t = at(1, 0, &r);
-        t.toggle_step(1, 1, false, &r).unwrap();
+        t.click_step(1, 1, ClickMode::Done, &r).unwrap();
         let v = t.view(&r, &a);
         assert_eq!(v.step_index, 0); assert!(v.steps[1].done); assert!(!v.steps[0].done);
     }
@@ -865,6 +893,65 @@ mod tests {
         let (r, a) = fixture(); let mut t = at(1, 0, &r);
         t.apply(&lvl("A", 2), &r, &a);
         assert!(t.progress().characters["A"].done.as_ref().unwrap().contains(&k("G1_1", 0, 2)));
+    }
+
+    #[test] fn go_reopens_clicked_and_later_steps() {
+        let (r, _) = fixture(); let mut t = at(3, 0, &r);
+        assert_eq!(t.click_step(1, 1, ClickMode::Go, &r), Ok(true));
+        assert_eq!(t.cursor(), c(1, 1));
+        assert_eq!(done_of(&t), ["G1_1#0:0", "G1_1#0:1", "G1_1#0:2", "G1_2#0:0"]);
+        assert_eq!(t.progress().characters[""].anchor, anc("G1_2", 0));
+        assert_eq!(t.click_step(1, 1, ClickMode::Go, &r), Ok(false));
+    }
+    #[test] fn go_ahead_keeps_earlier_steps_pending() {
+        let (r, _) = fixture(); let mut t = at(0, 0, &r);
+        t.click_step(1, 1, ClickMode::Go, &r).unwrap();
+        assert_eq!(t.cursor(), c(1, 1)); assert!(t.done().is_empty());
+        assert!(t.step_next(&r)); assert_eq!(t.cursor(), c(2, 0));
+    }
+    #[test] fn step_prev_after_go_goes_back() {
+        let (r, _) = fixture(); let mut t = at(0, 0, &r);
+        t.click_step(0, 2, ClickMode::Go, &r).unwrap();
+        assert!(t.step_prev(&r)); assert_eq!(t.cursor(), c(0, 1));
+    }
+    #[test] fn done_click_never_unmarks() {
+        let (r, _) = fixture(); let mut t = at(2, 0, &r);
+        assert_eq!(t.click_step(0, 1, ClickMode::Done, &r), Ok(false));
+        assert_eq!(t.click_step(1, 1, ClickMode::DoneUpTo, &r), Ok(false));
+        assert!(t.done().contains(&k("G1_1", 0, 1)));
+    }
+    #[test] fn first_area_starts_a_new_character() {
+        let (r, a) = fixture(); let mut t = Tracker::new(Progress::default(), &r);
+        t.apply(&lvl("Velho", 30), &r, &a);
+        t.apply(&area_ev("G1_3"), &r, &a);
+        assert!(t.apply(&area_ev("G1_1"), &r, &a));
+        assert_eq!((t.character(), t.cursor()), (None, c(0, 0)));
+        assert!(t.done().is_empty()); assert_eq!(t.progress().last_character, None);
+        t.apply(&lvl("Novo", 2), &r, &a);
+        assert_eq!(t.character(), Some("Novo".into()));
+        assert_eq!(t.progress().characters["Velho"].cursor, c(2, 0));
+    }
+    #[test] fn first_area_again_at_the_start_keeps_character() {
+        let (r, a) = fixture(); let mut t = Tracker::new(Progress::default(), &r);
+        t.apply(&lvl("A", 2), &r, &a);
+        t.apply(&area_ev("G1_1"), &r, &a);
+        assert_eq!(t.character(), Some("A".into()));
+    }
+    #[test] fn reused_name_with_lower_level_replaces_old_progress() {
+        let (r, a) = fixture(); let mut t = Tracker::new(Progress::default(), &r);
+        t.apply(&lvl("A", 30), &r, &a);
+        t.apply(&area_ev("G1_3"), &r, &a);
+        t.apply(&area_ev("G1_1"), &r, &a);
+        t.apply(&lvl("A", 2), &r, &a);
+        assert_eq!((t.cursor(), t.progress().characters["A"].level), (c(0, 0), Some(2)));
+    }
+    #[test] fn return_to_first_area_recovers_on_next_level_up() {
+        let (r, a) = fixture(); let mut t = Tracker::new(Progress::default(), &r);
+        t.apply(&lvl("A", 5), &r, &a);
+        t.apply(&area_ev("G1_3"), &r, &a);
+        t.apply(&area_ev("G1_1"), &r, &a);
+        t.apply(&lvl("A", 6), &r, &a);
+        assert_eq!((t.character(), t.cursor()), (Some("A".into()), c(2, 0)));
     }
 
     #[test] fn anonymous_character_is_none() {

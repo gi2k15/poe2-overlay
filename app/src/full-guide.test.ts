@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest';
 import { bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guide';
-import type { FullGuide } from './types';
+import type { ClickMode, FullGuide } from './types';
 
 const base: FullGuide = {
-  hotkeyHint: 'F11 fecha · Clique alterna o passo · Shift+clique alterna até aqui',
+  hotkeyHint: 'F11 fecha · Clique vai ao passo · Ctrl+clique conclui · Shift+clique conclui até aqui',
   acts: [
     {
       act: 1,
@@ -55,9 +55,9 @@ beforeEach(() => {
 });
 const render = (
   over: Partial<FullGuide> = {},
-  onToggle: (v: number, s: number, r: boolean) => void = () => {},
+  onStep: (v: number, s: number, m: ClickMode) => void = () => {},
   openActs: Map<number, boolean> = new Map(),
-) => renderFullGuide(root, { ...base, ...over }, { onToggle }, openActs);
+) => renderFullGuide(root, { ...base, ...over }, { onStep }, openActs);
 const cls = (v: number) => [...root.querySelectorAll(`li[data-visit="${v}"]`)].map((l) => l.className);
 const li = (v: number, s: number) => root.querySelector<HTMLElement>(`li[data-visit="${v}"][data-step="${s}"]`)!;
 const acts = () => [...root.querySelectorAll<HTMLDetailsElement>('details.ato-sec')];
@@ -91,24 +91,25 @@ test('atos, nome e nível', () => {
   expect(root.querySelector('details[data-visit="2"] summary .zona')!.textContent).toBe('G2_9');
 });
 test('clique no texto colorido alterna aquele passo', () => {
-  const onToggle = vi.fn();
-  render({}, onToggle);
+  const onStep = vi.fn();
+  render({}, onStep);
   root.querySelector<HTMLElement>('li[data-visit="1"][data-step="1"] .boss')!.click();
-  expect(onToggle).toHaveBeenCalledExactlyOnceWith(1, 1, false);
+  expect(onStep).toHaveBeenCalledExactlyOnceWith(1, 1, 'go');
 });
-test('clique alterna só o passo; shift+clique manda range', () => {
-  const onToggle = vi.fn();
-  render({}, onToggle);
+test('clique vai ao passo; ctrl conclui; shift conclui até aqui', () => {
+  const onStep = vi.fn();
+  render({}, onStep);
   li(1, 1).dispatchEvent(new MouseEvent('click', { bubbles: true }));
   li(2, 0).dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
-  expect(onToggle.mock.calls).toEqual([[1, 1, false], [2, 0, true]]);
+  li(2, 0).dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+  expect(onStep.mock.calls).toEqual([[1, 1, 'go'], [2, 0, 'doneUpTo'], [2, 0, 'done']]);
 });
 test('re-render não duplica o clique', () => {
-  const onToggle = vi.fn();
-  render({}, onToggle);
-  render({}, onToggle);
+  const onStep = vi.fn();
+  render({}, onStep);
+  render({}, onStep);
   li(0, 0).click();
-  expect(onToggle).toHaveBeenCalledTimes(1);
+  expect(onStep).toHaveBeenCalledTimes(1);
 });
 test('ato do passo atual aberto, os outros recolhidos', () => {
   render();
@@ -144,7 +145,7 @@ test('cabeçalho', () => {
 });
 test('aviso de clique', () => {
   render();
-  expect(root.querySelector('.dica-clique')!.textContent).toBe('Clique alterna um passo; Shift+clique alterna este e os anteriores.');
+  expect(root.querySelector('.dica-clique')!.textContent).toBe('Clique põe o guia no passo; Ctrl+clique conclui; Shift+clique conclui este e os anteriores.');
 });
 test('rota sem atos mostra aviso', () => {
   render({ acts: [] });
@@ -188,7 +189,7 @@ test('recompensa no guia completo', () => {
 test('legenda fixa no fim, também sem atos', () => {
   render();
   expect(root.lastElementChild!.className).toBe('rodape');
-  expect(root.lastElementChild!.textContent).toBe('F11 fecha · Clique alterna o passo · Shift+clique alterna até aqui');
+  expect(root.lastElementChild!.textContent).toBe('F11 fecha · Clique vai ao passo · Ctrl+clique conclui · Shift+clique conclui até aqui');
   render({ acts: [] });
   expect(root.lastElementChild!.className).toBe('rodape');
 });

@@ -3,7 +3,7 @@ import { listen } from '@tauri-apps/api/event';
 import { installWindowDrag } from './drag';
 import { bindHeaderActions, renderFullGuide, scrollToCurrent } from './full-guide';
 import { installFullRepaint } from './repaint';
-import type { FullGuide } from './types';
+import type { ClickMode, FullGuide } from './types';
 
 async function start(): Promise<void> {
   const root = document.getElementById('completo');
@@ -24,14 +24,14 @@ async function start(): Promise<void> {
 
   // Estado aberto/fechado dos atos escolhido pelo leitor; só muda por ação dele.
   const openActs = new Map<number, boolean>();
-  const onToggle = (visit: number, step: number, range: boolean) => {
+  const onStep = (visit: number, step: number, mode: ClickMode) => {
     // Quem re-renderiza é o evento full-guide que volta do Rust.
-    invoke('toggle_step', { visit, step, range }).catch((e) => console.error(e));
+    invoke('click_step', { visit, step, mode }).catch((e) => console.error(e));
   };
 
   const refresh = () => {
     if (!ready || !guide) return;
-    renderFullGuide(root, guide, { onToggle }, openActs);
+    renderFullGuide(root, guide, { onStep }, openActs);
     // Só o primeiro render rola; os seguintes não tiram o leitor de onde está.
     if (!scrolled) {
       scrolled = true;

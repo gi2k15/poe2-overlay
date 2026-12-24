@@ -1,6 +1,6 @@
 import { appendReward } from './guide';
 import { renderMarkup } from './markup';
-import type { FullGuide } from './types';
+import type { ClickMode, FullGuide } from './types';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -10,7 +10,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 export interface FullGuideHandlers {
-  onToggle(visit: number, step: number, range: boolean): void;
+  onStep(visit: number, step: number, mode: ClickMode): void;
 }
 
 // Substitui os filhos de `root` (mantém o próprio nó e o scrollTop). Só textContent/renderMarkup.
@@ -36,7 +36,7 @@ export function renderFullGuide(
     return;
   }
 
-  nodes.push(el('div', 'dica-clique', 'Clique alterna um passo; Shift+clique alterna este e os anteriores.'));
+  nodes.push(el('div', 'dica-clique', 'Clique põe o guia no passo; Ctrl+clique conclui; Shift+clique conclui este e os anteriores.'));
 
   for (const act of guide.acts) {
     const sec = el('details', 'ato-sec');
@@ -68,7 +68,9 @@ export function renderFullGuide(
         else if (step.optional) li.className = 'opc';
         li.append(renderMarkup(step.text, document));
         appendReward(li, step.reward);
-        li.addEventListener('click', (e) => handlers.onToggle(visit.index, i, e.shiftKey));
+        li.addEventListener('click', (e) => {
+          handlers.onStep(visit.index, i, e.shiftKey ? 'doneUpTo' : e.ctrlKey ? 'done' : 'go');
+        });
         ol.append(li);
       });
       det.append(ol);
