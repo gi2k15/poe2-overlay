@@ -93,7 +93,7 @@ def test_stamp_game_version_ignores_unknown_version(tmp_path):
     assert p.read_text(encoding="utf-8") == ROUTE
 
 
-def _run_main(monkeypatch, tmp_path, *args, validate_code=0):
+def _run_main(monkeypatch, tmp_path, *args, validate_code=0, sources_out="", sources_code=0, calls=None):
     data = tmp_path / "data"
     data.mkdir()
     (data / "route.json").write_text(ROUTE, encoding="utf-8")
@@ -102,7 +102,17 @@ def _run_main(monkeypatch, tmp_path, *args, validate_code=0):
     monkeypatch.setattr(ug, "DATA", data)
     monkeypatch.setattr(ug, "layout_report", lambda: [])
     monkeypatch.setattr(ug.shutil, "which", lambda name: name)
-    monkeypatch.setattr(ug, "run", lambda cmd: (0, "Versão do jogo: 2") if cmd[-1] == "areas" else (validate_code, ""))
+    calls = [] if calls is None else calls
+
+    def run(cmd):
+        calls.append(cmd)
+        if "sources" in cmd:
+            return sources_code, sources_out
+        return (0, "Versão do jogo: 2") if cmd[-1] == "areas" else (validate_code, "")
+
+    monkeypatch.setattr(ug, "run", run)
+    # nunca chama o `claude` de verdade
+    monkeypatch.setattr(ug.subprocess, "run", lambda cmd, **kw: calls.append(cmd))
     monkeypatch.setattr(ug.sys, "argv", ["update-guides", *args])
     ug.main()
     return (data / "route.json").read_text(encoding="utf-8")
@@ -120,3 +130,82 @@ def test_check_only_does_not_touch_the_route(monkeypatch, tmp_path):
 
 def test_route_with_errors_keeps_the_old_version(monkeypatch, tmp_path):
     assert _run_main(monkeypatch, tmp_path, "--no-claude", validate_code=1) == ROUTE
+
+
+CHANGED = "mudou https://www.poe2wiki.net/wiki/Act_1: a → b"
+
+
+def _marks(calls):
+    return [c for c in calls if "--mark-seen" in c]
+
+
+def _claude(calls):
+    return [c for c in calls if c[0] == "claude"]
+
+
+def _report(tmp_path):
+    return (tmp_path / "pipeline" / "out" / "update-report.md").read_text(encoding="utf-8")
+
+
+def test_source_dates_are_read_first(monkeypatch, tmp_path):
+    calls = []
+    _run_main(monkeypatch, tmp_path, calls=calls)
+    now = str(tmp_path / "pipeline" / "out" / "sources-now.json")
+    assert calls[0][-3:] == ["sources", "--out", now]
+
+
+def test_changed_source_is_reported_and_reviewed(monkeypatch, tmp_path):
+    calls = []
+    _run_main(monkeypatch, tmp_path, sources_out=CHANGED, calls=calls)
+    report = _report(tmp_path)
+    assert "Fontes mudadas desde a última revisão" in report and CHANGED in report
+    assert len(_claude(calls)) == 1
+    assert CHANGED in _claude(calls)[0][2]
+
+
+def test_prompt_limits_review_of_changed_sources():
+    p = ug.build_prompt("rel")
+    assert "Fontes mudadas" in p and "pipeline/state/sources-seen.json" in p
+
+
+def test_valid_route_marks_sources_seen(monkeypatch, tmp_path):
+    calls = []
+    _run_main(monkeypatch, tmp_path, calls=calls)
+    now = str(tmp_path / "pipeline" / "out" / "sources-now.json")
+    assert [c[-4:] for c in _marks(calls)] == [["sources", "--mark-seen", "--from", now]]
+
+
+def test_review_by_claude_marks_sources_seen(monkeypatch, tmp_path):
+    calls = []
+    _run_main(monkeypatch, tmp_path, sources_out=CHANGED, calls=calls)
+    assert len(_marks(calls)) == 1
+    assert calls.index(_marks(calls)[0]) > calls.index(_claude(calls)[0])
+
+
+def test_invalid_route_does_not_mark(monkeypatch, tmp_path):
+    calls = []
+    _run_main(monkeypatch, tmp_path, validate_code=1, calls=calls)
+    assert _claude(calls) and not _marks(calls)
+
+
+def test_check_only_does_not_mark(monkeypatch, tmp_path):
+    for i, out in enumerate(("", CHANGED)):
+        calls = []
+        (tmp_path / str(i)).mkdir()
+        _run_main(monkeypatch, tmp_path / str(i), "--check-only", sources_out=out, calls=calls)
+        assert not _marks(calls)
+
+
+def test_no_claude_marks_when_valid(monkeypatch, tmp_path):
+    calls = []
+    _run_main(monkeypatch, tmp_path, "--no-claude", sources_out=CHANGED, calls=calls)
+    assert len(_marks(calls)) == 1 and not _claude(calls)
+
+
+def test_source_failure_does_not_stop_the_update(monkeypatch, tmp_path):
+    calls = []
+    after = _run_main(monkeypatch, tmp_path, sources_out="falha maxroll.gg: HTTP 503",
+                      sources_code=2, calls=calls)
+    assert "não deu para consultar maxroll.gg: HTTP 503" in _report(tmp_path)
+    assert '"gameVersion": "2"' in after
+    assert not _claude(calls)

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Atualiza os guias: baixa os dados do jogo, valida a rota online e, se algo mudou, pede ao
-Claude Code (local, plano Pro, sem API paga) para revisar data/route.json.
+"""Atualiza os guias: confere a data de edição das páginas citadas, baixa os dados do jogo, valida
+a rota online e, se algo mudou (inclusive uma dessas páginas), pede ao Claude Code (local, plano
+Pro, sem API paga) para revisar data/route.json. Quando a rota termina válida (menos com
+--check-only), registra as datas lidas no começo em pipeline/state/sources-seen.json.
 
 Nunca faz commit nem push: o resultado fica no diff para o Bruno revisar.
 Uso: scripts/update-guides [--check-only] [--no-claude] [--model NOME]
@@ -69,6 +71,24 @@ def run(cmd: list[str]) -> tuple[int, str]:
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
+def source_report(code: int, out: str) -> tuple[list[str], list[str]]:
+    """Separa a saída de `poe2route sources` em fontes mudadas e consultas que falharam."""
+    changed = [l for l in out.splitlines() if l.startswith("mudou ")]
+    failed = [l.removeprefix("falha ") for l in out.splitlines() if l.startswith("falha ")]
+    if code != 0 and not failed:
+        failed = [out or f"código {code}"]
+    return changed, [f"não deu para consultar {f}" for f in failed]
+
+
+def mark_sources_seen(dates: Path) -> None:
+    """Registra como revisadas as datas lidas antes da revisão."""
+    code, out = run(UV + ["sources", "--mark-seen", "--from", str(dates)])
+    if code == 0:
+        print("Fontes registradas como revisadas em pipeline/state/sources-seen.json.")
+    else:
+        print(f"aviso: registro das fontes incompleto:\n{out}", file=sys.stderr)
+
+
 def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
@@ -112,8 +132,9 @@ def build_prompt(report: str) -> str:
 {report}
 
 Regras (leia HANDOFF.md e pipeline/README.md antes):
-- Edite só data/route.json e pipeline/state/facts/act-N.json. Não mexa em data/areas.json (já foi atualizado pelo script).
-- Pesquise na web (poe2wiki, Maxroll, poe2db; ≥2 domínios por passo com URL) só o que mudou: áreas novas, removidas ou renomeadas, e o que o validador apontou. Reescreva com palavras próprias; não copie frases das fontes.
+- Edite só data/route.json e pipeline/state/facts/act-N.json. Não mexa em data/areas.json (já foi atualizado pelo script) nem em pipeline/state/sources-seen.json (o script cuida dele).
+- Nas páginas listadas em "Fontes mudadas", reveja só os passos que as citam.
+- Pesquise na web (poe2wiki, Maxroll, poe2db; ≥2 domínios por passo com URL) só o que mudou: áreas novas, removidas ou renomeadas, páginas em "Fontes mudadas" e o que o validador apontou. Reescreva com palavras próprias; não copie frases das fontes.
 - Toda URL citada num passo precisa estar em pipeline/state/facts/act-N.json. Não mexa em gameVersion nem em generatedAt: o script cuida deles.
 - Não troque a ordem nem reescreva o que não mudou. Mantenha os textos em português do Brasil e as marcações {{area:..}}, {{boss:..}} etc.
 - Valide com `uv run --project pipeline poe2route validate` (online) até não haver erros; o aviso "sem tabela de recompensas na wiki" nos Atos 5–6 é esperado.
@@ -137,6 +158,14 @@ def main() -> int:
     old_areas = load(DATA / "areas.json")
     route_before = (DATA / "route.json").read_text(encoding="utf-8")
 
+    out_dir = ROOT / "pipeline" / "out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # Datas lidas antes de tudo: uma edição feita durante a revisão aparece na próxima conferência.
+    sources_now = out_dir / "sources-now.json"
+    sources_now.unlink(missing_ok=True)  # nunca registrar datas de uma execução anterior
+    print("Conferindo as datas das páginas citadas (wiki e Maxroll)...")
+    changed, failed = source_report(*run(UV + ["sources", "--out", str(sources_now)]))
+
     print("1/3 Baixando os dados do jogo (RePoE)...")
     code, out = run(UV + ["areas"])
     print(out)
@@ -155,7 +184,7 @@ def main() -> int:
 
     version_changed = version != route.get("gameVersion")
     # Só a versão do jogo mudar (patch sem áreas novas e sem erros) é aviso, não motivo para chamar o Claude.
-    needs_review = bool(area_changes) or bool(probs) or code != 0
+    needs_review = bool(area_changes) or bool(probs) or bool(changed) or code != 0
     lines = [f"# Relatório de atualização dos guias",
              f"- Versão do jogo (RePoE): {version}; na rota: {route.get('gameVersion')}"
              + (" → MUDOU" if version_changed else ""),
@@ -163,10 +192,10 @@ def main() -> int:
     lines += [f"  {c}" for c in area_changes[:80]]
     lines += [f"- Validação online: {'erros' if code else 'sem erros'}; pontos a rever: {len(probs)}"]
     lines += [f"  {p}" for p in probs]
+    lines += [f"- Fontes mudadas desde a última revisão: {len(changed)}"]
+    lines += [f"  {l}" for l in changed + failed]
     lines += ["- Fontes de layouts (janela de mapa em espera):"] + [f"  {l}" for l in layout_report()]
     report = "\n".join(lines)
-    out_dir = ROOT / "pipeline" / "out"
-    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "update-report.md").write_text(report + "\n", encoding="utf-8")
     print("\n" + report + "\n(relatório em pipeline/out/update-report.md)")
 
@@ -180,12 +209,18 @@ def main() -> int:
                 print("Nova versão registrada em data/route.json. Falta só o commit e o push.")
         else:
             print("\nNada mudou: os guias estão em dia.")
+        if not args.check_only:
+            mark_sources_seen(sources_now)
         return 0
     if args.check_only or args.no_claude:
         print("\nHá o que revisar; rode sem --check-only/--no-claude para o Claude Code propor as edições.")
+        if args.no_claude and not args.check_only and code == 0:
+            mark_sources_seen(sources_now)
         return 1 if code else 0
     if shutil.which("claude") is None:
         print("\nerro: `claude` não encontrado no PATH; revise o relatório à mão.", file=sys.stderr)
+        if code == 0:
+            mark_sources_seen(sources_now)
         return 1 if code else 2
 
     print("3/3 Chamando o Claude Code para revisar a rota (pode levar vários minutos)...")
@@ -204,6 +239,8 @@ def main() -> int:
         print(f"gameVersion atualizado para {version} em data/route.json.")
     if stamp_generated_at(DATA / "route.json", route_before):
         print("generatedAt atualizado em data/route.json.")
+    if code == 0:
+        mark_sources_seen(sources_now)
     print("\nMudanças (nada foi commitado):")
     print(run(["git", "diff", "--stat", "--", "data", "pipeline/state"])[1] or "nenhuma")
     print("Revise com `git diff` e, se estiver certo, faça commit e push.")
