@@ -1,6 +1,6 @@
 //! Leitura contínua (tail) do Client.txt por polling.
 use std::fs::File;
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::PathBuf;
 
 /// Acompanha um arquivo de log; quem chama faz `poll()` periodicamente.
@@ -11,9 +11,22 @@ pub struct LogTail {
 }
 
 impl LogTail {
-    /// Abre já posicionado no fim: linhas existentes são ignoradas.
-    pub fn open_at_end(path: PathBuf) -> std::io::Result<LogTail> {
-        let pos = std::fs::metadata(&path)?.len();
+    /// Entrega as linhas já escritas a `on_old`, uma a uma (o log pode ter centenas de MB), e
+    /// continua dali: `poll` só devolve as novas.
+    pub fn open_after_history(path: PathBuf, mut on_old: impl FnMut(&str)) -> std::io::Result<LogTail> {
+        let mut reader = BufReader::new(File::open(&path)?);
+        let mut pos = 0;
+        let mut raw = Vec::new();
+        loop {
+            raw.clear();
+            let n = reader.read_until(b'\n', &mut raw)?;
+            // Sem `\n`: fim do arquivo ou linha ainda pela metade, que fica para o `poll`.
+            if raw.last() != Some(&b'\n') {
+                break;
+            }
+            pos += n as u64;
+            on_old(String::from_utf8_lossy(&raw).trim_end_matches(['\r', '\n']));
+        }
         Ok(LogTail { path, pos, partial: Vec::new() })
     }
 
@@ -69,11 +82,16 @@ mod tests {
     }
 
     #[test]
-    fn open_at_end_skips_existing_lines() {
-        let p = tmp("open_at_end");
-        std::fs::write(&p, b"a\r\n").unwrap();
-        let mut t = LogTail::open_at_end(p.clone()).unwrap();
+    fn open_after_history_hands_over_old_lines_and_polls_only_new_ones() {
+        let p = tmp("open_history");
+        std::fs::write(&p, b"a\r\n\xFFx\nmeia").unwrap();
+        let mut old = Vec::new();
+        let mut t = LogTail::open_after_history(p.clone(), |l| old.push(l.to_string())).unwrap();
+        assert_eq!(old, vec!["a", "\u{FFFD}x"]);
         assert!(t.poll().unwrap().is_empty());
+        // A linha que estava pela metade chega inteira, uma vez só.
+        append(&p, b" linha\r\n");
+        assert_eq!(t.poll().unwrap(), vec!["meia linha"]);
         append(&p, b"b\r\n");
         assert_eq!(t.poll().unwrap(), vec!["b"]);
         let _ = std::fs::remove_file(&p);

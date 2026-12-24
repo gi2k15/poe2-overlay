@@ -82,7 +82,7 @@ test('sem personagem atual mostra o aviso', () => {
 
 test('sem nenhum personagem conhecido, explica quando ele aparece', () => {
   setEditMode(root, true, { ...s, characters: [], current: null }, cb);
-  expect(root.querySelector('.personagens')!.textContent).toBe('(sem personagem: aparece aqui quando subir de nível com o app aberto)');
+  expect(root.querySelector('.personagens')!.textContent).toBe('(sem personagem: aparece aqui quando subir de nível)');
 });
 
 test('nenhum controle pede teclado ou popup nativo', () => {

@@ -2,7 +2,7 @@
 
 use crate::config::{Config, FONT_SIZE_RANGE, OPACITY_RANGE};
 use crate::hotkeys::{hotkey_label, HotkeyAction};
-use crate::log::parser::parse_line;
+use crate::log::{parse_line, LogEvent, LogHistory};
 use crate::route::{Areas, Route};
 use crate::full_guide::{build_full_guide, FullGuide};
 use crate::state::{GuideView, Progress, Tracker};
@@ -59,6 +59,8 @@ pub struct AppCore {
     pub visible: bool,
     /// O jogo (ou o próprio app) é a janela ativa. Começa `true`.
     pub game_active: bool,
+    /// O jogador está dentro do mundo (e não no login ou na seleção de personagem). Vem do log.
+    pub in_world: bool,
     /// `false` quando o progresso existente não pôde ser lido: não sobrescrever nesta sessão.
     pub progress_writable: bool,
     pub log_status: LogStatus,
@@ -77,16 +79,27 @@ impl AppCore {
             edit_mode: false,
             visible: true,
             game_active: true,
+            in_world: false,
             progress_writable: true,
             log_status: LogStatus::Searching,
             warnings: Vec::new(),
         }
     }
 
-    /// Visibilidade efetiva do overlay: F10 e (jogo em foco ou modo edição). Com
+    /// Visibilidade efetiva do overlay: F10 e (modo edição ou (dentro do mundo e jogo em foco)). Com
     /// `only_when_game_focused = false` o foco é ignorado.
     pub fn effective_visible(&self) -> bool {
-        self.visible && (self.game_active || self.edit_mode || !self.config.only_when_game_focused)
+        let focused = self.game_active || !self.config.only_when_game_focused;
+        // Sem log não dá para saber, e o aviso de que ele não foi encontrado precisa aparecer.
+        let in_menu = !self.in_world && matches!(self.log_status, LogStatus::Watching(_));
+        self.visible && (self.edit_mode || (focused && !in_menu))
+    }
+
+    /// Acrescenta `ToggleVisible` se a visibilidade efetiva mudou desde `before`.
+    fn visibility_effect(&self, before: bool, effects: &mut Vec<Effect>) {
+        if self.effective_visible() != before {
+            effects.push(Effect::ToggleVisible);
+        }
     }
 
     /// `SaveConfig` só existe quando o config pode ser gravado.
@@ -102,7 +115,32 @@ impl AppCore {
 
     pub fn on_log_line(&mut self, line: &str) -> Vec<Effect> {
         let Some(ev) = parse_line(line) else { return vec![] };
-        Self::changed(self.tracker.apply(&ev, &self.route, &self.areas))
+        let before = self.effective_visible();
+        match ev {
+            LogEvent::AreaGenerated { .. } => self.in_world = true,
+            LogEvent::LeftWorld => self.in_world = false,
+            LogEvent::LevelUp { .. } | LogEvent::Entered { .. } => {}
+        }
+        let mut effects = Self::changed(self.tracker.apply(&ev, &self.route, &self.areas));
+        self.visibility_effect(before, &mut effects);
+        effects
+    }
+
+    /// O log foi encontrado; `history` resume o que já estava escrito nele.
+    pub fn on_log_opened(&mut self, path: PathBuf, history: LogHistory) -> Vec<Effect> {
+        let before = self.effective_visible();
+        self.in_world = history.in_world;
+        let learned = history.last_level_up.is_some_and(|(name, level)| self.tracker.learn_character(&name, level));
+        let status = LogStatus::Watching(path);
+        let mut effects = Self::changed(learned);
+        if self.log_status != status {
+            self.log_status = status;
+            if !learned {
+                effects.push(Effect::EmitView);
+            }
+        }
+        self.visibility_effect(before, &mut effects);
+        effects
     }
 
     pub fn on_action(&mut self, a: HotkeyAction) -> Vec<Effect> {
@@ -194,8 +232,11 @@ impl AppCore {
         if self.log_status == s {
             return vec![];
         }
+        let before = self.effective_visible();
         self.log_status = s;
-        vec![Effect::EmitView]
+        let mut effects = vec![Effect::EmitView];
+        self.visibility_effect(before, &mut effects);
+        effects
     }
 
     pub fn full_guide(&self) -> FullGuide {
@@ -297,6 +338,63 @@ mod tests {
         c.on_action(HotkeyAction::GameActive(false));
         assert!(c.effective_visible());
         assert!(c.on_action(HotkeyAction::GameActive(true)).contains(&Effect::RaiseWindows));
+    }
+
+    const LOGIN: &str = "2026/12/12 09:32:52 1 4f3e486a [INFO Client 316] Async connecting to sao.login.pathofexile2.com:21271";
+    const LEVEL: &str = "2026/12/23 17:56:56 1 3ef23181 [INFO Client 316] : Lairrei (Deadeye) is now level 37";
+
+    fn open_log(c: &mut AppCore, lines: &[&str]) -> Vec<Effect> {
+        let mut h = LogHistory::default();
+        lines.iter().for_each(|l| h.observe(l));
+        c.on_log_opened("/x/Client.txt".into(), h)
+    }
+
+    #[test] fn overlay_only_inside_the_game_world() {
+        let mut c = core();
+        assert!(open_log(&mut c, &[GEN, LOGIN]).contains(&Effect::ToggleVisible));
+        assert!(!c.effective_visible());
+        assert!(c.on_log_line(GEN).contains(&Effect::ToggleVisible));
+        assert!(c.effective_visible());
+        // Trocar de zona não pisca o overlay.
+        assert!(!c.on_log_line(&GEN.replace("G1_2", "G1_4")).contains(&Effect::ToggleVisible));
+        assert_eq!(c.on_log_line(LOGIN), vec![Effect::ToggleVisible]);
+        assert!(!c.effective_visible());
+        assert_eq!(c.on_log_line(LOGIN), vec![]);
+    }
+
+    #[test] fn app_opened_mid_game_shows_overlay() {
+        let mut c = core();
+        open_log(&mut c, &[LOGIN, GEN]);
+        assert!(c.effective_visible());
+    }
+
+    #[test] fn menu_hides_even_without_focus_option_but_edit_mode_shows() {
+        let mut c = core();
+        c.config.only_when_game_focused = false;
+        open_log(&mut c, &[LOGIN]);
+        assert!(!c.effective_visible());
+        c.edit_mode = true;
+        assert!(c.effective_visible());
+    }
+
+    #[test] fn missing_log_notice_stays_visible() {
+        let mut c = core();
+        c.set_log_status(LogStatus::NotFound { manual: None });
+        assert!(c.effective_visible());
+        // Perder o log depois de estar no menu volta a mostrar o aviso.
+        open_log(&mut c, &[LOGIN]);
+        assert!(c.set_log_status(LogStatus::NotFound { manual: None }).contains(&Effect::ToggleVisible));
+        assert!(c.effective_visible());
+    }
+
+    #[test] fn old_log_reveals_the_last_character() {
+        let mut c = core();
+        let fx = open_log(&mut c, &[&LEVEL.replace("Lairrei", "Outro"), LEVEL, LOGIN]);
+        assert!(fx.contains(&Effect::EmitView) && fx.contains(&Effect::SaveProgress));
+        assert_eq!(c.view().character.as_deref(), Some("Lairrei"));
+        assert_eq!(c.view().char_level, Some(37));
+        // Reabrir o mesmo log não muda nada.
+        assert_eq!(open_log(&mut c, &[LEVEL, LOGIN]), vec![]);
     }
 
     #[test] fn tray_full_guide_opens_without_game_focus() {

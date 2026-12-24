@@ -8,12 +8,22 @@ pub enum LogEvent {
     AreaGenerated { level: u32, area_id: String },
     Entered { area_name: String },
     LevelUp { character: String, class: String, level: u32 },
+    /// Saiu do mundo: login, seleção de personagem, queda de conexão, jogo abrindo ou fechando.
+    LeftWorld,
 }
 
 static AREA_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"^[^\]]*\] Generating level (\d+) area "([^"]+)" with seed \d+$"#).unwrap());
 static LEVEL_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[^\]]*\] : (\S+) \(([^)]+)\) is now level (\d+)$").unwrap());
+/// Voltar à seleção de personagem reconecta ao servidor de login; trocar de zona, não. O
+/// `[SCENE] ... [(unknown)]` não serve de sinal: também aparece no meio do jogo.
+static LEFT_WORLD_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"^(?:[\d/]+ [\d:]+ \*+ LOG FILE OPENING \*+|[^\]]*\] (?:Async connecting to \S*login\S*|Abnormal disconnect: .*|Closing game gracefully))$",
+    )
+    .unwrap()
+});
 static ENTERED_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[^\]]*\] : You have entered (.+)\.$").unwrap());
 
@@ -30,6 +40,9 @@ pub fn parse_line(line: &str) -> Option<LogEvent> {
             class: c[2].to_string(),
             level: c[3].parse().ok()?,
         });
+    }
+    if LEFT_WORLD_RE.is_match(line) {
+        return Some(LogEvent::LeftWorld);
     }
     // `Entered` não aparece no log da 1.0 desta máquina; o estado não depende dele.
     if let Some(c) = ENTERED_RE.captures(line) {
@@ -58,6 +71,31 @@ mod tests {
             parse_line("2026/12/11 18:33:00 4903274 3ef23181 [INFO Client 316] : Fixture_Char (Sorceress) is now level 2"),
             Some(LogEvent::LevelUp { character: "Fixture_Char".into(), class: "Sorceress".into(), level: 2 })
         );
+    }
+
+    #[test]
+    fn leaving_the_world() {
+        for line in [
+            "2026/12/24 09:27:44 ***** LOG FILE OPENING *****".to_string(),
+            format!("{P} [INFO Client 316] Async connecting to sao.login.pathofexile2.com:21271"),
+            format!("{P} [INFO Client 316] Abnormal disconnect: An unexpected disconnection occurred."),
+            format!("{P} [INFO Client 316] Closing game gracefully"),
+        ] {
+            assert_eq!(parse_line(&line), Some(LogEvent::LeftWorld), "{line}");
+        }
+    }
+
+    #[test]
+    fn changing_zone_or_chatting_is_not_leaving_the_world() {
+        for text in [
+            "Connecting to instance server at 185.50.106.41:21360 ",
+            "Got Instance Details from login server",
+            "[SCENE] Set Source [(unknown)]",
+            "#Fulano: Closing game gracefully",
+            "@From Fulano: Async connecting to x.login.y:1",
+        ] {
+            assert_eq!(parse_line(&format!("{P} [INFO Client 316] {text}")), None, "{text}");
+        }
     }
 
     #[test]
@@ -103,6 +141,7 @@ mod tests {
                 LogEvent::AreaGenerated { .. } => generated += 1,
                 LogEvent::LevelUp { .. } => level_ups += 1,
                 LogEvent::Entered { .. } => entered += 1,
+                LogEvent::LeftWorld => panic!("a fixture não tem saída do mundo"),
             }
         }
         assert_eq!((generated, level_ups, entered), (2, 1, 1));

@@ -85,7 +85,7 @@ export function setEditMode(root: HTMLElement, on: boolean, s: EditState, cb: Ed
   const personagens = el('div', 'personagens');
   if (s.current === null) {
     // O nome só vem na linha de "is now level" do Client.txt.
-    const aviso = s.characters.length ? '(sem personagem)' : '(sem personagem: aparece aqui quando subir de nível com o app aberto)';
+    const aviso = s.characters.length ? '(sem personagem)' : '(sem personagem: aparece aqui quando subir de nível)';
     personagens.append(el('span', undefined, aviso));
   }
   for (const name of s.characters) {

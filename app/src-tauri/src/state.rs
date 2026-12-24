@@ -209,7 +209,7 @@ impl Tracker {
                 self.progress.last_character = Some(character.clone());
                 true
             }
-            LogEvent::Entered { .. } => false,
+            LogEvent::Entered { .. } | LogEvent::LeftWorld => false,
         }
     }
 
@@ -293,6 +293,22 @@ impl Tracker {
 
     pub fn character(&self) -> Option<String> {
         if self.current.is_empty() { None } else { Some(self.current.clone()) }
+    }
+
+    /// Personagem descoberto no log já escrito. Assume o progresso anônimo, mas não troca o personagem
+    /// em uso: o jogador pode ter escolhido outro depois daquela linha.
+    pub fn learn_character(&mut self, name: &str, level: u32) -> bool {
+        if self.current.is_empty() {
+            if let Some(anon) = self.progress.characters.remove("") {
+                self.progress.characters.entry(name.to_string()).or_insert(anon);
+            }
+            self.current = name.to_string();
+            self.progress.last_character = Some(name.to_string());
+        } else if self.progress.characters.get(name).is_some_and(|ch| ch.level == Some(level)) {
+            return false;
+        }
+        self.progress.characters.entry(name.to_string()).or_default().level = Some(level);
+        true
     }
 
     pub fn select_character(&mut self, name: &str) -> bool {
@@ -662,6 +678,23 @@ mod tests {
         let (r, a) = fixture(); let mut t = at(2, 0, &r);
         t.apply(&lvl("A", 2), &r, &a); t.apply(&lvl("B", 2), &r, &a); t.apply(&lvl("A", 5), &r, &a);
         assert_eq!(t.cursor(), c(2, 0)); assert_eq!(t.view(&r, &a).char_level, Some(5));
+    }
+    #[test] fn learned_character_takes_anonymous_progress() {
+        let mut p = Progress::default();
+        p.characters.insert(String::new(), CharProgress { cursor: c(2, 0), ..Default::default() });
+        let (r, a) = fixture(); let mut t = Tracker::new(p, &r);
+        assert!(t.learn_character("A", 37));
+        assert_eq!((t.character(), t.cursor()), (Some("A".into()), c(2, 0)));
+        assert_eq!(t.view(&r, &a).char_level, Some(37));
+        assert!(!t.learn_character("A", 37));
+    }
+    #[test] fn learned_character_does_not_override_the_chosen_one() {
+        let (r, a) = fixture(); let mut t = at(0, 0, &r);
+        t.apply(&lvl("A", 2), &r, &a);
+        assert!(t.learn_character("B", 9));
+        assert_eq!(t.character(), Some("A".into()));
+        assert_eq!(t.view(&r, &a).characters, vec!["A".to_string(), "B".to_string()]);
+        assert!(t.select_character("B")); assert_eq!(t.view(&r, &a).char_level, Some(9));
     }
     #[test] fn select_character_switches() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
