@@ -64,7 +64,7 @@ A abordagem depende deste resultado: no teste de 23/12 as duas regras estavam at
 
 **Interfaces — Produz:** `setEditMode(root, on, state, cb)` com a mesma assinatura. Marcação: `button.fonte-menos`, `span.fonte-valor`, `button.fonte-mais`, `div.personagens > button.personagem`. `EditCallbacks` não muda nesta tarefa.
 
-- [ ] **Passo 1: testes que falham.** Substituir os testes de `input[type=number]` e `select` por:
+- [x] **Passo 1: testes que falham.** Substituir os testes de `input[type=number]` e `select` por:
 
 ```ts
 const q = (s: string) => root.querySelector<HTMLButtonElement>(s)!;
@@ -103,11 +103,11 @@ test('nenhum controle pede teclado ou popup nativo', () => {
 });
 ```
 
-- [ ] **Passo 2:** `pnpm --dir app vitest run src/edit.test.ts` → FALHA nos testes novos.
-- [ ] **Passo 3: implementar em `edit.ts`.** O tamanho da fonte vira variável local da barra, porque o evento `appearance` não a recria. Slider e textos ficam. Botões com `type="button"` e `aria-label` ("Diminuir fonte", "Aumentar fonte"). O `mousedown` da barra ignora `input, button, .personagens` (a última cobre a barra de rolagem da lista).
-- [ ] **Passo 4: CSS.** Botões escuros (`#2b2b2b`, borda `#ffffff33`, texto branco, área mínima 22×22 px; desabilitado com opacidade 0.4; `aria-pressed="true"` com borda `var(--quest)`). `.personagens`: `flex-basis: 100%`, quebra de linha, `max-height: 84px`, `overflow-y: auto`. `.personagem`: `max-width: 100%`, texto cortado com reticências. Remover as regras de `input[type=number]`.
-- [ ] **Passo 5:** `pnpm --dir app vitest run` e `pnpm --dir app build` → tudo passa.
-- [ ] **Passo 6: commit** `feat: modo edição usa botões para fonte e personagem`.
+- [x] **Passo 2:** `pnpm --dir app vitest run src/edit.test.ts` → FALHA nos testes novos.
+- [x] **Passo 3: implementar em `edit.ts`.** O tamanho da fonte vira variável local da barra, porque o evento `appearance` não a recria. Slider e textos ficam. Botões com `type="button"` e `aria-label` ("Diminuir fonte", "Aumentar fonte"). O `mousedown` da barra ignora `input, button, .personagens` (a última cobre a barra de rolagem da lista).
+- [x] **Passo 4: CSS.** Botões escuros (`#2b2b2b`, borda `#ffffff33`, texto branco, área mínima 22×22 px; desabilitado com opacidade 0.4; `aria-pressed="true"` com borda `var(--quest)`). `.personagens`: `flex-basis: 100%`, quebra de linha, `max-height: 84px`, `overflow-y: auto`. `.personagem`: `max-width: 100%`, texto cortado com reticências. Remover as regras de `input[type=number]`.
+- [x] **Passo 5:** `pnpm --dir app vitest run` e `pnpm --dir app build` → tudo passa.
+- [x] **Passo 6: commit** `feat: modo edição usa botões para fonte e personagem`.
 
 ---
 
@@ -148,7 +148,7 @@ export interface DragTargets { move: string; resize: string; ignore: string }
 export function installWindowDrag(host: HTMLElement, targets: DragTargets, api?: DragApi): void;
 ```
 
-- [ ] **Passo 1: testes que falham em `geometry.rs`.** Limites dos testes: `min (280, 200)`, `header 40`, `visible 120`, monitores do Bruno `A = (0,0,1920,1080)` e `B = (1920,0,2560,1440)`.
+- [x] **Passo 1: testes que falham em `geometry.rs`.** Limites dos testes: `min (280, 200)`, `header 40`, `visible 120`, monitores do Bruno `A = (0,0,1920,1080)` e `B = (1920,0,2560,1440)`.
 
 ```rust
 fn r(x: i32, y: i32, width: u32, height: u32) -> Rect { Rect { x, y, width, height } }
@@ -187,9 +187,9 @@ fn r(x: i32, y: i32, width: u32, height: u32) -> Rect { Rect { x, y, width, heig
 }
 ```
 
-- [ ] **Passo 2:** `cargo test --manifest-path app/src-tauri/Cargo.toml geometry` → não compila (funções ausentes).
-- [ ] **Passo 3: implementar `geometry.rs`.** `keep_reachable`: para cada monitor, calcular a posição mais próxima com `y` entre o topo e `base − header`, e pelo menos `min(visible, width)` px de largura dentro dele; ficar com o candidato de menor deslocamento. Sem monitores, devolver como veio. Contas em `i64` com saturação na volta; `max`/`min` em vez de `clamp`, que entra em panic se os limites se cruzarem. `resized` e `for_opening` aplicam tamanho e depois `keep_reachable`; `for_opening` limita a altura à do monitor mais alto.
-- [ ] **Passo 4: testes que falham em `drag.rs`**, sobre o estado puro `ActiveDrag { label, kind, start, scale, limits, last: Option<Rect> }`, com `fn apply(&mut self, dx: f64, dy: f64) -> Rect`:
+- [x] **Passo 2:** `cargo test --manifest-path app/src-tauri/Cargo.toml geometry` → não compila (funções ausentes).
+- [x] **Passo 3: implementar `geometry.rs`.** `keep_reachable`: para cada monitor, calcular a posição mais próxima com `y` entre o topo e `base − header`, e pelo menos `min(visible, width)` px de largura dentro dele; ficar com o candidato de menor deslocamento. Sem monitores, devolver como veio. Contas em `i64` com saturação na volta; `max`/`min` em vez de `clamp`, que entra em panic se os limites se cruzarem. `resized` e `for_opening` aplicam tamanho e depois `keep_reachable`; `for_opening` limita a altura à do monitor mais alto.
+- [x] **Passo 4: testes que falham em `drag.rs`**, sobre o estado puro `ActiveDrag { label, kind, start, scale, limits, last: Option<Rect> }`, com `fn apply(&mut self, dx: f64, dy: f64) -> Rect`:
 
 ```rust
 #[test] fn css_delta_uses_scale()  // escala 2.0, start (100,100,380,520), move (10.0, 5.0) → (120, 110, 380, 520), e last guarda esse valor
@@ -198,14 +198,14 @@ fn r(x: i32, y: i32, width: u32, height: u32) -> Rect { Rect { x, y, width, heig
 #[test] fn no_movement_saves_nothing() // begin sem apply: take devolve o arraste com last == None
 ```
 
-- [ ] **Passo 5: implementar `drag.rs`.**
+- [x] **Passo 5: implementar `drag.rs`.**
   - `drag_begin`: na janela do overlay, não faz nada fora do modo edição. Lê `outer_position`/`inner_size`, escala e monitores.
   - `drag_update`: sem arraste ativo da mesma janela, não faz nada. Calcula sob o lock, solta e só então chama `set_size` (só em `resize`) e `set_position`.
   - `drag_end`: último `update` e `finish_drag`.
   - `finish_drag`: grava `last` por `set_guide_geometry` ou `set_full_guide_geometry` + `run_effects`. Vira o **único** caminho de gravação.
   - `limits`: `header` 40, `visible` 120 e mínimos lógicos multiplicados pela escala.
-- [ ] **Passo 6: integrar no Rust.** Registrar comandos e estado. `set_edit_mode(false)` chama `finish_drag(app, GUIDE)` no lugar da leitura e gravação atual (depois de `edit_mode = false`). Em `full_window.rs`, `hide_full_guide` e o `CloseRequested` chamam `finish_drag(app, FULL_GUIDE)`; `physical_geometry` e `save_geometry` saem, e `save_on_quit` só encerra o arraste. Overlay ganha `.min_inner_size(280.0, 200.0)`. Tirar `allow-start-dragging` e `allow-start-resize-dragging` das duas capabilities.
-- [ ] **Passo 7: testes que falham em `drag.test.ts`** (jsdom; `setPointerCapture` substituído por stub; `PointerEvent` com `screenX`/`screenY`; API falsa com promessas controladas):
+- [x] **Passo 6: integrar no Rust.** Registrar comandos e estado. `set_edit_mode(false)` chama `finish_drag(app, GUIDE)` no lugar da leitura e gravação atual (depois de `edit_mode = false`). Em `full_window.rs`, `hide_full_guide` e o `CloseRequested` chamam `finish_drag(app, FULL_GUIDE)`; `physical_geometry` e `save_geometry` saem, e `save_on_quit` só encerra o arraste. Overlay ganha `.min_inner_size(280.0, 200.0)`. Tirar `allow-start-dragging` e `allow-start-resize-dragging` das duas capabilities.
+- [x] **Passo 7: testes que falham em `drag.test.ts`** (jsdom; `setPointerCapture` substituído por stub; `PointerEvent` com `screenX`/`screenY`; API falsa com promessas controladas):
 
 ```ts
 test('move: begin, update com o deslocamento desde o início, end')  // (100,100) → (130,90) → begin('move'), update(30,-10), end(30,-10)
@@ -218,10 +218,10 @@ test('continua se o conteúdo do host for recriado no meio')         // host.rep
 test('begin rejeitado não envia update nem end, e o próximo arraste funciona')
 ```
 
-- [ ] **Passo 8: implementar `drag.ts`** com listeners e captura em `host` e deslocamento por `screenX`/`screenY` (conferido no WebKitGTK: não oscila enquanto a janela se move). A API padrão chama os três comandos por `invoke`.
-- [ ] **Passo 9: usar nas páginas.** `main.ts`: `installWindowDrag(root, { move: '.barra', resize: '.alca', ignore: 'input, button, .personagens' })`. `full.ts`: `installWindowDrag(document.body, { move: '.cab', resize: '#alca', ignore: 'button' })`. Remover `onStartMove`/`onStartResize` de `EditCallbacks`, `onStartMove` de `bindHeaderActions`, os listeners de `mousedown` e os testes deles. `user-select: none` em `.cab` do `full.css`.
-- [ ] **Passo 10:** `cargo test --manifest-path app/src-tauri/Cargo.toml`, `pnpm --dir app vitest run` e `pnpm --dir app build` → tudo passa; `git grep -n "startDragging\|startResizeDragging\|start-dragging\|start-resize" -- app/src app/src-tauri/capabilities` → vazio.
-- [ ] **Passo 11: commit** `feat: mover e redimensionar as janelas pelo próprio app`.
+- [x] **Passo 8: implementar `drag.ts`** com listeners e captura em `host` e deslocamento por `screenX`/`screenY` (conferido no WebKitGTK: não oscila enquanto a janela se move). A API padrão chama os três comandos por `invoke`.
+- [x] **Passo 9: usar nas páginas.** `main.ts`: `installWindowDrag(root, { move: '.barra', resize: '.alca', ignore: 'input, button, .personagens' })`. `full.ts`: `installWindowDrag(document.body, { move: '.cab', resize: '#alca', ignore: 'button' })`. Remover `onStartMove`/`onStartResize` de `EditCallbacks`, `onStartMove` de `bindHeaderActions`, os listeners de `mousedown` e os testes deles. `user-select: none` em `.cab` do `full.css`.
+- [x] **Passo 10:** `cargo test --manifest-path app/src-tauri/Cargo.toml`, `pnpm --dir app vitest run` e `pnpm --dir app build` → tudo passa; `git grep -n "startDragging\|startResizeDragging\|start-dragging\|start-resize" -- app/src app/src-tauri/capabilities` → vazio.
+- [x] **Passo 11: commit** `feat: mover e redimensionar as janelas pelo próprio app`.
 
 ---
 
@@ -241,7 +241,7 @@ pub fn raise_windows(app: &AppHandle);
 // full_window.rs: pub fn is_shown() -> bool; fn decide_toggle(shown: bool, can_show: bool) -> ToggleAction
 ```
 
-- [ ] **Passo 1: testes que falham.**
+- [x] **Passo 1: testes que falham.**
 
 ```rust
 // core.rs (ajustar também os testes atuais que esperam só ToggleVisible ao ganhar foco)
@@ -267,26 +267,26 @@ pub fn raise_windows(app: &AppHandle);
 }
 ```
 
-- [ ] **Passo 2:** `cargo test --manifest-path app/src-tauri/Cargo.toml` → FALHA.
-- [ ] **Passo 3: `unmanaged.rs`.** `make_unmanaged`: `gtk_window()`, `realize()`, `set_override_redirect(true)` na GdkWindow; sem GdkWindow, erro em vez de seguir em silêncio. `raise_windows`: `run_on_main_thread` e `GdkWindow::raise()`; o guia completo só se `is_shown()`.
-- [ ] **Passo 4: abertura.** Nas duas funções de criação, `make_unmanaged` antes de qualquer `show`. Com `x` e `y` salvos: `for_opening`. Sem posição: o overlay mantém o canto superior direito; o guia completo usa `centered` no monitor principal, com o tamanho lógico convertido pela escala. Nada disso grava o config.
-- [ ] **Passo 5: guia completo.** `toggle_full_guide` perde `is_minimized`, `unminimize` e `set_focus` (sem efeito numa janela não gerenciada). Atualizar os comentários que citam a regra do KWin e renomear o teste `kwin_rule_titles` para `window_titles`.
-- [ ] **Passo 6: poller sempre.** Remover o `if only_when_game_focused` em volta de `spawn_poller`; a opção continua valendo em `effective_visible`.
-- [ ] **Passo 7:** `cargo test --manifest-path app/src-tauri/Cargo.toml` → passa.
-- [ ] **Passo 8: conferir em display virtual**, sem tocar na tela do Bruno. `pnpm tauri build --debug --no-bundle`; rodar em `xvfb-run -s "-screen 0 1600x1000x24"`, sem `WAYLAND_DISPLAY`, com `HOME` e `XDG_*` numa pasta temporária. Com `xdotool` e capturas por `import`:
+- [x] **Passo 2:** `cargo test --manifest-path app/src-tauri/Cargo.toml` → FALHA.
+- [x] **Passo 3: `unmanaged.rs`.** `make_unmanaged`: `gtk_window()`, `realize()`, `set_override_redirect(true)` na GdkWindow; sem GdkWindow, erro em vez de seguir em silêncio. `raise_windows`: `run_on_main_thread` e `GdkWindow::raise()`; o guia completo só se `is_shown()`.
+- [x] **Passo 4: abertura.** Nas duas funções de criação, `make_unmanaged` antes de qualquer `show`. Com `x` e `y` salvos: `for_opening`. Sem posição: o overlay mantém o canto superior direito; o guia completo usa `centered` no monitor principal, com o tamanho lógico convertido pela escala. Nada disso grava o config.
+- [x] **Passo 5: guia completo.** `toggle_full_guide` perde `is_minimized`, `unminimize` e `set_focus` (sem efeito numa janela não gerenciada). Atualizar os comentários que citam a regra do KWin e renomear o teste `kwin_rule_titles` para `window_titles`.
+- [x] **Passo 6: poller sempre.** Remover o `if only_when_game_focused` em volta de `spawn_poller`; a opção continua valendo em `effective_visible`.
+- [x] **Passo 7:** `cargo test --manifest-path app/src-tauri/Cargo.toml` → passa.
+- [x] **Passo 8: conferir em display virtual**, sem tocar na tela do Bruno. `pnpm tauri build --debug --no-bundle`; rodar em `xvfb-run -s "-screen 0 1600x1000x24"`, sem `WAYLAND_DISPLAY`, com `HOME` e `XDG_*` numa pasta temporária. Com `xdotool` e capturas por `import`:
   - as duas janelas com `override_redirect=1` (Xlib ou x11rb);
   - F9, arrastar a barra e a alça, Esc: posição e tamanho batem com o `[guide]` gravado;
   - Esc com o botão ainda apertado: a janela para e a última posição é gravada;
   - F11: abre centralizado; arrastar, redimensionar abaixo do mínimo (para em 420×320), ✕;
   - `[guide] x = 9000` no config: abre dentro da tela e o arquivo não muda.
-- [ ] **Passo 9: commit** `feat: overlay por cima do jogo sem regra do gerenciador de janelas`.
+- [x] **Passo 9: commit** `feat: overlay por cima do jogo sem regra do gerenciador de janelas`.
 
 ---
 
 ### Task 5: teste final no KDE e documentação
 
-- [ ] **Passo 1:** com o "sim" do Bruno, desativar de novo as duas regras (Tarefa 1, Passos 2 e 3).
-- [ ] **Passo 2: Bruno testa com o jogo:**
+- [x] **Passo 1:** com o "sim" do Bruno, desativar de novo as duas regras (Tarefa 1, Passos 2 e 3).
+- [x] **Passo 2: Bruno testa com o jogo:**
   1. Overlay por cima do jogo, também após Alt+Tab e troca de zona; o clique atravessa.
   2. Alt+↓, Alt+↑, F9, F10 e F11 com o jogo em foco.
   3. Modo edição: mover (inclusive entre os dois monitores), redimensionar, opacidade, fonte −/+, trocar personagem; sem piscar nem sumir.
@@ -294,9 +294,9 @@ pub fn raise_windows(app: &AppHandle);
   5. Guia completo: mover, redimensionar, rolar, clicar e Shift+clicar num passo, ✕, F11 repetido.
   6. Fechar e abrir o app: as duas janelas voltam ao mesmo lugar e tamanho.
   7. `only_when_game_focused = false`: o overlay volta para cima do jogo depois do Alt+Tab.
-- [ ] **Passo 3: documentar.** HANDOFF: a regra do KWin deixa de ser requisito e pode ser removida (com os comandos), janelas não gerenciadas, arraste próprio, gravação ao soltar, suporte experimental fora do KDE, próximo passo = design da parte 2. Spec: resultado final. `app/README.md`: ambientes suportados (KDE testado; demais com XWayland, experimental; jogo em Wayland nativo, não).
-- [ ] **Passo 4:** rodar os testes de Rust, Vitest e pytest; revisão final do conjunto; merge na `main` e push.
-- [ ] **Passo 5:** perguntar ao Bruno se as regras ficam desativadas, são apagadas ou restauradas, e se a branch `spike/override-redirect` pode ser apagada.
+- [x] **Passo 3: documentar.** HANDOFF: a regra do KWin deixa de ser requisito e pode ser removida (com os comandos), janelas não gerenciadas, arraste próprio, gravação ao soltar, suporte experimental fora do KDE, próximo passo = design da parte 2. Spec: resultado final. `app/README.md`: ambientes suportados (KDE testado; demais com XWayland, experimental; jogo em Wayland nativo, não).
+- [x] **Passo 4:** rodar os testes de Rust, Vitest e pytest; revisão final do conjunto; merge na `main` e push.
+- [x] **Passo 5:** perguntar ao Bruno se as regras ficam desativadas, são apagadas ou restauradas, e se a branch `spike/override-redirect` pode ser apagada.
 
 ## Decisões deste plano (para o Bruno corrigir)
 
