@@ -132,7 +132,6 @@ pub struct Tracker {
     progress: Progress,
     /// Nome do personagem atual; "" é o personagem anônimo.
     current: String,
-    area_level: Option<u32>,
     off_route: Option<String>,
 }
 
@@ -157,7 +156,7 @@ impl Tracker {
             }
             normalize(ch, &visits, &keys);
         }
-        Tracker { progress, current, area_level: None, off_route: None }
+        Tracker { progress, current, off_route: None }
     }
 
     fn cur(&self) -> &CharProgress {
@@ -170,7 +169,7 @@ impl Tracker {
 
     pub fn apply(&mut self, ev: &LogEvent, route: &Route, areas: &Areas) -> bool {
         match ev {
-            LogEvent::AreaGenerated { level, area_id } => {
+            LogEvent::AreaGenerated { area_id, .. } => {
                 if areas.is_town_or_hideout(area_id) {
                     return self.off_route.take().is_some();
                 }
@@ -180,7 +179,7 @@ impl Tracker {
                 if new_character {
                     self.start_new_character();
                 }
-                let before = (self.cursor(), self.off_route.clone(), self.area_level);
+                let before = (self.cursor(), self.off_route.clone());
                 let from = self.cursor().visit;
                 let keys = step_keys(&visits);
                 let found = visits
@@ -206,8 +205,7 @@ impl Tracker {
                         self.off_route = Some(name);
                     }
                 }
-                self.area_level = Some(*level);
-                new_character || before != (self.cursor(), self.off_route.clone(), self.area_level)
+                new_character || before != (self.cursor(), self.off_route.clone())
             }
             LogEvent::LevelUp { character, level, .. } => {
                 if *character == self.current {
@@ -234,11 +232,10 @@ impl Tracker {
         }
     }
 
-    /// Ao trocar de visita, o nível da área e o aviso "fora da rota" deixam de valer.
+    /// Ao trocar de visita, o aviso "fora da rota" deixa de valer.
     fn clear_if_visit_changed(&mut self, before: Cursor) {
         if self.cursor().visit != before.visit {
             self.off_route = None;
-            self.area_level = None;
         }
     }
 
@@ -393,7 +390,7 @@ impl Tracker {
             act,
             step_index: cursor.step,
             step_count: steps.len(),
-            area_level: self.area_level,
+            area_level: visits.get(cursor.visit).and_then(|(_, v)| areas.get(&v.area_id)).map(|a| a.level),
             char_level: self.cur().level,
             character: self.character(),
             characters: self.progress.characters.keys().filter(|k| !k.is_empty()).cloned().collect(),
@@ -698,7 +695,7 @@ mod tests {
     #[test] fn area_level_ignores_towns() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
         t.apply(&area_ev_lvl(2, "G1_2"), &r, &a); t.apply(&area_ev_lvl(15, "G1_town"), &r, &a);
-        assert_eq!(t.view(&r, &a).area_level, Some(2));
+        assert_eq!(t.view(&r, &a).area_level, Some(1));
     }
     #[test] fn first_character_adopts_anonymous_progress() {
         let (r, a) = fixture(); let mut t = at(1, 0, &r);
@@ -808,18 +805,18 @@ mod tests {
         let (r, _) = fixture(); let mut t = at(0, 2, &r);
         assert!(t.step_next(&r)); assert_eq!(t.cursor(), c(1, 0));
     }
-    #[test] fn step_next_across_visit_clears_off_route_and_area_level() {
+    #[test] fn step_next_across_visit_clears_off_route() {
         let (r, a) = fixture(); let mut t = at(0, 2, &r);
         t.apply(&area_ev_lvl(7, "Abyss_Hub"), &r, &a);
-        let v = t.view(&r, &a); assert_eq!((v.off_route.is_some(), v.area_level), (true, Some(7)));
+        let v = t.view(&r, &a); assert!(v.off_route.is_some());
         assert!(t.step_next(&r)); assert_eq!(t.cursor(), c(1, 0));
-        let v = t.view(&r, &a); assert_eq!((v.off_route, v.area_level), (None, None));
+        let v = t.view(&r, &a); assert_eq!(v.off_route, None);
     }
-    #[test] fn step_next_in_same_visit_keeps_off_route_and_area_level() {
+    #[test] fn step_next_in_same_visit_keeps_off_route() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
         t.apply(&area_ev_lvl(7, "Abyss_Hub"), &r, &a);
         assert!(t.step_next(&r)); assert_eq!(t.cursor(), c(0, 1));
-        let v = t.view(&r, &a); assert_eq!((v.off_route.is_some(), v.area_level), (true, Some(7)));
+        let v = t.view(&r, &a); assert!(v.off_route.is_some());
     }
     #[test] fn step_prev_unmarks_previous_in_visit() {
         let (r, _) = fixture(); let mut t = at(1, 1, &r);
@@ -869,19 +866,19 @@ mod tests {
         assert!(t.click_step(2, 1, ClickMode::Done, &r).is_err());
         assert_eq!(t.cursor(), c(1, 1));
     }
-    #[test] fn toggle_to_other_visit_clears_off_route_and_area_level() {
+    #[test] fn toggle_to_other_visit_clears_off_route() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
         t.apply(&area_ev_lvl(7, "Abyss_Hub"), &r, &a);
         assert_eq!(t.view(&r, &a).off_route, Some("Abyss_Hub".into()));
         t.click_step(0, 2, ClickMode::DoneUpTo, &r).unwrap();
         assert_eq!(t.cursor(), c(1, 0));
-        let v = t.view(&r, &a); assert_eq!((v.off_route, v.area_level), (None, None));
+        let v = t.view(&r, &a); assert_eq!(v.off_route, None);
     }
-    #[test] fn toggle_same_visit_keeps_area_level() {
+    #[test] fn click_in_same_visit_advances_step() {
         let (r, a) = fixture(); let mut t = at(0, 0, &r);
         t.apply(&area_ev_lvl(3, "G1_1"), &r, &a);
         t.click_step(0, 0, ClickMode::Done, &r).unwrap();
-        assert_eq!(t.cursor(), c(0, 1)); assert_eq!(t.view(&r, &a).area_level, Some(3));
+        assert_eq!(t.cursor(), c(0, 1));
     }
     #[test] fn view_marks_done_steps() {
         let (r, a) = fixture(); let mut t = at(1, 0, &r);
@@ -952,6 +949,13 @@ mod tests {
         t.apply(&area_ev("G1_1"), &r, &a);
         t.apply(&lvl("A", 6), &r, &a);
         assert_eq!((t.character(), t.cursor()), (Some("A".into()), c(2, 0)));
+    }
+
+    #[test] fn view_area_level_is_the_shown_zone() {
+        let (r, a) = fixture(); let mut t = at(0, 0, &r);
+        assert_eq!(t.view(&r, &a).area_level, Some(1));
+        t.apply(&area_ev_lvl(7, "Abyss_Hub"), &r, &a);
+        assert_eq!(t.view(&r, &a).area_level, Some(1));
     }
 
     #[test] fn anonymous_character_is_none() {

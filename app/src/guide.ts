@@ -21,26 +21,23 @@ export function renderGuide(root: HTMLElement, view: GuideView): void {
   const nodes: Node[] = [];
 
   const cab = el('div', 'cab');
-  cab.append(
-    el('span', 'zona', view.zoneName),
-    el('span', 'ato', `Ato ${view.act} · passo ${view.stepIndex + 1}/${view.stepCount}`),
-  );
+  const titulo = el('span', 'titulo');
+  titulo.append(el('span', 'zona', view.zoneName));
+  const { areaLevel, charLevel } = view;
+  if (areaLevel !== null || charLevel !== null) {
+    // (nível do mapa/nível do personagem)
+    let cor = '';
+    if (areaLevel !== null && charLevel !== null && charLevel !== areaLevel) {
+      cor = charLevel < areaLevel ? 'abaixo' : 'acima';
+    }
+    const niveis = el('span', 'niveis');
+    niveis.append(`(${areaLevel ?? '?'}/`, el('span', cor, String(charLevel ?? '?')), ')');
+    titulo.append(' ', niveis);
+  }
+  cab.append(titulo, el('span', 'ato', `Ato ${view.act} · passo ${view.stepIndex + 1}/${view.stepCount}`));
   nodes.push(cab);
 
   if (view.offRoute) nodes.push(el('div', 'fora', `fora da rota: ${view.offRoute}`));
-
-  const { areaLevel, charLevel } = view;
-  if (areaLevel !== null || charLevel !== null) {
-    const nivel = el('div', 'nivel');
-    if (areaLevel !== null) nivel.append(`Nível da área ${areaLevel}`);
-    if (areaLevel !== null && charLevel !== null) nivel.append(' · ');
-    if (charLevel !== null) {
-      nivel.append('você ');
-      const ok = areaLevel === null || charLevel >= areaLevel;
-      nivel.append(el('span', ok ? 'ok' : 'baixo', String(charLevel)));
-    }
-    nodes.push(nivel);
-  }
 
   const ol = el('ol');
   view.steps.forEach((step, i) => {

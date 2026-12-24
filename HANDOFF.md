@@ -9,7 +9,7 @@
   - tem config, progresso por personagem e a janela guia conforme o mockup;
   - tem modo edição (opacidade, fonte, personagem, mover e redimensionar);
   - segue a rota de exemplo do Ato 1 (`data/`).
-- **Testes (23/12):** 224 em Rust (219 + 5 com o `Client.txt` real anonimizado), 88 em Vitest e 117 em pytest.
+- **Testes (23/12):** 225 em Rust (220 + 5 com o `Client.txt` real anonimizado), 89 em Vitest e 117 em pytest.
 
 **Decisões:**
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
@@ -43,6 +43,8 @@
 **Guia completo (F11), ajustes concluídos na `main` (19/12):** F11 só abre com o jogo em foco (`only_when_game_focused`); atos colapsáveis (a escolha do leitor é lembrada entre re-renders); passos com `reward`; conclusão por passo com `done` em `progress.json` (progresso antigo é migrado); legendas de atalho fixas na base das duas janelas (cinza `#999999`, tecla do F11 vinda do config). Janela `full-guide` sem decoração e OPACA (a transparente piscava no WebKit sem DMA-BUF); F11 usa `hide()`/`show()` e o estado `SHOWN`; arrasta pelo cabeçalho, ✕ oculta, geometria em `[full_guide_window]` do `config.toml`. Spec: `docs/superpowers/specs/2026-12-19-guia-completo-ajustes-design.md`. Minor: `cargo fmt` indisponível.
 
 **Clique no F11 e personagem novo (24/12):** clique põe o guia no passo (ele e os seguintes voltam a pendentes; os anteriores ficam como estão), Ctrl+clique conclui, Shift+clique conclui até ali; nenhum clique desmarca. Entrar em The Riverbank (`G1_1`) com o cursor já adiante zera um guia sem nome, que ganha o nome no primeiro level up (mesmo nome com nível menor substitui o antigo). **O log não registra quest entregue**: etapas só são marcadas por zona, Alt+↓ ou clique; o Bruno não quis usar `You have received N Passive Skill Points` por agora. Falta testar no jogo (Ctrl/Shift na janela sem foco de teclado, personagem novo).
+
+**Chefes e loot (24/12):** design aprovado em `docs/superpowers/specs/2026-12-24-chefes-e-loot-design.md` (cada chefe é um passo; loot em `reward`; únicos só como "pode cair" com fonte; sem código novo). Falta o plano e a pesquisa (sessão nova). Já feito: o overlay mostra `(nível do mapa/seu nível)` ao lado do nome, seu nível verde se abaixo, vermelho se acima.
 
 **Ícone na bandeja (23/12):** `tray.rs` (Tauri `tray-icon`; requer `libayatana-appindicator`, e sem ela o app abre com aviso). Menu: overlay (F10), guia completo (abre mesmo sem o jogo em foco), modo edição (F9), abrir `config.toml` e Sair (salva a geometria). O menu só enfileira no `Dispatcher`. Conferido via D-Bus: guia, edição, config e Sair. O Tauri não emite clique no ícone no Linux. O ícone ainda é o padrão do Tauri (`app/src-tauri/icons/`).
 

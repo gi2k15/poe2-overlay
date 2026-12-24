@@ -52,22 +52,28 @@ test('marcação dentro do passo', () => {
   expect(lis()[2].querySelector('span.boss')).not.toBeNull();
 });
 
-test('nível ok e baixo', () => {
+test('níveis ao lado do nome do mapa', () => {
   render();
-  expect(q('.nivel').textContent).toBe('Nível da área 3 · você 5');
-  expect(q('.nivel .ok').textContent).toBe('5');
-  render({ areaLevel: 6 });
-  expect(q('.nivel .baixo').textContent).toBe('5');
-  expect(root.querySelector('.nivel .ok')).toBeNull();
+  expect(q('.titulo').textContent).toBe('Clearfell (3/5)');
+  expect(q('.niveis .acima').textContent).toBe('5');
+});
+
+test('cor do nível do personagem: verde abaixo, normal igual, vermelho acima', () => {
+  render({ charLevel: 2 });
+  expect(q('.niveis span').className).toBe('abaixo');
+  render({ charLevel: 3 });
+  expect(q('.niveis span').className).toBe('');
+  render({ charLevel: 4 });
+  expect(q('.niveis span').className).toBe('acima');
 });
 
 test('nível parcial ou ausente', () => {
   render({ charLevel: null });
-  expect(q('.nivel').textContent).toBe('Nível da área 3');
+  expect(q('.titulo').textContent).toBe('Clearfell (3/?)');
   render({ areaLevel: null });
-  expect(q('.nivel').textContent).toBe('você 5');
+  expect(q('.titulo').textContent).toBe('Clearfell (?/5)');
   render({ areaLevel: null, charLevel: null });
-  expect(root.querySelector('.nivel')).toBeNull();
+  expect(q('.titulo').textContent).toBe('Clearfell');
 });
 
 test('fora da rota', () => {

@@ -33,9 +33,9 @@ body { font-family: "Inter", "Noto Sans", sans-serif; }
 .cab .zona { font-weight: 600; font-size: 15px; color: var(--area); }
 .cab .ato { font-size: 12px; color: var(--opcional); }
 .fora { font-size: 12px; margin-bottom: 6px; color: var(--dica); }
-.nivel { font-size: 12px; margin-bottom: 8px; }
-.nivel .ok { color: var(--buff); }
-.nivel .baixo { color: var(--boss); }
+.niveis { font-size: 13px; color: var(--texto); }
+.niveis .abaixo { color: var(--buff); }
+.niveis .acima { color: var(--boss); }
 .guia ol { margin: 0; padding-left: 20px; }
 .guia li { margin: 3px 0; }
 li.feito { color: var(--feito); text-decoration: line-through; }
