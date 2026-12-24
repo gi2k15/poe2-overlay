@@ -2460,14 +2460,15 @@
               ]
             },
             {
-              "text": "Destrua os Roach Nests que travam a roda-d'água e fale com Elwynian, em {quest:Restoring the Supply}.",
+              "text": "Destrua os Roach Nests que travam a roda-d'água e fale com Elwynian, em {quest:Restoring the Supply} (a quest começa no Well, em The Hideaway).",
               "reward": "Mysterious Vial: {buff:+5% de vida máxima} (permanente)",
               "kind": "quest",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/The_Cisterns",
                 "https://www.poe2wiki.net/wiki/Mysterious_Vial",
-                "https://poe2db.tw/us/Mysterious_Vial"
+                "https://poe2db.tw/us/Mysterious_Vial",
+                "https://www.poe2wiki.net/wiki/Restoring_the_Supply"
               ]
             },
             {

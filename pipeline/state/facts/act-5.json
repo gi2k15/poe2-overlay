@@ -141,14 +141,15 @@
   },
   {
     "id": "F5-15",
-    "statement": "Destruir os Roach Nests que travam a roda-d'água e falar com Elwynian conclui Restoring the Supply (opcional) e dá o Mysterious Vial: +5% de vida máxima, permanente.",
+    "statement": "Destruir os Roach Nests que travam a roda-d'água e falar com Elwynian conclui Restoring the Supply (opcional) e dá o Mysterious Vial: +5% de vida máxima, permanente. A quest abre ao interagir com o Well em The Hideaway.",
     "kind": "reward",
     "area": "The Cisterns",
     "urls": [
       "https://www.poe2wiki.net/wiki/The_Cisterns",
       "https://www.poe2wiki.net/wiki/Mysterious_Vial",
       "https://poe2db.tw/us/Mysterious_Vial",
-      "https://poe2db.tw/us/Act_5"
+      "https://poe2db.tw/us/Act_5",
+      "https://www.poe2wiki.net/wiki/Restoring_the_Supply"
     ]
   },
   {
