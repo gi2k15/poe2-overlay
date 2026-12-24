@@ -209,7 +209,7 @@ impl Tracker {
                 self.progress.last_character = Some(character.clone());
                 true
             }
-            LogEvent::Entered { .. } | LogEvent::LeftWorld => false,
+            LogEvent::Entered { .. } | LogEvent::LeftWorld | LogEvent::Scene(_) => false,
         }
     }
 

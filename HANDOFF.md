@@ -9,7 +9,7 @@
   - tem config, progresso por personagem e a janela guia conforme o mockup;
   - tem modo edição (opacidade, fonte, personagem, mover e redimensionar);
   - segue a rota de exemplo do Ato 1 (`data/`).
-- **Testes (23/12):** 209 em Rust (204 + 5 com o `Client.txt` real anonimizado), 88 em Vitest e 112 em pytest.
+- **Testes (23/12):** 217 em Rust (212 + 5 com o `Client.txt` real anonimizado), 88 em Vitest e 112 em pytest.
 
 **Decisões:**
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
@@ -23,7 +23,7 @@
 - `make_unmanaged` declara a janela "decorada" de propósito: sem isso o tao/Tauri captura o clique a 5 px da borda e a alça morre.
 - `placement.rs` corrige a posição ao abrir, ao entrar na edição, no F11 e quando o jogo ganha foco (monitor desligado), sem regravar o config. O `focus.rs` roda sempre e reergue as janelas quando o jogo ganha foco.
 - Testado pelo Bruno no KDE com o jogo e sem as regras do KWin (24/12): passou, inclusive entre dois monitores. As regras antigas foram apagadas (backup `~/.config/kwinrulesrc.bak-janela-universal`). Falta testar no jogo: monitor desligado com o app aberto, `only_when_game_focused = false` e a troca de personagem.
-- **Só dentro do jogo (24/12):** o overlay some no login e na seleção de personagem (`in_world` no núcleo). Entrar = `Generating level`; sair = nova conexão ao servidor de login, queda, jogo abrindo ou fechando. Vale também com `only_when_game_focused = false`; o modo edição e o guia completo (F11) continuam abrindo no menu, e sem `Client.txt` o overlay aparece para mostrar o aviso.
+- **Só dentro do jogo (24/12):** o overlay some no login e na seleção de personagem (`log/world.rs`). Entrar = `Generating level`; sair = cena `(null)` seguida de `(unknown)` (menu principal), nova conexão ao servidor de login, queda, jogo abrindo ou fechando. A loja do jogo também mostra `(unknown)`, mas vinda de uma cena com nome. Vale também com `only_when_game_focused = false`; o modo edição e o guia completo (F11) continuam abrindo no menu, e sem `Client.txt` o overlay aparece para mostrar o aviso.
 - **Personagem pelo log antigo (24/12):** ao abrir, `log/history.rs` lê o log inteiro e usa o último personagem que subiu de nível. Não troca um personagem já em uso, só o acrescenta à lista.
 
 **Estado atual:** todo o código está pronto, revisado e na `main`. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho. Outro achado do teste: com a janela transparente e o WebKit sem DMA-BUF, um repaint parcial (hover de slider/select, caret) apaga o resto da janela. `app/src/repaint.ts` força um repaint total no mesmo quadro de cada evento de ponteiro, foco ou input (camada `#repaint-layer`), e o caret do campo de fonte fica invisível.

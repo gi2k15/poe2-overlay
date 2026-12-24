@@ -10,20 +10,32 @@ pub enum LogEvent {
     LevelUp { character: String, class: String, level: u32 },
     /// Saiu do mundo: login, seleção de personagem, queda de conexão, jogo abrindo ou fechando.
     LeftWorld,
+    /// Troca da cena (música e ambiente); ver `World` para o que ela diz sobre o menu principal.
+    Scene(Scene),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Scene {
+    /// `(null)`
+    Cleared,
+    /// `(unknown)`: menu principal ou loja.
+    Unknown,
+    Named,
 }
 
 static AREA_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"^[^\]]*\] Generating level (\d+) area "([^"]+)" with seed \d+$"#).unwrap());
 static LEVEL_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[^\]]*\] : (\S+) \(([^)]+)\) is now level (\d+)$").unwrap());
-/// Voltar à seleção de personagem reconecta ao servidor de login; trocar de zona, não. O
-/// `[SCENE] ... [(unknown)]` não serve de sinal: também aparece no meio do jogo.
+/// Voltar à seleção de personagem reconecta ao servidor de login; trocar de zona, não.
 static LEFT_WORLD_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r"^(?:[\d/]+ [\d:]+ \*+ LOG FILE OPENING \*+|[^\]]*\] (?:Async connecting to \S*login\S*|Abnormal disconnect: .*|Closing game gracefully))$",
     )
     .unwrap()
 });
+static SCENE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[^\]]*\] \[SCENE\] Set Source \[(.+)\]$").unwrap());
 static ENTERED_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[^\]]*\] : You have entered (.+)\.$").unwrap());
 
@@ -43,6 +55,13 @@ pub fn parse_line(line: &str) -> Option<LogEvent> {
     }
     if LEFT_WORLD_RE.is_match(line) {
         return Some(LogEvent::LeftWorld);
+    }
+    if let Some(c) = SCENE_RE.captures(line) {
+        return Some(LogEvent::Scene(match &c[1] {
+            "(null)" => Scene::Cleared,
+            "(unknown)" => Scene::Unknown,
+            _ => Scene::Named,
+        }));
     }
     // `Entered` não aparece no log da 1.0 desta máquina; o estado não depende dele.
     if let Some(c) = ENTERED_RE.captures(line) {
@@ -86,11 +105,18 @@ mod tests {
     }
 
     #[test]
+    fn scene_changes() {
+        for (name, scene) in [("(null)", Scene::Cleared), ("(unknown)", Scene::Unknown), ("Act 3", Scene::Named)] {
+            let line = format!("{P} [INFO Client 316] [SCENE] Set Source [{name}]");
+            assert_eq!(parse_line(&line), Some(LogEvent::Scene(scene)));
+        }
+    }
+
+    #[test]
     fn changing_zone_or_chatting_is_not_leaving_the_world() {
         for text in [
             "Connecting to instance server at 185.50.106.41:21360 ",
             "Got Instance Details from login server",
-            "[SCENE] Set Source [(unknown)]",
             "#Fulano: Closing game gracefully",
             "@From Fulano: Async connecting to x.login.y:1",
         ] {
@@ -141,7 +167,7 @@ mod tests {
                 LogEvent::AreaGenerated { .. } => generated += 1,
                 LogEvent::LevelUp { .. } => level_ups += 1,
                 LogEvent::Entered { .. } => entered += 1,
-                LogEvent::LeftWorld => panic!("a fixture não tem saída do mundo"),
+                LogEvent::LeftWorld | LogEvent::Scene(_) => panic!("a fixture não tem este evento"),
             }
         }
         assert_eq!((generated, level_ups, entered), (2, 1, 1));

@@ -2,7 +2,7 @@
 
 use crate::config::{Config, FONT_SIZE_RANGE, OPACITY_RANGE};
 use crate::hotkeys::{hotkey_label, HotkeyAction};
-use crate::log::{parse_line, LogEvent, LogHistory};
+use crate::log::{parse_line, LogHistory, World};
 use crate::route::{Areas, Route};
 use crate::full_guide::{build_full_guide, FullGuide};
 use crate::state::{GuideView, Progress, Tracker};
@@ -59,8 +59,8 @@ pub struct AppCore {
     pub visible: bool,
     /// O jogo (ou o próprio app) é a janela ativa. Começa `true`.
     pub game_active: bool,
-    /// O jogador está dentro do mundo (e não no login ou na seleção de personagem). Vem do log.
-    pub in_world: bool,
+    /// Dentro do mundo ou nas telas iniciais. Vem do log.
+    pub world: World,
     /// `false` quando o progresso existente não pôde ser lido: não sobrescrever nesta sessão.
     pub progress_writable: bool,
     pub log_status: LogStatus,
@@ -79,7 +79,7 @@ impl AppCore {
             edit_mode: false,
             visible: true,
             game_active: true,
-            in_world: false,
+            world: World::default(),
             progress_writable: true,
             log_status: LogStatus::Searching,
             warnings: Vec::new(),
@@ -91,7 +91,7 @@ impl AppCore {
     pub fn effective_visible(&self) -> bool {
         let focused = self.game_active || !self.config.only_when_game_focused;
         // Sem log não dá para saber, e o aviso de que ele não foi encontrado precisa aparecer.
-        let in_menu = !self.in_world && matches!(self.log_status, LogStatus::Watching(_));
+        let in_menu = !self.world.inside() && matches!(self.log_status, LogStatus::Watching(_));
         self.visible && (self.edit_mode || (focused && !in_menu))
     }
 
@@ -116,11 +116,7 @@ impl AppCore {
     pub fn on_log_line(&mut self, line: &str) -> Vec<Effect> {
         let Some(ev) = parse_line(line) else { return vec![] };
         let before = self.effective_visible();
-        match ev {
-            LogEvent::AreaGenerated { .. } => self.in_world = true,
-            LogEvent::LeftWorld => self.in_world = false,
-            LogEvent::LevelUp { .. } | LogEvent::Entered { .. } => {}
-        }
+        self.world.observe(&ev);
         let mut effects = Self::changed(self.tracker.apply(&ev, &self.route, &self.areas));
         self.visibility_effect(before, &mut effects);
         effects
@@ -129,7 +125,7 @@ impl AppCore {
     /// O log foi encontrado; `history` resume o que já estava escrito nele.
     pub fn on_log_opened(&mut self, path: PathBuf, history: LogHistory) -> Vec<Effect> {
         let before = self.effective_visible();
-        self.in_world = history.in_world;
+        self.world = history.world;
         let learned = history.last_level_up.is_some_and(|(name, level)| self.tracker.learn_character(&name, level));
         let status = LogStatus::Watching(path);
         let mut effects = Self::changed(learned);
@@ -360,6 +356,15 @@ mod tests {
         assert_eq!(c.on_log_line(LOGIN), vec![Effect::ToggleVisible]);
         assert!(!c.effective_visible());
         assert_eq!(c.on_log_line(LOGIN), vec![]);
+    }
+
+    #[test] fn exit_to_main_menu_hides_even_if_the_app_opens_between_the_two_lines() {
+        let scene = |s: &str| format!("2026/12/24 09:42:54 1 775ae813 [INFO Client 320] [SCENE] Set Source [{s}]");
+        let mut c = core();
+        open_log(&mut c, &[GEN, &scene("Sandswept Marsh"), &scene("(null)")]);
+        assert!(c.effective_visible());
+        assert_eq!(c.on_log_line(&scene("(unknown)")), vec![Effect::ToggleVisible]);
+        assert!(!c.effective_visible());
     }
 
     #[test] fn app_opened_mid_game_shows_overlay() {
