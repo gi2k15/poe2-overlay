@@ -76,7 +76,7 @@
               ]
             },
             {
-              "text": "Entre em {area:Mud Burrow} só se quiser a gema extra.",
+              "text": "Entre em {area:Mud Burrow} para pegar a gema extra.",
               "kind": "move",
               "optional": true,
               "sources": [
@@ -157,7 +157,7 @@
               ]
             },
             {
-              "text": "Mate {boss:The Brambleghast} se quiser.",
+              "text": "Mate {boss:The Brambleghast}.",
               "reward": "Uncut Skill Gem de nível 2",
               "kind": "boss",
               "optional": true,
@@ -168,7 +168,7 @@
               ]
             },
             {
-              "text": "Se quiser, mate {boss:Areagne, Forgotten Witch}, que ataca quando você sai da cabana.",
+              "text": "Mate {boss:Areagne, Forgotten Witch}, que ataca quando você sai da cabana.",
               "reward": "Uncut Support Gem de nível 1 na primeira vitória",
               "kind": "boss",
               "optional": true,
@@ -259,7 +259,7 @@
               ]
             },
             {
-              "text": "Mate {boss:The Rotten Druid} se quiser.",
+              "text": "Mate {boss:The Rotten Druid}.",
               "reward": "Uncut Support Gem de nível 1",
               "kind": "boss",
               "optional": true,
@@ -797,7 +797,7 @@
               ]
             },
             {
-              "text": "Mate {boss:Balbala, the Traitor} se quiser. É difícil em nível baixo.",
+              "text": "Mate {boss:Balbala, the Traitor}. É difícil em nível baixo.",
               "reward": "Balbala's Barya (abre o {trial:Trial of the Sekhemas}) e Uncut Skill Gem de nível 6",
               "kind": "boss",
               "optional": true,
@@ -832,7 +832,7 @@
               ]
             },
             {
-              "text": "Se quiser, mate {boss:L'im the Impaler} na tenda de comando, antes de Jamanra; os corpos empalados ao redor soltam armas mágicas.",
+              "text": "Mate {boss:L'im the Impaler} na tenda de comando, antes de Jamanra; os corpos empalados ao redor soltam armas mágicas.",
               "kind": "boss",
               "optional": true,
               "sources": [
@@ -889,7 +889,7 @@
               ]
             },
             {
-              "text": "Se quiser {quest:Ancient Vows}, procure o Sun Clan Relic (em {area:Mastodon Badlands} ou em {area:The Bone Pits}).",
+              "text": "Para {quest:Ancient Vows}, procure o Sun Clan Relic (em {area:Mastodon Badlands} ou em {area:The Bone Pits}).",
               "kind": "quest",
               "optional": true,
               "sources": [
@@ -997,7 +997,7 @@
               ]
             },
             {
-              "text": "Se quiser {quest:Ancient Vows}, procure o Kabala Clan Relic (em {area:The Lost City} ou em {area:Buried Shrines}).",
+              "text": "Para {quest:Ancient Vows}, procure o Kabala Clan Relic (em {area:The Lost City} ou em {area:Buried Shrines}).",
               "kind": "quest",
               "optional": true,
               "sources": [
@@ -1154,7 +1154,7 @@
               ]
             },
             {
-              "text": "Se quiser, faça {quest:Tradition's Toll}: ache o Final Letter e entregue-o a Shambrin.",
+              "text": "Faça {quest:Tradition's Toll}: ache o Final Letter e entregue-o a Shambrin.",
               "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "quest",
               "optional": true,
@@ -1297,7 +1297,7 @@
               ]
             },
             {
-              "text": "Mate {boss:Rootdredge} se quiser.",
+              "text": "Mate {boss:Rootdredge}.",
               "reward": "Uncut Skill Gem de nível 9",
               "kind": "boss",
               "optional": true,
@@ -1331,7 +1331,7 @@
               ]
             },
             {
-              "text": "Mate {boss:Mighty Silverfist} se quiser: esquive do golpe e da pancada no chão.",
+              "text": "Mate {boss:Mighty Silverfist}: esquive do golpe e da pancada no chão.",
               "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente) e Uncut Skill Gem de nível 9",
               "kind": "boss",
               "optional": true,
@@ -1853,7 +1853,7 @@
               ]
             },
             {
-              "text": "Mate {boss:The Blind Beast} se quiser.",
+              "text": "Mate {boss:The Blind Beast}.",
               "reward": "Blank Greater Rune: Dannig, em Kingsmarch, troca por uma Greater Rune à escolha",
               "kind": "boss",
               "optional": true,
@@ -1865,7 +1865,7 @@
               ]
             },
             {
-              "text": "Se quiser, use a Voltaxic Spire para o buff temporário Sulphite Infusion (some ao sair da zona).",
+              "text": "Use a Voltaxic Spire para ganhar o buff temporário Sulphite Infusion (some ao sair da zona).",
               "kind": "info",
               "optional": true,
               "sources": [
@@ -1938,7 +1938,7 @@
               ]
             },
             {
-              "text": "Esta ilha não tem chefe; pegue a Torn Map Piece da Dead Man's Chest, se quiser abrir {area:Plunder's Point}.",
+              "text": "Esta ilha não tem chefe; pegue a Torn Map Piece da Dead Man's Chest para abrir {area:Plunder's Point}.",
               "kind": "info",
               "optional": true,
               "sources": [

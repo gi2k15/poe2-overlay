@@ -15,7 +15,7 @@
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
 - **Atalhos:** Alt+↓ conclui o passo atual (no último passo da visita avança para a próxima) e Alt+↑ desmarca o anterior dentro da visita, Alt+→, F9 para o modo edição (o Esc só vale dentro dele), F10 para mostrar e ocultar e F11 para o guia completo (F8 é o screenshot do jogo; atalhos não podem repetir os do jogo, conferir `[ACTION_KEYS]` no `poe2_production_Config.ini`).
 - **Cor:** cinza `#999999`.
-- **Opcionais:** "(OPCIONAL)" na frente do passo, nas duas janelas (vem da tela; o texto da rota não repete a palavra).
+- **Opcionais:** "(OPCIONAL)" na frente do passo, nas duas janelas (vem da tela; o texto desses passos não diz "opcional", "se quiser" nem parecido).
 - **Ajustes do spike:** o F10 esconde por CSS, sem `hide()`. O Esc tem flush pelo re-registro da tecla de edição, por um bug do `global-hotkey` 0.8. Usa `WEBKIT_DISABLE_DMABUF_RENDERER=1` (NVIDIA). A geometria é salva em pixels físicos.
 - **Arquivos inválidos:** um `config.toml` inválido nunca é sobrescrito. Um `progress.json` ilegível vai para `.corrupt`.
 

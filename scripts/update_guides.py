@@ -138,6 +138,7 @@ Regras (leia HANDOFF.md e pipeline/README.md antes):
 - Edite só data/route.json e pipeline/state/facts/act-N.json. Não mexa em data/areas.json (já foi atualizado pelo script) nem em pipeline/state/sources-seen.json (o script cuida dele).
 - Nas páginas listadas em "Fontes mudadas", reveja só os passos que as citam.
 - Pesquise na web (poe2wiki, Maxroll, poe2db; ≥2 domínios por passo com URL) só o que mudou: áreas novas, removidas ou renomeadas, páginas em "Fontes mudadas" e o que o validador apontou. Reescreva com palavras próprias; não copie frases das fontes.
+- Passos com "optional": true já aparecem com "(OPCIONAL)" na tela: não escreva neles "opcional", "se quiser" nem parecido.
 - Toda URL citada num passo precisa estar em pipeline/state/facts/act-N.json. Não mexa em gameVersion nem em generatedAt: o script cuida deles.
 - Não troque a ordem nem reescreva o que não mudou. Mantenha os textos em português do Brasil e as marcações {{area:..}}, {{boss:..}} etc.
 - Valide com `uv run --project pipeline poe2route validate` (online) até não haver erros; o aviso "sem tabela de recompensas na wiki" nos Atos 5–6 é esperado.
