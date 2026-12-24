@@ -9,7 +9,7 @@
   - tem config, progresso por personagem e a janela guia conforme o mockup;
   - tem modo edição (opacidade, fonte, personagem, mover e redimensionar);
   - segue a rota de exemplo do Ato 1 (`data/`).
-- **Testes (23/12):** 217 em Rust (212 + 5 com o `Client.txt` real anonimizado), 88 em Vitest e 112 em pytest.
+- **Testes (23/12):** 217 em Rust (212 + 5 com o `Client.txt` real anonimizado), 88 em Vitest e 117 em pytest.
 
 **Decisões:**
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
@@ -56,7 +56,7 @@
 
 **Data loader (Fase 4):** o app lê `~/.cache/poe2-overlay/data/` (o cache só vale com o mesmo hash dos dados embutidos), baixa do `main` ao abrir, em segundo plano, e a rota nova vale na próxima abertura (aviso no rodapé). O progresso é remapeado por âncora de zona. `auto_update_data` e `data_url` ficam no `config.toml`. O `raw.githubusercontent` pode levar ~5 min para refletir um push. Em `pnpm tauri dev` (build de debug) o cache e o download ficam desligados, para a rota local valer; use `POE2_DATA_UPDATE=1` para testar o loader. O `update-guides` carimba `generatedAt` quando a rota muda.
 
-**Atualizar os guias:** `scripts/update-guides` baixa o RePoE (atualiza `data/areas.json`), valida a rota online e relata mudanças de versão/áreas e pontos a rever (`pipeline/out/update-report.md`). Se houver áreas mudadas ou problemas, chama `claude -p` local (plano Pro; remove `ANTHROPIC_API_KEY` do ambiente, nunca usa a API paga) para propor edições em `data/route.json` e nos fatos; nunca faz commit nem push, o diff fica para revisar. Flags: `--check-only` (só relata), `--no-claude`, `--model`. Só a versão do jogo mudar é aviso (em 19/12 o RePoE está em 1.0.0.5.3 e a rota em 1.0.0.5.2, sem áreas mudadas). Testes em `pipeline/tests/test_update_guides.py`.
+**Atualizar os guias:** `scripts/update-guides` baixa o RePoE (atualiza `data/areas.json`), valida a rota online e relata mudanças de versão/áreas e pontos a rever (`pipeline/out/update-report.md`). Se houver áreas mudadas ou problemas, chama `claude -p` local (plano Pro; remove `ANTHROPIC_API_KEY` do ambiente, nunca usa a API paga) para propor edições em `data/route.json` e nos fatos; nunca faz commit nem push, o diff fica para revisar. Flags: `--check-only` (só relata), `--no-claude`, `--model`. Se só a versão do jogo mudar (sem áreas mudadas e com validação limpa), o script registra a nova `gameVersion` na rota sozinho, sem chamar o Claude; com erros ou `--check-only`, não mexe nela. Testes em `pipeline/tests/test_update_guides.py`.
 
 **Como rodar:**
 - Instalar: `pnpm --dir app install`

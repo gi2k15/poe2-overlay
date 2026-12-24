@@ -103,6 +103,21 @@ def stamp_generated_at(path: Path, before: str, now: str | None = None) -> bool:
     return True
 
 
+GAME_VERSION = re.compile(r'("gameVersion"\s*:\s*")[^"]*(")')
+
+
+def stamp_game_version(path: Path, version: str) -> bool:
+    """Registra na rota a versão do jogo contra a qual ela foi validada."""
+    if version == "?":
+        return False
+    before = path.read_text(encoding="utf-8")
+    after = GAME_VERSION.sub(lambda m: m.group(1) + version + m.group(2), before, count=1)
+    if after == before:
+        return False
+    path.write_text(after, encoding="utf-8")
+    return True
+
+
 def build_prompt(report: str) -> str:
     return f"""Você está no repositório poe2-overlay. Revise a rota dos guias com base neste relatório de atualização.
 
@@ -111,7 +126,7 @@ def build_prompt(report: str) -> str:
 Regras (leia HANDOFF.md e pipeline/README.md antes):
 - Edite só data/route.json e pipeline/state/facts/act-N.json. Não mexa em data/areas.json (já foi atualizado pelo script).
 - Pesquise na web (poe2wiki, Maxroll, poe2db; ≥2 domínios por passo com URL) só o que mudou: áreas novas, removidas ou renomeadas, e o que o validador apontou. Reescreva com palavras próprias; não copie frases das fontes.
-- Toda URL citada num passo precisa estar em pipeline/state/facts/act-N.json. Atualize gameVersion em data/route.json se a versão do jogo mudou.
+- Toda URL citada num passo precisa estar em pipeline/state/facts/act-N.json. Não mexa em gameVersion nem em generatedAt: o script cuida deles.
 - Não troque a ordem nem reescreva o que não mudou. Mantenha os textos em português do Brasil e as marcações {{area:..}}, {{boss:..}} etc.
 - Valide com `uv run --project pipeline poe2route validate` (online) até não haver erros; o aviso "sem tabela de recompensas na wiki" nos Atos 5–6 é esperado.
 - NÃO faça commit nem push. Termine com um resumo curto do que mudou e do que não deu para confirmar."""
@@ -119,7 +134,7 @@ Regras (leia HANDOFF.md e pipeline/README.md antes):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--check-only", action="store_true", help="só atualiza areas.json, valida e relata")
+    ap.add_argument("--check-only", action="store_true", help="só atualiza areas.json, valida e relata; não mexe na rota")
     ap.add_argument("--no-claude", action="store_true", help="não chama o Claude Code, mesmo havendo mudanças")
     ap.add_argument("--model", help="modelo do Claude Code (padrão: o configurado)")
     args = ap.parse_args()
@@ -169,8 +184,12 @@ def main() -> int:
 
     if not needs_review:
         if version_changed:
-            print(f"\nA versão do jogo mudou para {version}, mas nenhuma área mudou e a validação está limpa.\n"
-                  "Se quiser registrar a nova versão, ajuste gameVersion em data/route.json depois de conferir o patch.")
+            print(f"\nA versão do jogo mudou para {version}, mas nenhuma área mudou e a validação está limpa.")
+            if args.check_only:
+                print("Rode sem --check-only para registrar a nova versão em data/route.json.")
+            elif stamp_game_version(DATA / "route.json", version):
+                stamp_generated_at(DATA / "route.json", route_before)
+                print("Nova versão registrada em data/route.json. Falta só o commit e o push.")
         else:
             print("\nNada mudou: os guias estão em dia.")
         return 0
@@ -188,12 +207,15 @@ def main() -> int:
     if args.model:
         cmd += ["--model", args.model]
     subprocess.run(cmd, cwd=ROOT, env=env)
-    if stamp_generated_at(DATA / "route.json", route_before):
-        print("generatedAt atualizado em data/route.json.")
 
     print("\nRevalidando a rota...")
     code, vout = run(UV + ["validate"])
     print(vout or "sem mensagens")
+    # Com erros, a rota ainda não vale para a versão nova.
+    if code == 0 and stamp_game_version(DATA / "route.json", version):
+        print(f"gameVersion atualizado para {version} em data/route.json.")
+    if stamp_generated_at(DATA / "route.json", route_before):
+        print("generatedAt atualizado em data/route.json.")
     print("\nMudanças (nada foi commitado):")
     print(run(["git", "diff", "--stat", "--", "data", "pipeline/state"])[1] or "nenhuma")
     print("Revise com `git diff` e, se estiver certo, faça commit e push.")

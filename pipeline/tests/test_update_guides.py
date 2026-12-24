@@ -76,3 +76,47 @@ def test_stamp_generated_at_ignores_only_date_change(tmp_path):
     p = tmp_path / "route.json"
     p.write_text(ROUTE.replace("2026-12-18", "2026-12-17"), encoding="utf-8")
     assert not ug.stamp_generated_at(p, ROUTE, now="2026-12-19T10:00:00Z")
+
+
+def test_stamp_game_version_changes_only_that_field(tmp_path):
+    p = tmp_path / "route.json"
+    p.write_text(ROUTE, encoding="utf-8")
+    assert ug.stamp_game_version(p, "1.0.1.2.2")
+    assert p.read_text(encoding="utf-8") == ROUTE.replace('"gameVersion": "1"', '"gameVersion": "1.0.1.2.2"')
+    assert not ug.stamp_game_version(p, "1.0.1.2.2")
+
+
+def test_stamp_game_version_ignores_unknown_version(tmp_path):
+    p = tmp_path / "route.json"
+    p.write_text(ROUTE, encoding="utf-8")
+    assert not ug.stamp_game_version(p, "?")
+    assert p.read_text(encoding="utf-8") == ROUTE
+
+
+def _run_main(monkeypatch, tmp_path, *args, validate_code=0):
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "route.json").write_text(ROUTE, encoding="utf-8")
+    (data / "areas.json").write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(ug, "ROOT", tmp_path)
+    monkeypatch.setattr(ug, "DATA", data)
+    monkeypatch.setattr(ug, "layout_report", lambda: [])
+    monkeypatch.setattr(ug.shutil, "which", lambda name: name)
+    monkeypatch.setattr(ug, "run", lambda cmd: (0, "Versão do jogo: 2") if cmd[-1] == "areas" else (validate_code, ""))
+    monkeypatch.setattr(ug.sys, "argv", ["update-guides", *args])
+    ug.main()
+    return (data / "route.json").read_text(encoding="utf-8")
+
+
+def test_clean_patch_registers_the_new_version(monkeypatch, tmp_path):
+    after = _run_main(monkeypatch, tmp_path)
+    assert '"gameVersion": "2"' in after
+    assert "2026-12-18T00:00:00Z" not in after
+
+
+def test_check_only_does_not_touch_the_route(monkeypatch, tmp_path):
+    assert _run_main(monkeypatch, tmp_path, "--check-only") == ROUTE
+
+
+def test_route_with_errors_keeps_the_old_version(monkeypatch, tmp_path):
+    assert _run_main(monkeypatch, tmp_path, "--no-claude", validate_code=1) == ROUTE
