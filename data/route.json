@@ -2460,6 +2460,17 @@
               ]
             },
             {
+              "text": "Destrua os Roach Nests que travam a roda-d'água e fale com Elwynian, em {quest:Restoring the Supply}.",
+              "reward": "Mysterious Vial: {buff:+5% de vida máxima} (permanente)",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/The_Cisterns",
+                "https://www.poe2wiki.net/wiki/Mysterious_Vial",
+                "https://poe2db.tw/us/Mysterious_Vial"
+              ]
+            },
+            {
               "text": "Siga para {area:Plaza of Patrons}.",
               "kind": "move",
               "optional": false,
@@ -2484,10 +2495,11 @@
             {
               "text": "Mate {boss:The Profane Colossus}.",
               "kind": "boss",
-              "optional": false,
+              "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_5",
-                "https://poe2db.tw/us/Act_5"
+                "https://poe2db.tw/us/Act_5",
+                "https://www.poe2wiki.net/wiki/Plaza_of_Patrons"
               ]
             },
             {
@@ -2514,11 +2526,14 @@
             },
             {
               "text": "Mate {boss:Thrax, Cyclops of Trarthus}.",
+              "reward": "Veronica: entregue a Cedrus por {buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "boss",
-              "optional": false,
+              "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_5",
-                "https://poe2db.tw/us/Act_5"
+                "https://poe2db.tw/us/Act_5",
+                "https://www.poe2wiki.net/wiki/The_Grand_Arena",
+                "https://www.poe2wiki.net/wiki/Book_of_Specialisation"
               ]
             },
             {
@@ -2546,10 +2561,11 @@
             {
               "text": "Mate {boss:Phanos, Last Disciple of Auria}.",
               "kind": "boss",
-              "optional": false,
+              "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_5",
-                "https://poe2db.tw/us/Act_5"
+                "https://poe2db.tw/us/Act_5",
+                "https://www.poe2wiki.net/wiki/Eternal_Pantheon"
               ]
             },
             {
@@ -2572,6 +2588,15 @@
               "optional": false,
               "sources": [
                 "repoe"
+              ]
+            },
+            {
+              "text": "Mate {boss:Caelus, Blighted Knight}.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/The_Hallowed_Tombs",
+                "https://poe2db.tw/us/Act_5"
               ]
             },
             {
@@ -2598,11 +2623,14 @@
             },
             {
               "text": "Mate {boss:Heart of the Blight}.",
+              "reward": "Gemcrust Skull: {buff:+40 de Spirit} (permanente)",
               "kind": "boss",
-              "optional": false,
+              "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_5",
-                "https://poe2db.tw/us/Act_5"
+                "https://poe2db.tw/us/Act_5",
+                "https://www.poe2wiki.net/wiki/Blighted_Crypt",
+                "https://poe2db.tw/us/Gemcrust_Skull"
               ]
             },
             {
@@ -2673,11 +2701,14 @@
             },
             {
               "text": "Mate {boss:Armando, the Showman}.",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "boss",
-              "optional": false,
+              "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_5",
-                "https://poe2db.tw/us/Act_5"
+                "https://poe2db.tw/us/Act_5",
+                "https://www.poe2wiki.net/wiki/Den_of_Pleasure",
+                "https://www.poe2wiki.net/wiki/Book_of_Specialisation"
               ]
             },
             {
@@ -2849,12 +2880,13 @@
               ]
             },
             {
-              "text": "Mate {boss:Lumerius, the Saviour}, que encerra o Ato 5.",
+              "text": "Mate {boss:Lumerius, the Saviour}, que encerra o Ato 5; os itens que ele solta ficam num baú na área seguinte.",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_5",
-                "https://poe2db.tw/us/Act_5"
+                "https://poe2db.tw/us/Act_5",
+                "https://www.poe2wiki.net/wiki/Lumerius,_the_Saviour"
               ]
             }
           ]
@@ -3003,11 +3035,13 @@
             },
             {
               "text": "Mate {boss:Oriana, the Fractured}.",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_6",
-                "https://poe2db.tw/us/Act_6"
+                "https://poe2db.tw/us/Act_6",
+                "https://www.poe2wiki.net/wiki/Book_of_Specialisation"
               ]
             },
             {
@@ -3055,12 +3089,15 @@
               ]
             },
             {
-              "text": "Mate {boss:The Beast}, que encerra o Ato 6 e a campanha; depois fale com o Hooded One em {quest:The Edge of Oblivion} e siga para o endgame.",
+              "text": "Mate {boss:The Beast}, que encerra o Ato 6 e a campanha; os itens que ele solta ficam num baú no Ziggurat Refuge. Depois fale com o Hooded One em {quest:The Edge of Oblivion} e siga para o endgame.",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente), ao falar com Doryani no Ziggurat Refuge",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_6",
-                "https://poe2db.tw/us/Act_6"
+                "https://poe2db.tw/us/Act_6",
+                "https://www.poe2wiki.net/wiki/Book_of_Specialisation",
+                "https://www.poe2wiki.net/wiki/The_Beast"
               ]
             }
           ]
