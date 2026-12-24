@@ -963,7 +963,7 @@
               ]
             },
             {
-              "text": "Mate {boss:Kabala, Constrictor Queen}, opcional; ele também é parte de {quest:Ancient Vows}.",
+              "text": "Mate {boss:Kabala, Constrictor Queen}; ele também é parte de {quest:Ancient Vows}.",
               "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente) e Uncut Skill Gem de nível 6 ou 7",
               "kind": "boss",
               "optional": true,
@@ -2080,7 +2080,7 @@
               ]
             },
             {
-              "text": "Mate {boss:Great White One}, opcional.",
+              "text": "Mate {boss:Great White One}.",
               "reward": "Shark Fin: entregue a Kaimana para receber, à escolha e permanente, {buff:+30% de armadura, evasão e energy shield, ou 15% de armadura valendo também contra dano elemental, Deflection Rating igual a 12% da evasão e recarga de energy shield 12% mais rápida}",
               "kind": "boss",
               "optional": true,
@@ -2181,7 +2181,7 @@
               ]
             },
             {
-              "text": "Complete os três Tests of Mettle e entre na Silent Hall (opcional).",
+              "text": "Complete os três Tests of Mettle e entre na Silent Hall.",
               "reward": "{buff:+5% de mana máxima} (permanente)",
               "kind": "quest",
               "optional": true,

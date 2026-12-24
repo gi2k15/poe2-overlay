@@ -117,6 +117,12 @@ test('recompensa abaixo do texto, com marcação e sem HTML', () => {
   expect(lis()[0].querySelector('.recompensa')).toBeNull();
 });
 
+test('passo opcional leva (OPCIONAL) na frente, também quando é o atual ou está feito', () => {
+  const opc = { text: 'Mate {boss:Areagne}', optional: true, reward: null, done: false };
+  render({ steps: [opc, { ...opc, done: true }, { ...opc, optional: false }], stepIndex: 0 });
+  expect(lis().map((l) => l.textContent)).toEqual(['(OPCIONAL) Mate Areagne', '(OPCIONAL) Mate Areagne', 'Mate Areagne']);
+});
+
 test('rodapé é o último nó, depois do aviso', () => {
   render({ notice: 'x' });
   expect(root.lastElementChild!.className).toBe('rodape');

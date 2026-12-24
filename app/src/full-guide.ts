@@ -1,4 +1,4 @@
-import { appendReward } from './guide';
+import { appendReward, appendStepText } from './guide';
 import { renderMarkup } from './markup';
 import type { ClickMode, FullGuide } from './types';
 
@@ -81,7 +81,7 @@ export function renderFullGuide(
         if (step.done) li.className = 'feito';
         else if (atual && i === cursor.step) li.className = 'atual';
         else if (step.optional) li.className = 'opc';
-        li.append(renderMarkup(step.text, document));
+        appendStepText(li, step.text, step.optional);
         appendReward(li, step.reward);
         li.addEventListener('click', (e) => {
           handlers.onStep(visit.index, i, e.shiftKey ? 'doneUpTo' : e.ctrlKey ? 'done' : 'go');

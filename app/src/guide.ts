@@ -9,6 +9,12 @@ function el(tag: string, cls?: string, text?: string): HTMLElement {
 }
 
 // Anexa a recompensa do passo abaixo do texto. Só textContent/renderMarkup.
+// O rótulo vem da tela, não da rota: vale também quando o passo é o atual ou já foi feito.
+export function appendStepText(li: HTMLElement, text: string, optional: boolean): void {
+  if (optional) li.append(el('span', 'rotulo-opc', '(OPCIONAL)'), ' ');
+  li.append(renderMarkup(text, document));
+}
+
 export function appendReward(li: HTMLElement, reward: string | null): void {
   if (reward === null) return;
   const div = el('div', 'recompensa');
@@ -45,7 +51,7 @@ export function renderGuide(root: HTMLElement, view: GuideView): void {
     if (step.done) li.className = 'feito';
     else if (i === view.stepIndex) li.className = 'atual';
     else if (step.optional) li.className = 'opc';
-    li.append(renderMarkup(step.text, document));
+    appendStepText(li, step.text, step.optional);
     appendReward(li, step.reward);
     ol.append(li);
   });

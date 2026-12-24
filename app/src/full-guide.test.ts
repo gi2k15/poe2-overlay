@@ -91,6 +91,12 @@ test('atos, nome e nível', () => {
   expect(root.querySelector('details[data-visit="2"] .nivel-area')).toBeNull();
   expect(root.querySelector('details[data-visit="2"] summary .zona')!.textContent).toBe('G2_9');
 });
+test('passo opcional leva (OPCIONAL) na frente', () => {
+  render();
+  const textos = [...root.querySelectorAll('li')].map((l) => l.textContent!);
+  expect(textos.filter((t) => t.startsWith('(OPCIONAL) '))).toEqual(['(OPCIONAL) <b>opcional</b>']);
+});
+
 test('clique no texto colorido alterna aquele passo', () => {
   const onStep = vi.fn();
   render({}, onStep);
@@ -137,7 +143,7 @@ test('marcação e HTML literal', () => {
   render();
   const li = root.querySelector('li[data-visit="1"][data-step="2"]')!;
   expect(li.querySelector('b')).toBeNull();
-  expect(li.textContent).toBe('<b>opcional</b>');
+  expect(li.textContent).toBe('(OPCIONAL) <b>opcional</b>');
   expect(root.querySelector('details[data-visit="1"] .prox')!.textContent).toBe('Dica: venda itens');
 });
 test('cabeçalho', () => {
