@@ -1,5 +1,6 @@
 """Validador da rota: schema, estrutura, cobertura, marcações, fontes, recompensas e cópia."""
 import json
+import re
 from dataclasses import dataclass
 from typing import Literal
 from urllib.parse import urlparse
@@ -12,6 +13,9 @@ from .copycheck import find_copies
 from .markup import invalid_markup, tagged
 from .rewards import Reward
 from .sources import Source
+
+# Aviso esperado nos Atos 5–6 (a wiki não tem tabela de recompensas): não conta como mudança.
+EXPECTED_WARNING = re.compile(r"Ato [56] sem tabela de recompensas na wiki")
 
 
 @dataclass(frozen=True)

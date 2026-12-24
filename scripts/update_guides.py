@@ -17,11 +17,12 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from poe2route.areas import diff_areas
+from poe2route.validate import EXPECTED_WARNING
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 UV = ["uv", "run", "--project", str(ROOT / "pipeline"), "poe2route"]
-# Aviso esperado nos Atos 5–6 (a wiki não tem tabela de recompensas): não conta como mudança.
-EXPECTED = re.compile(r"sem tabela de recompensas na wiki")
 CLAUDE_TOOLS = ",".join([
     "Read", "Edit", "Write", "Grep", "Glob", "WebFetch", "WebSearch",
     "Bash(uv run --project pipeline poe2route:*)", "Bash(uv run --project pipeline pytest:*)",
@@ -72,22 +73,9 @@ def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def diff_areas(old: list[dict] | None, new: list[dict]) -> list[str]:
-    if old is None:
-        return ["areas.json não existia"]
-    o, n = {a["id"]: a for a in old}, {a["id"]: a for a in new}
-    out = [f"+ {n[i]['id']} ({n[i]['name']}, ato {n[i]['act']})" for i in sorted(n.keys() - o.keys())]
-    out += [f"- {o[i]['id']} ({o[i]['name']}, ato {o[i]['act']})" for i in sorted(o.keys() - n.keys())]
-    for i in sorted(o.keys() & n.keys()):
-        ch = [f"{k}: {o[i][k]!r} → {n[i][k]!r}" for k in o[i] if o[i][k] != n[i].get(k)]
-        if ch:
-            out.append(f"~ {i} ({n[i]['name']}): " + "; ".join(ch))
-    return out
-
-
 def problems(validate_out: str) -> list[str]:
     return [l for l in validate_out.splitlines()
-            if re.match(r"(error|warning) ", l) and not EXPECTED.search(l)]
+            if re.match(r"(error|warning) ", l) and not EXPECTED_WARNING.search(l)]
 
 
 GENERATED_AT = re.compile(r'("generatedAt"\s*:\s*")[^"]*(")')

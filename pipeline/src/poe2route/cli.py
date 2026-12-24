@@ -12,11 +12,10 @@ from collections import Counter
 from pathlib import Path
 
 from . import paths
-from .areas import WORLD_URL, areas_command, build_areas, coverage_groups
+from .areas import WORLD_URL, areas_command
 from .config import load_config
 from .fetch import FetchError, Fetcher
-from .online import load_facts
-from .snapshot import collect_bundles
+from .online import load_facts, validate_online
 from .source_dates import (
     SeenError,
     changed_sources,
@@ -77,27 +76,19 @@ def _validate(args, acts: set[int]) -> int:
         }
         if not route["excluded"]:
             del route["excluded"]
-    sources = load_sources(root / "pipeline" / "sources.yaml")
-    groups = None
-    rewards: dict = {n: None for n in range(1, 7)}
-    corpus = None
     if args.offline:
+        sources = load_sources(root / "pipeline" / "sources.yaml")
         rows = json.loads((paths.data_dir(root) / "areas.json").read_text(encoding="utf-8"))
         print("aviso: --offline; cobertura, recompensas e cópia literal não verificadas", file=sys.stderr)
+        rewards: dict = {n: None for n in range(1, 7)}
+        issues = validate_route(route, rows, None, rewards, load_facts(root, range(1, 7)), sources, None)
     else:
         fetcher = _build_fetcher(root, cfg)
         try:
-            world = fetcher.get_json(WORLD_URL)
-            bundles = collect_bundles(fetcher, sources, world)
+            issues = validate_online(root, fetcher, route, fetcher.get_json(WORLD_URL))
         except FetchError as e:
             print(f"erro de coleta: {e}", file=sys.stderr)
             return 2
-        rows = build_areas(world)
-        groups = coverage_groups(world)
-        rewards = {n: b.rewards for n, b in bundles.items()}
-        corpus = {n: b.corpus for n, b in bundles.items()}
-    facts = load_facts(root, range(1, 7))
-    issues = validate_route(route, rows, groups, rewards, facts, sources, corpus)
     for i in issues:
         print(f"{i.level} [{i.where}] {i.message}")
     return 1 if has_errors(issues) else 0

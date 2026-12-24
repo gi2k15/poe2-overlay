@@ -76,6 +76,20 @@ def dump_json(data) -> str:
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
+def diff_areas(old: list[dict] | None, new: list[dict]) -> list[str]:
+    """Diferenças legíveis entre duas versões do areas.json."""
+    if old is None:
+        return ["areas.json não existia"]
+    o, n = {a["id"]: a for a in old}, {a["id"]: a for a in new}
+    out = [f"+ {n[i]['id']} ({n[i]['name']}, ato {n[i]['act']})" for i in sorted(n.keys() - o.keys())]
+    out += [f"- {o[i]['id']} ({o[i]['name']}, ato {o[i]['act']})" for i in sorted(o.keys() - n.keys())]
+    for i in sorted(o.keys() & n.keys()):
+        ch = [f"{k}: {o[i][k]!r} → {n[i][k]!r}" for k in o[i] if o[i][k] != n[i].get(k)]
+        if ch:
+            out.append(f"~ {i} ({n[i]['name']}): " + "; ".join(ch))
+    return out
+
+
 def areas_command(fetcher: Fetcher, areas_path: Path, dry_run: bool) -> tuple[str, list[dict]]:
     """Baixa o RePoE, grava areas.json (salvo em dry-run) e devolve (versão, linhas)."""
     world = fetcher.get_json(WORLD_URL)
