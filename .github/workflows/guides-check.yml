@@ -1,0 +1,34 @@
+name: Conferência dos guias
+on:
+  workflow_dispatch:
+    inputs:
+      max_idle_days:
+        description: Dias sem commit antes de registrar a conferência (0 força o registro)
+        default: "30"
+permissions: {}
+concurrency:
+  group: guides-check
+  cancel-in-progress: false
+jobs:
+  registro:
+    if: ${{ always() && github.ref == 'refs/heads/main' && github.repository == 'gi2k15/poe2-overlay' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Registrar a conferência se o repositório estiver parado
+        env:
+          MAX_IDLE_DAYS: ${{ inputs.max_idle_days || '30' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          idle=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          echo "Dias desde o último commit: $idle (limite: $MAX_IDLE_DAYS)"
+          [ "$idle" -ge "$MAX_IDLE_DAYS" ] || exit 0
+          jq -n --arg at "$(date -u +%FT%TZ)" --arg run "$RUN_URL" \
+            '{checkedAt: $at, run: $run}' > pipeline/state/last-check.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pipeline/state/last-check.json
+          git commit -m "chore: registro mensal da conferência dos guias"
+          git push origin HEAD:main
