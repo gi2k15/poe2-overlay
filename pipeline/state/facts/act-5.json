@@ -138,5 +138,88 @@
       "https://www.poe2wiki.net/wiki/Act_5",
       "https://poe2db.tw/us/Act_5"
     ]
+  },
+  {
+    "id": "F5-15",
+    "statement": "Destruir os Roach Nests que travam a roda-d'água e falar com Elwynian conclui Restoring the Supply (opcional) e dá o Mysterious Vial: +5% de vida máxima, permanente. A quest abre ao interagir com o Well em The Hideaway.",
+    "kind": "reward",
+    "area": "The Cisterns",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Cisterns",
+      "https://www.poe2wiki.net/wiki/Mysterious_Vial",
+      "https://poe2db.tw/us/Mysterious_Vial",
+      "https://poe2db.tw/us/Act_5",
+      "https://www.poe2wiki.net/wiki/Restoring_the_Supply"
+    ]
+  },
+  {
+    "id": "F5-16",
+    "statement": "The Profane Colossus é opcional.",
+    "kind": "boss",
+    "area": "Plaza of Patrons",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Plaza_of_Patrons"
+    ]
+  },
+  {
+    "id": "F5-17",
+    "statement": "Thrax solta Veronica; entregue a Cedrus, rende um Book of Specialisation: +2 pontos de passiva de Weapon Set, permanente. A quest Dear Veronica é opcional.",
+    "kind": "reward",
+    "area": "The Grand Arena",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Grand_Arena",
+      "https://www.poe2wiki.net/wiki/Book_of_Specialisation",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-18",
+    "statement": "Phanos é opcional. A wiki só diz que ele solta currency (loot genérico, fora do reward).",
+    "kind": "boss",
+    "area": "Eternal Pantheon",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Eternal_Pantheon"
+    ]
+  },
+  {
+    "id": "F5-19",
+    "statement": "Caelus, Blighted Knight é um monstro único da área, sem loot documentado.",
+    "kind": "boss",
+    "area": "The Hallowed Tombs",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Hallowed_Tombs",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-20",
+    "statement": "Heart of the Blight (quest opcional The Blighted) solta o Gemcrust Skull: +40 de Spirit, permanente. Há também uma gema de nível 14, não escrita na rota: a wiki diz Uncut Spirit Gem, o poe2db diz Uncut Skill Gem.",
+    "kind": "reward",
+    "area": "Blighted Crypt",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Blighted_Crypt",
+      "https://poe2db.tw/us/Gemcrust_Skull",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-21",
+    "statement": "Armando dá um Book of Specialisation: +2 pontos de passiva de Weapon Set, permanente. A área é um ramal; a quest dela, Pleasure and Pain, é opcional.",
+    "kind": "reward",
+    "area": "Den of Pleasure",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Den_of_Pleasure",
+      "https://www.poe2wiki.net/wiki/Book_of_Specialisation",
+      "https://poe2db.tw/us/Act_5"
+    ]
+  },
+  {
+    "id": "F5-22",
+    "statement": "Os itens que Lumerius solta ficam num baú na área seguinte.",
+    "kind": "boss",
+    "area": "Square of the Saviour",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Lumerius,_the_Saviour"
+    ]
   }
 ]

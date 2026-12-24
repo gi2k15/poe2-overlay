@@ -58,5 +58,25 @@
       "https://www.poe2wiki.net/wiki/Act_6",
       "https://poe2db.tw/us/Act_6"
     ]
+  },
+  {
+    "id": "F6-7",
+    "statement": "Oriana, the Fractured dá um Book of Specialisation: +2 pontos de passiva de Weapon Set, permanente.",
+    "kind": "reward",
+    "area": "Oriana's Dream",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Book_of_Specialisation"
+    ]
+  },
+  {
+    "id": "F6-8",
+    "statement": "Os itens que The Beast solta ficam num baú na área seguinte (Ziggurat Refuge); falar com Doryani lá pela primeira vez dá um Book of Specialisation: +2 pontos de passiva de Weapon Set, permanente.",
+    "kind": "reward",
+    "area": "Nexus of Nightmare",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Beast",
+      "https://www.poe2wiki.net/wiki/Nexus_of_Nightmare",
+      "https://www.poe2wiki.net/wiki/Book_of_Specialisation"
+    ]
   }
 ]
