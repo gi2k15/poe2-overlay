@@ -339,7 +339,7 @@ def test_sources_network_failure_exits_2_and_writes_nothing_seen(env, monkeypatc
 - [ ] **Step 2: Rodar e ver falhar.** `uv run --project pipeline --frozen pytest pipeline/tests/test_source_dates.py -q` → falha de import.
 - [ ] **Step 3: Implementar.** Título da wiki = trecho após `/wiki/`, sem `#...`, com `unquote` e `_` → espaço; até 50 títulos por chamada. Resposta sem `query.pages`, ou página sem `revisions` e sem `missing`, é falha do domínio. `sources-seen.json` é um objeto `{url: data}` ordenado, com `indent=2`, gravado com arquivo temporário + `replace`. Sem nenhuma data lida, `mark_seen` não cria o arquivo.
 - [ ] **Step 4: Rodar toda a suíte do pipeline.** Esperado: tudo passa.
-- [ ] **Step 5: Criar o ponto de partida.** `uv run --project pipeline poe2route sources --mark-seen` e conferir 9 URLs. Isso declara como revistas as versões de hoje, com base na validação limpa de 24/12. Mostrar ao Bruno que a página `Quest` foi editada em 19/12, o mesmo dia em que os Atos 2 a 6 foram escritos.
+- [ ] **Step 5: Criar o ponto de partida.** `uv run --project pipeline poe2route sources --mark-seen` e conferir as URLs (eram 9 antes do plano de chefes e loot; depois dele são cerca de 50, todas vigiadas por decisão do Bruno). Isso declara como revistas as versões de hoje, com base na validação limpa de 24/12. Mostrar ao Bruno que a página `Quest` foi editada em 19/12, o mesmo dia em que os Atos 2 a 6 foram escritos.
 - [ ] **Step 6: Commit** `feat: datas de edição das páginas citadas pela rota`.
 
 ---
