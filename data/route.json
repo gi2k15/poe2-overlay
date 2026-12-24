@@ -1853,13 +1853,15 @@
               ]
             },
             {
-              "text": "Mate {boss:The Blind Beast} se quiser: ele solta uma Blank Greater Rune.",
+              "text": "Mate {boss:The Blind Beast} se quiser.",
+              "reward": "Blank Greater Rune: Dannig, em Kingsmarch, troca por uma Greater Rune à escolha",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_4",
                 "https://poe2db.tw/us/Act_4",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://www.poe2wiki.net/wiki/Isle_of_Kin"
               ]
             },
             {
@@ -1967,12 +1969,24 @@
               ]
             },
             {
-              "text": "Mate {boss:Captain Hartlin} e liberte Freya Hartlin.",
-              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
+              "text": "Mate {boss:Captain Hartlin}.",
+              "reward": "Verisium Ingots, para Dannig transformar em Verisium Spikes",
               "kind": "boss",
               "optional": true,
               "sources": [
-                "https://www.poe2wiki.net/wiki/Act_4",
+                "https://www.poe2wiki.net/wiki/Journey's_End",
+                "https://poe2db.tw/us/Act_4",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+              ]
+            },
+            {
+              "text": "Volte com as Verisium Spikes e liberte Freya Hartlin, que se revela {boss:Omniphobia, Fear Manifest}.",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente), no Mist-shrouded Tome entregue por Tujen, e Uncut Skill Gem de nível 13",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/Journey's_End",
+                "https://www.poe2wiki.net/wiki/Dark_Mists",
                 "https://poe2db.tw/us/Act_4",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
@@ -2066,15 +2080,16 @@
               ]
             },
             {
-              "text": "Mate {boss:Great White One}, opcional, e leve a Shark Fin a Kaimana.",
-              "reward": "à escolha, permanente: {buff:+30% de armadura, evasão e energy shield, ou 15% de armadura valendo também contra dano elemental, Deflection Rating igual a 12% da evasão e recarga de energy shield 12% mais rápida}",
+              "text": "Mate {boss:Great White One}, opcional.",
+              "reward": "Shark Fin: entregue a Kaimana para receber, à escolha e permanente, {buff:+30% de armadura, evasão e energy shield, ou 15% de armadura valendo também contra dano elemental, Deflection Rating igual a 12% da evasão e recarga de energy shield 12% mais rápida}",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_4",
                 "https://poe2db.tw/us/Act_4",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://www.poe2wiki.net/wiki/Whakapanu_Island"
               ]
             },
             {
@@ -2133,12 +2148,14 @@
             },
             {
               "text": "Mate {boss:Scourge of the Skies}.",
+              "reward": "Uncut Spirit Gem de nível 11–12",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_4",
                 "https://poe2db.tw/us/Act_4",
-                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://www.poe2wiki.net/wiki/Shrike_Island"
               ]
             },
             {
@@ -2198,14 +2215,16 @@
             },
             {
               "text": "Mate {boss:Yama The White}.",
-              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente); Nos três testes (Tawhoa, Tasalio, Ngamahu) escolha {buff:+5% de resistência elemental ou +5 de atributo} em cada tatuagem (permanente)",
+              "reward": "Silver Coin: entregue a Navali para ir ao Trial of the Ancestors, onde se ganham {buff:+2 pontos de passiva de Weapon Set} (permanente); Nos três testes (Tawhoa, Tasalio, Ngamahu) escolha {buff:+5% de resistência elemental ou +5 de atributo} em cada tatuagem (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://www.poe2wiki.net/wiki/Act_4",
                 "https://poe2db.tw/us/Act_4",
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://www.poe2wiki.net/wiki/Halls_of_the_Dead",
+                "https://www.poe2wiki.net/wiki/Yama_The_White_(boss)"
               ]
             },
             {
@@ -2232,11 +2251,13 @@
             },
             {
               "text": "Mate {boss:Torvian, Hand of the Saviour}.",
+              "reward": "Uncut Skill Gem de nível 12",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_4"
+                "https://poe2db.tw/us/Act_4",
+                "https://www.poe2wiki.net/wiki/Arastas"
               ]
             },
             {

@@ -53,25 +53,27 @@
   },
   {
     "id": "F4-6",
-    "statement": "Mate Captain Hartlin e liberte Freya Hartlin.",
+    "statement": "Mate Captain Hartlin: ele solta Verisium Ingots, que Dannig, em Kingsmarch, transforma em Verisium Spikes.",
     "kind": "boss",
     "area": "Journey's End",
     "urls": [
-      "https://www.poe2wiki.net/wiki/Act_4",
+      "https://www.poe2wiki.net/wiki/Journey's_End",
+      "https://www.poe2wiki.net/wiki/Captain_Hartlin",
       "https://poe2db.tw/us/Act_4",
-      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-      "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
     ]
   },
   {
     "id": "F4-7",
-    "statement": "Ganhe +2 pontos de passiva de Weapon Set (permanente).",
+    "statement": "Libertar Freya Hartlin com as Verisium Spikes e vencer Omniphobia conclui Dark Mists: Tujen entrega o Mist-shrouded Tome, com +2 pontos de passiva de Weapon Set (permanente). Quem entrega é Tujen, não Captain Hartlin.",
     "kind": "reward",
     "area": "Journey's End",
     "urls": [
       "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
       "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-      "https://poe2db.tw/us/Act_4"
+      "https://poe2db.tw/us/Act_4",
+      "https://www.poe2wiki.net/wiki/Dark_Mists",
+      "https://www.poe2wiki.net/wiki/Journey's_End"
     ]
   },
   {
@@ -105,7 +107,8 @@
       "https://www.poe2wiki.net/wiki/Act_4",
       "https://poe2db.tw/us/Act_4",
       "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-      "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+      "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+      "https://www.poe2wiki.net/wiki/Whakapanu_Island"
     ]
   },
   {
@@ -176,13 +179,16 @@
   },
   {
     "id": "F4-17",
-    "statement": "Ganhe +2 pontos de passiva de Weapon Set (permanente).",
+    "statement": "O Silver Coin de Yama, entregue a Navali, leva ao Trial of the Ancestors, onde se ganham +2 pontos de passiva de Weapon Set (permanente, pelo Tattoo of Hinekora).",
     "kind": "reward",
     "area": "Halls of the Dead",
     "urls": [
       "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
       "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-      "https://poe2db.tw/us/Act_4"
+      "https://poe2db.tw/us/Act_4",
+      "https://www.poe2wiki.net/wiki/Halls_of_the_Dead",
+      "https://www.poe2wiki.net/wiki/Trial_of_the_Ancestors_(quest)",
+      "https://www.poe2wiki.net/wiki/Tattoo_of_Hinekora"
     ]
   },
   {
@@ -234,6 +240,60 @@
     "urls": [
       "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
       "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-23",
+    "statement": "The Blind Beast solta uma Blank Greater Rune, que Dannig, em Kingsmarch, troca por uma Greater Rune à escolha.",
+    "kind": "reward",
+    "area": "Isle of Kin",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Isle_of_Kin",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F4-24",
+    "statement": "Freya Hartlin se revela Omniphobia, Fear Manifest; vencer e falar com Tujen rende, além do Tome, Uncut Skill Gem de nível 13.",
+    "kind": "boss",
+    "area": "Journey's End",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Journey's_End",
+      "https://www.poe2wiki.net/wiki/Dark_Mists",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_4"
+    ]
+  },
+  {
+    "id": "F4-25",
+    "statement": "Scourge of the Skies solta Uncut Spirit Gem de nível 11–12. Só a wiki afirma o loot.",
+    "kind": "reward",
+    "area": "Shrike Island",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Shrike_Island",
+      "https://www.poe2wiki.net/wiki/Scourge_of_the_Skies"
+    ]
+  },
+  {
+    "id": "F4-26",
+    "statement": "Yama The White solta o Silver Coin, que abre o Trial of the Ancestors; lá Navali conduz o ritual e os pontos vêm no fim (Tattoo of Hinekora). A página do chefe na wiki resume isso como troca do Silver Coin pelo Tattoo com Navali; o Maxroll e a página da quest descrevem o Trial entre uma coisa e outra.",
+    "kind": "reward",
+    "area": "Halls of the Dead",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Halls_of_the_Dead",
+      "https://www.poe2wiki.net/wiki/Yama_The_White_(boss)",
+      "https://www.poe2wiki.net/wiki/Trial_of_the_Ancestors_(quest)",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F4-27",
+    "statement": "Torvian, Hand of the Saviour solta Uncut Skill Gem de nível 12. Só a wiki afirma o loot.",
+    "kind": "reward",
+    "area": "Arastas",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Arastas",
+      "https://www.poe2wiki.net/wiki/Torvian,_Hand_of_the_Saviour"
     ]
   }
 ]
