@@ -168,7 +168,7 @@
               ]
             },
             {
-              "text": "Se quiser, mate {boss:Areagne, Forgotten Witch} na cabana.",
+              "text": "Se quiser, mate {boss:Areagne, Forgotten Witch}, que ataca quando você sai da cabana.",
               "reward": "Uncut Support Gem de nível 1 na primeira vitória",
               "kind": "boss",
               "optional": true,
