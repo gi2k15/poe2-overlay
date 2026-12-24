@@ -435,7 +435,7 @@
             },
             {
               "text": "Mate {boss:The Crowbell}.",
-              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
+              "reward": "{buff:+2 pontos de passiva do Weapon Set} (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
@@ -526,7 +526,7 @@
             },
             {
               "text": "Ache o alaúde de Una na cabana e entregue-o na cidade ({quest:The Lost Lute}).",
-              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
+              "reward": "{buff:+2 pontos de passiva do Weapon Set} (permanente)",
               "kind": "quest",
               "optional": true,
               "sources": [
