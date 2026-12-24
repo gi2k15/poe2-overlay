@@ -1980,7 +1980,7 @@
               ]
             },
             {
-              "text": "Volte com as Verisium Spikes e liberte Freya Hartlin, que se revela {boss:Omniphobia, Fear Manifest}.",
+              "text": "Volte com as Verisium Spikes e liberte Freya Hartlin e vença {boss:Omniphobia, Fear Manifest}.",
               "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente), no Mist-shrouded Tome entregue por Tujen, e Uncut Skill Gem de nível 13",
               "kind": "boss",
               "optional": true,
