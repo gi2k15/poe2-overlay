@@ -1,4 +1,4 @@
-"""CLI: poe2route areas | validate | sources.
+"""CLI: poe2route areas | validate | sources | check.
 
 Códigos de saída: 0 sucesso; 1 erros de validação (ou rota ausente); 2 falha de coleta
 ou argumentos inválidos.
@@ -7,14 +7,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
 from . import paths
 from .areas import WORLD_URL, areas_command
+from .check import CheckState, all_clear, merge_state, needs_notice, run_checks
 from .config import load_config
 from .fetch import FetchError, Fetcher
+from .issue import render_body, sync
 from .online import load_facts, validate_online
 from .source_dates import (
     SeenError,
@@ -38,6 +41,11 @@ def _fetcher(root, cfg) -> Fetcher:
 def _build_fetcher(root, cfg) -> Fetcher:
     """Os testes substituem esta função por um Fetcher com MockTransport."""
     return _fetcher(root, cfg)
+
+
+def _gh(args: list[str]) -> str:
+    """Os testes substituem esta função; o stderr do gh segue direto para o log."""
+    return subprocess.run(["gh", *args], check=True, stdout=subprocess.PIPE, encoding="utf-8").stdout
 
 
 def _areas(args) -> int:
@@ -129,6 +137,28 @@ def _sources(args) -> int:
     return 2 if result.failures else 0
 
 
+def _check(args) -> int:
+    root = paths.repo_root()
+    cfg = load_config(root / "pipeline" / "config.yaml")
+    prev = None
+    if args.state.exists():
+        prev = CheckState.from_json(args.state.read_text(encoding="utf-8", errors="replace"))
+        if prev is None:
+            print(f"aviso: estado anterior inválido em {args.state}; recomeçando", file=sys.stderr)
+    state = merge_state(prev, run_checks(root, _build_fetcher(root, cfg)))
+    args.state.parent.mkdir(parents=True, exist_ok=True)
+    args.state.write_text(state.to_json(), encoding="utf-8")
+    if needs_notice(state):
+        print(render_body(state))
+    elif all_clear(state):
+        print("Guias em dia: nada a revisar.")
+    for name, count in sorted(state.failures.items()):
+        print(f"falha {name} ({count}x seguidas): {state.errors[name]}")
+    if args.issue:
+        print(f"issue: {sync(state, args.assignee, _gh)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="poe2route", description="Utilitários determinísticos da rota do PoE2")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -141,7 +171,15 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--out", type=Path, help="grava as datas lidas neste arquivo")
     s.add_argument("--mark-seen", action="store_true", help="registra as datas como revisadas")
     s.add_argument("--from", dest="from_file", type=Path, help="com --mark-seen, usa as datas gravadas por --out")
+    c = sub.add_parser("check", help="confere as fontes dos guias e, com --issue, avisa o autor")
+    c.add_argument("--state", type=Path, required=True, help="estado entre execuções (lido e regravado)")
+    c.add_argument("--issue", action="store_true", help="sincroniza a issue de aviso no GitHub")
+    c.add_argument("--assignee", help="login que recebe a issue")
     args = ap.parse_args(argv)
+    if args.cmd == "check":
+        if args.issue and not args.assignee:
+            ap.error("--issue exige --assignee")
+        return _check(args)
     if args.cmd == "areas":
         return _areas(args)
     if args.cmd == "sources":

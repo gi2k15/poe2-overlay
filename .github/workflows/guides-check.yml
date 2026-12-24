@@ -5,12 +5,43 @@ on:
       max_idle_days:
         description: Dias sem commit antes de registrar a conferência (0 força o registro)
         default: "30"
+  schedule:
+    - cron: "17 9 * * *"
 permissions: {}
 concurrency:
   group: guides-check
   cancel-in-progress: false
 jobs:
+  conferir:
+    if: github.repository == 'gi2k15/poe2-overlay'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          working-directory: pipeline
+      - name: Estado da conferência anterior
+        run: gh run download -n guides-check-state -D "$RUNNER_TEMP/estado" || echo "Sem estado anterior"
+      - name: Conferir e sincronizar o aviso
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/estado"
+          uv run --project pipeline --frozen poe2route check \
+            --state "$RUNNER_TEMP/estado/state.json" --issue --assignee "$GITHUB_REPOSITORY_OWNER" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: guides-check-state
+          path: ${{ runner.temp }}/estado/state.json
   registro:
+    needs: conferir
     if: ${{ always() && github.ref == 'refs/heads/main' && github.repository == 'gi2k15/poe2-overlay' }}
     runs-on: ubuntu-latest
     permissions:

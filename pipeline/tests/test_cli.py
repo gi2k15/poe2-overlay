@@ -256,3 +256,45 @@ def test_sources_invalid_json_exits_2_without_overwriting(env, capsys, broken, c
     assert "erro:" in err and bad.name in err and "JSON" in err
     assert bad.read_text() == content
     assert broken == "seen" or not seen.exists()
+
+
+def test_check_network_down_counts_failures_and_exits_0(env, monkeypatch, capsys):
+    import poe2route.cli as cli
+    put_route(env, cite_wiki)
+    monkeypatch.setattr(cli, "_build_fetcher", lambda r, c: make_fetcher(r, fail=True))
+    monkeypatch.setattr(cli, "_gh", lambda args: pytest.fail("sem --issue não toca no GitHub"))
+    state = env / "estado/state.json"
+    assert main(["check", "--state", str(state)]) == 0
+    assert main(["check", "--state", str(state)]) == 0
+    saved = json.loads(state.read_text(encoding="utf-8"))
+    assert saved["failures"]["poe2wiki.net"] == 2 and saved["findings"] == {}
+    assert set(saved["failures"].values()) == {2}
+    assert "falha poe2wiki.net" in capsys.readouterr().out
+
+
+def test_check_with_issue_syncs_on_the_third_failure(env, monkeypatch, capsys):
+    import poe2route.cli as cli
+    put_route(env, cite_wiki)
+    monkeypatch.setattr(cli, "_build_fetcher", lambda r, c: make_fetcher(r, fail=True))
+    calls = []
+
+    def gh(args):
+        calls.append(args[:2])
+        return "[]"
+
+    monkeypatch.setattr(cli, "_gh", gh)
+    state = env / "estado/state.json"
+    state.parent.mkdir()
+    state.write_text("{quebrado")  # estado inválido: recomeça do zero
+    args = ["check", "--state", str(state), "--issue", "--assignee", "gi2k15"]
+    assert main(args) == 0 and main(args) == 0
+    assert ["issue", "create"] not in calls
+    assert main(args) == 0
+    assert calls[-1] == ["issue", "create"]
+    assert "aviso: estado anterior inválido" in capsys.readouterr().err
+
+
+def test_check_issue_requires_assignee(env, capsys):
+    with pytest.raises(SystemExit) as e:
+        main(["check", "--state", "x.json", "--issue"])
+    assert e.value.code == 2 and "--assignee" in capsys.readouterr().err

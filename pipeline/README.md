@@ -11,6 +11,14 @@ as notas de pesquisa ficam em `pipeline/state/facts/act-N.json` (lista de
   revisão, registrada em `state/sources-seen.json`. Falha de rede aparece como `falha DOMÍNIO` e não conta
   como mudança. Para revisar: `--out ARQ` antes de reler as páginas e, depois, `--mark-seen --from ARQ`,
   para que uma edição feita durante a revisão volte a aparecer.
+- `poe2route check --state ARQ [--issue --assignee LOGIN]`: confere áreas, rota e datas das páginas, lê e
+  regrava o estado em ARQ e imprime o relatório. Uma fonte só vira aviso por falha depois de 3
+  conferências seguidas sem resposta útil. Com `--issue` (exige o `gh` autenticado) mantém uma única
+  issue com a etiqueta `guias-em-dia`: cria, atualiza, reabre ou fecha. Sai com 0 mesmo com mudanças ou
+  falhas de rede; erro do `gh` ou do programa derruba a execução.
+
+O workflow `guides-check.yml` roda o `check --issue` todo dia às 9h17 UTC (6h17 em Brasília), guardando
+o estado num artefato.
 
 ## Códigos de saída
 
