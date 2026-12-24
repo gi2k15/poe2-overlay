@@ -1,6 +1,6 @@
 # Guias em dia: o GitHub confere, o autor atualiza, o app oferece a versão nova
 
-Data: 2026-12-24 · **Status: aguardando aprovação do Bruno**
+Data: 2026-12-24 · **Status: aprovado pelo Bruno em 24/12**
 
 ## Por quê
 

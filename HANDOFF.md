@@ -44,7 +44,9 @@
 
 **Ícone na bandeja (23/12):** `tray.rs` (Tauri `tray-icon`; requer `libayatana-appindicator`, e sem ela o app abre com aviso). Menu: overlay (F10), guia completo (abre mesmo sem o jogo em foco), modo edição (F9), abrir `config.toml` e Sair (salva a geometria). O menu só enfileira no `Dispatcher`. Conferido via D-Bus: guia, edição, config e Sair. O Tauri não emite clique no ícone no Linux. O ícone ainda é o padrão do Tauri (`app/src-tauri/icons/`).
 
-**Próximo grande passo: Fase 6, parte 2 (distribuição)**, com design próprio: download, instalação, instruções, licença e conteúdo de terceiros.
+**Guias em dia: design aprovado em 24/12, falta o plano.** Spec: `docs/superpowers/specs/2026-12-24-guias-em-dia-design.md`. O GitHub Actions confere a rota todo dia, sem IA, e avisa só o Bruno por uma issue; ele roda `scripts/update-guides` no PC, revisa e envia. O jogador só vê "Atualizar guias" (guia completo e bandeja) quando há rota nova publicada, aplicada sem reiniciar. Primeiras tarefas do plano: testar se a wiki e o Maxroll respondem ao GitHub e como evitar a desativação do agendamento após 60 dias sem atividade.
+
+**Depois: Fase 6, parte 2 (distribuição)**, com design próprio: download, instalação, instruções, licença e conteúdo de terceiros.
 
 **Próximos passos:**
 0. **Bruno testa no jogo (reiniciar o app antes):** F11 com outro app em foco (não deve abrir), F11 com o jogo (foco, repaint, F11 repetido, Alt+Tab), Shift+clique entre atos, progresso antigo abrindo no mesmo passo, legenda na base com poucos passos nas duas janelas.
