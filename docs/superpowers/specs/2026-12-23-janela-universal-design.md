@@ -33,6 +33,7 @@ A Fase 6 tem duas partes. **Esta é a primeira: a janela.** A distribuição (do
 - Com `set_override_redirect(true)` na GdkWindow antes do primeiro `show`, a janela ficou `override_redirect=1` (conferido via Xlib) e, no KDE, passou: por cima do jogo (também após Alt+Tab e troca de zona), clique atravessa, atalhos, F11 (abre, clica, rola), some fora do jogo.
 - No modo edição, **só os sliders funcionaram**. Arrastar (`startDragging`), redimensionar (`startResizeDragging`) e digitar falharam: o gerenciador de janelas não controla a janela nem lhe dá foco de teclado.
 - **Repetido com as duas regras do KWin desativadas (23/12, KWin 6.8.4), com o jogo:** passou em tudo (por cima do jogo, também após Alt+Tab e troca de zona; clique atravessa; F11 abre, clica e rola; some fora do jogo). Controle: sem as regras, o app gerenciado fica coberto pelo jogo. O KWin põe a janela não gerenciada na camada 9; o jogo em foco fica na 5.
+- **Resultado final (24/12), versão definitiva sem as regras do KWin, com o jogo:** passou (por cima, atalhos, mover e redimensionar entre monitores, Esc no meio do arraste, guia completo, reabrir no mesmo lugar). Não testados no jogo: monitor desligado e `only_when_game_focused = false`.
 - Controles hoje (`app/src/edit.ts`): slider de opacidade, `input[type=number]` da fonte e `select` de personagem.
 - Relatos de terceiros (issues/PRs, não é documentação oficial): o Mutter mantém janelas override-redirect acima de tudo; em alguns compositores o jogo sobe ao ganhar foco e é preciso reerguer a janela.
 

@@ -83,7 +83,11 @@ export function setEditMode(root: HTMLElement, on: boolean, s: EditState, cb: Ed
 
   // Botões na página, e não um <select>: a janela não recebe foco de teclado nem abre popup nativo.
   const personagens = el('div', 'personagens');
-  if (s.current === null) personagens.append(el('span', undefined, '(sem personagem)'));
+  if (s.current === null) {
+    // O nome só vem na linha de "is now level" do Client.txt.
+    const aviso = s.characters.length ? '(sem personagem)' : '(sem personagem: aparece aqui quando subir de nível com o app aberto)';
+    personagens.append(el('span', undefined, aviso));
+  }
   for (const name of s.characters) {
     const b = button('personagem', name);
     b.title = name;

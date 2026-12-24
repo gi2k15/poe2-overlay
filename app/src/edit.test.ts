@@ -80,6 +80,11 @@ test('sem personagem atual mostra o aviso', () => {
   expect(root.querySelector('[aria-pressed="true"]')).toBeNull();
 });
 
+test('sem nenhum personagem conhecido, explica quando ele aparece', () => {
+  setEditMode(root, true, { ...s, characters: [], current: null }, cb);
+  expect(root.querySelector('.personagens')!.textContent).toBe('(sem personagem: aparece aqui quando subir de nível com o app aberto)');
+});
+
 test('nenhum controle pede teclado ou popup nativo', () => {
   setEditMode(root, true, s, cb);
   expect(root.querySelector('select, input:not([type=range])')).toBeNull();
