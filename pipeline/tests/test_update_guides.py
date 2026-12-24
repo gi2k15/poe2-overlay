@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 _spec = importlib.util.spec_from_file_location(
     "update_guides", Path(__file__).resolve().parents[2] / "scripts" / "update_guides.py"
 )
@@ -93,7 +95,8 @@ def test_stamp_game_version_ignores_unknown_version(tmp_path):
     assert p.read_text(encoding="utf-8") == ROUTE
 
 
-def _run_main(monkeypatch, tmp_path, *args, validate_code=0, sources_out="", sources_code=0, calls=None):
+def _run_main(monkeypatch, tmp_path, *args, validate_code=0, sources_out="", sources_code=0, calls=None,
+              claude_code=0, which=lambda name: name):
     data = tmp_path / "data"
     data.mkdir()
     (data / "route.json").write_text(ROUTE, encoding="utf-8")
@@ -101,7 +104,7 @@ def _run_main(monkeypatch, tmp_path, *args, validate_code=0, sources_out="", sou
     monkeypatch.setattr(ug, "ROOT", tmp_path)
     monkeypatch.setattr(ug, "DATA", data)
     monkeypatch.setattr(ug, "layout_report", lambda: [])
-    monkeypatch.setattr(ug.shutil, "which", lambda name: name)
+    monkeypatch.setattr(ug.shutil, "which", which)
     calls = [] if calls is None else calls
 
     def run(cmd):
@@ -112,7 +115,11 @@ def _run_main(monkeypatch, tmp_path, *args, validate_code=0, sources_out="", sou
 
     monkeypatch.setattr(ug, "run", run)
     # nunca chama o `claude` de verdade
-    monkeypatch.setattr(ug.subprocess, "run", lambda cmd, **kw: calls.append(cmd))
+    def claude(cmd, **kw):
+        calls.append(cmd)
+        return ug.subprocess.CompletedProcess(cmd, claude_code)
+
+    monkeypatch.setattr(ug.subprocess, "run", claude)
     monkeypatch.setattr(ug.sys, "argv", ["update-guides", *args])
     ug.main()
     return (data / "route.json").read_text(encoding="utf-8")
@@ -209,3 +216,28 @@ def test_source_failure_does_not_stop_the_update(monkeypatch, tmp_path):
     assert "não deu para consultar maxroll.gg: HTTP 503" in _report(tmp_path)
     assert '"gameVersion": "2"' in after
     assert not _claude(calls)
+
+
+def test_missing_claude_keeps_changed_sources_pending(monkeypatch, tmp_path, capsys):
+    calls = []
+    _run_main(monkeypatch, tmp_path, sources_out=CHANGED, calls=calls,
+              which=lambda name: None if name == "claude" else name)
+    assert not _marks(calls)
+    assert "continuam pendentes" in capsys.readouterr().err
+
+
+def test_failed_claude_keeps_changed_sources_pending(monkeypatch, tmp_path, capsys):
+    calls = []
+    _run_main(monkeypatch, tmp_path, sources_out=CHANGED, calls=calls, claude_code=1)
+    assert _claude(calls) and not _marks(calls)
+    assert "continuam pendentes" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("route_version", ["1", "2"])  # com e sem mudança de versão do jogo
+def test_source_failure_is_not_reported_as_up_to_date(monkeypatch, tmp_path, capsys, route_version):
+    monkeypatch.setitem(globals(), "ROUTE", ROUTE.replace('"gameVersion": "1"', f'"gameVersion": "{route_version}"'))
+    _run_main(monkeypatch, tmp_path, sources_out="falha maxroll.gg: HTTP 503", sources_code=2)
+    out = capsys.readouterr().out
+    assert "os guias estão em dia" not in out
+    assert "Fontes mudadas desde a última revisão: 0" not in out
+    assert "Não deu para consultar as fontes" in out

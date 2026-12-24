@@ -80,6 +80,9 @@ def source_report(code: int, out: str) -> tuple[list[str], list[str]]:
     return changed, [f"não deu para consultar {f}" for f in failed]
 
 
+PENDING = "As fontes mudadas continuam pendentes de revisão (não foram registradas como vistas)."
+
+
 def mark_sources_seen(dates: Path) -> None:
     """Registra como revisadas as datas lidas antes da revisão."""
     code, out = run(UV + ["sources", "--mark-seen", "--from", str(dates)])
@@ -192,7 +195,10 @@ def main() -> int:
     lines += [f"  {c}" for c in area_changes[:80]]
     lines += [f"- Validação online: {'erros' if code else 'sem erros'}; pontos a rever: {len(probs)}"]
     lines += [f"  {p}" for p in probs]
-    lines += [f"- Fontes mudadas desde a última revisão: {len(changed)}"]
+    count = str(len(changed))
+    if failed:
+        count = f"{count} (consulta incompleta)" if changed else "não deu para consultar tudo"
+    lines += [f"- Fontes mudadas desde a última revisão: {count}"]
     lines += [f"  {l}" for l in changed + failed]
     lines += ["- Fontes de layouts (janela de mapa em espera):"] + [f"  {l}" for l in layout_report()]
     report = "\n".join(lines)
@@ -207,8 +213,10 @@ def main() -> int:
             elif stamp_game_version(DATA / "route.json", version):
                 stamp_generated_at(DATA / "route.json", route_before)
                 print("Nova versão registrada em data/route.json. Falta só o commit e o push.")
-        else:
+        elif not failed:
             print("\nNada mudou: os guias estão em dia.")
+        if failed:
+            print("\nNão deu para consultar as fontes: não dá para dizer se as páginas citadas mudaram.")
         if not args.check_only:
             mark_sources_seen(sources_now)
         return 0
@@ -219,7 +227,9 @@ def main() -> int:
         return 1 if code else 0
     if shutil.which("claude") is None:
         print("\nerro: `claude` não encontrado no PATH; revise o relatório à mão.", file=sys.stderr)
-        if code == 0:
+        if changed:
+            print(PENDING, file=sys.stderr)
+        elif code == 0:
             mark_sources_seen(sources_now)
         return 1 if code else 2
 
@@ -229,7 +239,7 @@ def main() -> int:
            "--permission-mode", "acceptEdits"]
     if args.model:
         cmd += ["--model", args.model]
-    subprocess.run(cmd, cwd=ROOT, env=env)
+    claude_code = subprocess.run(cmd, cwd=ROOT, env=env).returncode
 
     print("\nRevalidando a rota...")
     code, vout = run(UV + ["validate"])
@@ -239,7 +249,9 @@ def main() -> int:
         print(f"gameVersion atualizado para {version} em data/route.json.")
     if stamp_generated_at(DATA / "route.json", route_before):
         print("generatedAt atualizado em data/route.json.")
-    if code == 0:
+    if claude_code != 0 and changed:
+        print(f"erro: o Claude Code saiu com código {claude_code}.\n{PENDING}", file=sys.stderr)
+    elif code == 0:
         mark_sources_seen(sources_now)
     print("\nMudanças (nada foi commitado):")
     print(run(["git", "diff", "--stat", "--", "data", "pipeline/state"])[1] or "nenhuma")
