@@ -14,7 +14,7 @@ pub struct Config {
     pub log_path: Option<PathBuf>,
     pub font_family: String,
     pub font_size: u32,
-    /// Baixa a rota atualizada em segundo plano ao abrir.
+    /// Consulta ao abrir se há rota nova; o download só acontece no clique.
     pub auto_update_data: bool,
     /// URL base dos arquivos de dados (`route.json`, `areas.json`).
     pub data_url: String,

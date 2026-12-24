@@ -20,6 +20,8 @@ pub enum HotkeyAction {
     OpenConfig,
     /// Menu da bandeja: salva a geometria e encerra o app.
     Quit,
+    /// Botão "Atualizar guias" (guia completo ou bandeja); sem atalho de teclado.
+    UpdateGuides,
 }
 
 /// Tecla que sai do modo edição; registrada só enquanto o modo estiver ativo.

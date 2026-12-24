@@ -4,7 +4,8 @@ use crate::config::{Config, FONT_SIZE_RANGE, OPACITY_RANGE};
 use crate::hotkeys::{hotkey_label, HotkeyAction};
 use crate::log::{parse_line, LogHistory, World};
 use crate::route::{Areas, Route};
-use crate::full_guide::{build_full_guide, FullGuide};
+use crate::data::LoadedData;
+use crate::full_guide::{build_full_guide, FullGuide, GuideUpdate};
 use crate::state::{ClickMode, GuideView, Progress, Tracker};
 use serde::Serialize;
 use std::path::PathBuf;
@@ -22,6 +23,10 @@ pub enum Effect {
     RaiseWindows,
     OpenConfig,
     Quit,
+    /// Baixa a rota publicada e entrega o resultado a `on_update_result`.
+    UpdateGuides,
+    /// Atualiza o menu da bandeja conforme `AppCore::update`.
+    SyncTray,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -65,6 +70,9 @@ pub struct AppCore {
     pub progress_writable: bool,
     pub log_status: LogStatus,
     pub warnings: Vec<String>,
+    pub update: GuideUpdate,
+    /// Hash dos dados em uso, comparado com o publicado.
+    pub data_hash: String,
 }
 
 impl AppCore {
@@ -83,6 +91,8 @@ impl AppCore {
             progress_writable: true,
             log_status: LogStatus::Searching,
             warnings: Vec::new(),
+            update: GuideUpdate::None,
+            data_hash: String::new(),
         }
     }
 
@@ -174,7 +184,39 @@ impl AppCore {
             HotkeyAction::Quit => vec![Effect::Quit],
             // Até existir a janela do mapa.
             HotkeyAction::NextLayout => vec![],
+            HotkeyAction::UpdateGuides => match self.update {
+                GuideUpdate::Available | GuideUpdate::Failed => {
+                    self.update = GuideUpdate::Applying;
+                    vec![Effect::EmitView, Effect::SyncTray, Effect::UpdateGuides]
+                }
+                GuideUpdate::None | GuideUpdate::Applying => vec![],
+            },
         }
+    }
+
+    /// A consulta achou uma rota publicada diferente da que está em uso.
+    pub fn on_update_available(&mut self) -> Vec<Effect> {
+        self.update = GuideUpdate::Available;
+        vec![Effect::EmitView, Effect::SyncTray]
+    }
+
+    /// Fim do download. `Ok(None)`: o publicado já é o que está em uso.
+    pub fn on_update_result(&mut self, r: Result<Option<LoadedData>, String>) -> Vec<Effect> {
+        let mut effects = vec![Effect::EmitView];
+        match r {
+            Ok(Some(data)) => {
+                self.tracker.change_route(&data.route);
+                self.route = data.route;
+                self.areas = data.areas;
+                self.data_hash = data.content_hash;
+                self.update = GuideUpdate::None;
+                effects.push(Effect::SaveProgress);
+            }
+            Ok(None) => self.update = GuideUpdate::None,
+            Err(_) => self.update = GuideUpdate::Failed,
+        }
+        effects.push(Effect::SyncTray);
+        effects
     }
 
     pub fn set_appearance(&mut self, opacity: f64, font_size: u32) -> Vec<Effect> {
@@ -241,6 +283,7 @@ impl AppCore {
             "{} fecha · Clique vai ao passo · Ctrl+clique conclui · Shift+clique conclui até aqui",
             hotkey_label(&self.config.hotkeys.full_guide)
         );
+        g.update = self.update;
         g
     }
 
@@ -273,6 +316,15 @@ impl AppCore {
         }
         if !self.config_writable {
             parts.push("config.toml inválido; usando padrões e sem salvar mudanças.".into());
+        }
+        match self.update {
+            GuideUpdate::None => {}
+            GuideUpdate::Available => parts.push(format!(
+                "Há uma versão nova dos guias. Clique em Atualizar guias no guia completo ({}) ou na bandeja.",
+                hotkey_label(&h.full_guide)
+            )),
+            GuideUpdate::Applying => parts.push("Atualizando os guias…".into()),
+            GuideUpdate::Failed => parts.push("Não foi possível atualizar os guias. Tente de novo.".into()),
         }
         parts.extend(self.warnings.iter().cloned());
         v.notice = if parts.is_empty() { None } else { Some(parts.join("\n")) };
@@ -588,6 +640,85 @@ mod tests {
         let g = &c.config.full_guide_window;
         assert_eq!((g.x, g.y, g.width, g.height), (Some(1), Some(2), 500, 600));
         assert_eq!(c.config.guide.x, None);
+    }
+
+    /// Rota de exemplo com uma zona nova antes de todas.
+    fn new_data() -> LoadedData {
+        let mut v: serde_json::Value = serde_json::from_str(include_str!("../tests/fixtures/route-sample.json")).unwrap();
+        let mut zone = v["acts"][0]["zones"][0].clone();
+        zone["areaId"] = "G1_4".into();
+        v["acts"][0]["zones"].as_array_mut().unwrap().insert(0, zone);
+        let (_, areas) = load_sample();
+        LoadedData {
+            route: crate::route::parse_route(&v.to_string()).unwrap(),
+            areas,
+            from_cache: true,
+            content_hash: "novo".into(),
+        }
+    }
+
+    /// Núcleo com o download em andamento.
+    fn applying() -> AppCore {
+        let mut c = core();
+        c.set_log_status(LogStatus::Watching("/x".into()));
+        c.data_hash = "velho".into();
+        c.on_update_available();
+        c.on_action(HotkeyAction::UpdateGuides);
+        c
+    }
+
+    #[test] fn update_only_starts_when_available_and_only_once() {
+        let mut c = core();
+        assert_eq!(c.on_action(HotkeyAction::UpdateGuides), vec![]);
+        assert_eq!(c.on_update_available(), vec![Effect::EmitView, Effect::SyncTray]);
+        assert_eq!(c.on_action(HotkeyAction::UpdateGuides),
+                   vec![Effect::EmitView, Effect::SyncTray, Effect::UpdateGuides]);
+        assert_eq!(c.on_action(HotkeyAction::UpdateGuides), vec![]);
+        assert_eq!(c.full_guide().update, GuideUpdate::Applying);
+        assert!(c.view().notice.unwrap().contains("Atualizando os guias…"));
+    }
+
+    #[test] fn failed_update_keeps_route_and_progress_and_can_retry() {
+        let mut c = applying();
+        let progress = c.tracker.progress().clone();
+        let visits = c.route.visits().len();
+        assert_eq!(c.on_update_result(Err("sem rede".into())), vec![Effect::EmitView, Effect::SyncTray]);
+        assert_eq!(c.update, GuideUpdate::Failed);
+        assert_eq!(c.route.visits().len(), visits);
+        assert_eq!(c.tracker.progress(), &progress);
+        assert_eq!(c.data_hash, "velho");
+        assert_eq!(c.view().notice.as_deref(), Some("Não foi possível atualizar os guias. Tente de novo."));
+        assert!(c.on_action(HotkeyAction::UpdateGuides).contains(&Effect::UpdateGuides));
+    }
+
+    #[test] fn applied_update_swaps_route_and_clears_notice() {
+        let mut c = applying();
+        c.click_step(2, 0, ClickMode::Go).unwrap();
+        assert_eq!(c.view().notice.as_deref(), Some("Atualizando os guias…"));
+        assert_eq!(c.on_update_result(Ok(Some(new_data()))),
+                   vec![Effect::EmitView, Effect::SaveProgress, Effect::SyncTray]);
+        assert_eq!(c.route.visits().len(), 6);
+        assert!(c.areas.get("G1_4").is_some());
+        assert_eq!(c.data_hash, "novo");
+        assert_eq!(c.tracker.cursor(), Cursor { visit: 3, step: 0 });
+        assert_eq!(c.update, GuideUpdate::None);
+        assert_eq!(c.view().notice, None);
+    }
+
+    #[test] fn update_no_longer_needed_clears_notice() {
+        let mut c = applying();
+        assert_eq!(c.on_update_result(Ok(None)), vec![Effect::EmitView, Effect::SyncTray]);
+        assert_eq!(c.update, GuideUpdate::None);
+        assert_eq!(c.view().notice, None);
+    }
+
+    #[test] fn available_update_shows_in_both_windows() {
+        let mut c = core();
+        c.set_log_status(LogStatus::Watching("/x".into()));
+        c.on_update_available();
+        assert_eq!(c.full_guide().update, GuideUpdate::Available);
+        assert_eq!(c.view().notice.as_deref(),
+                   Some("Há uma versão nova dos guias. Clique em Atualizar guias no guia completo (F11) ou na bandeja."));
     }
 
     #[test]

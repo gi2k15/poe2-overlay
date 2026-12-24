@@ -5,6 +5,17 @@ use crate::state::{step_keys, Cursor, StepKey, StepView};
 use std::collections::BTreeSet;
 use serde::Serialize;
 
+/// Situação da atualização dos guias, para os avisos e o botão.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum GuideUpdate {
+    #[default]
+    None,
+    Available,
+    Applying,
+    Failed,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FullGuide {
@@ -12,6 +23,7 @@ pub struct FullGuide {
     pub cursor: Cursor,
     pub character: Option<String>,
     pub hotkey_hint: String,
+    pub update: GuideUpdate,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -62,7 +74,7 @@ pub fn build_full_guide(route: &Route, areas: &Areas, cursor: Cursor, character:
                 .collect(),
         })
         .collect();
-    FullGuide { acts, cursor, character, hotkey_hint: String::new() }
+    FullGuide { acts, cursor, character, hotkey_hint: String::new(), update: GuideUpdate::default() }
 }
 
 #[cfg(test)]

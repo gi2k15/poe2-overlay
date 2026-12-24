@@ -26,7 +26,7 @@ use crate::full_guide::FullGuide;
 use crate::full_window::{create_full_guide_window, FULL_GUIDE};
 use crate::hotkeys::{bindings, HotkeyAction, EXIT_EDIT_KEY};
 use crate::data::load_data;
-use crate::data_loader::{fetch_update, update_notice, UpdateOutcome, FETCH_TIMEOUT};
+use crate::data_loader::{download_update, update_available, FETCH_TIMEOUT};
 use crate::paths::{config_path, data_cache_dir, progress_path};
 use crate::storage::{load_progress, save_progress};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -123,6 +123,9 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                 unmanaged::raise_windows(app);
             }
             Effect::OpenConfig => open_config(app),
+            Effect::UpdateGuides => spawn_download(app),
+            // O menu da bandeja ainda não tem o item de atualização.
+            Effect::SyncTray => {}
             Effect::Quit => {
                 full_window::save_on_quit(app);
                 app.exit(0);
@@ -272,6 +275,11 @@ fn hide_full_guide(app: AppHandle) {
 }
 
 #[tauri::command]
+fn update_guides(app: AppHandle) {
+    dispatch(&app, HotkeyAction::UpdateGuides);
+}
+
+#[tauri::command]
 fn click_step(app: AppHandle, visit: usize, step: usize, mode: state::ClickMode) -> Result<(), String> {
     let effects = lock_core(&app).click_step(visit, step, mode)?;
     run_effects(&app, effects);
@@ -325,18 +333,35 @@ fn register_hotkeys(app: &AppHandle, list: Vec<(Shortcut, HotkeyAction)>, mut wa
     lock_core(app).warnings.extend(warnings);
 }
 
-/// Baixa a rota atualizada numa thread própria; o lock do núcleo só é tomado para registrar o
-/// aviso e é solto antes de `run_effects`.
-fn spawn_data_update(app: AppHandle, base_url: String, loaded_hash: String) {
+/// Consulta, numa thread própria, se há rota nova; o lock do núcleo só é tomado para registrar
+/// o resultado e é solto antes de `run_effects`.
+fn spawn_update_check(app: AppHandle, base_url: String, loaded_hash: String) {
     std::thread::spawn(move || {
-        match fetch_update(&data_cache_dir(), &base_url, &loaded_hash, FETCH_TIMEOUT) {
-            Ok(UpdateOutcome::NewRoute { game_version }) => {
-                let effects = lock_core(&app).add_warning(update_notice(&game_version));
+        match update_available(&data_cache_dir(), &base_url, &loaded_hash, FETCH_TIMEOUT) {
+            Ok(true) => {
+                let effects = lock_core(&app).on_update_available();
                 run_effects(&app, effects);
             }
-            Ok(_) => {}
-            Err(e) => eprintln!("atualização dos dados: {e}"),
+            Ok(false) => {}
+            Err(e) => eprintln!("consulta de atualização dos dados: {e}"),
         }
+    });
+}
+
+/// Baixa a rota publicada numa thread própria, sem segurar o lock do núcleo, e a aplica.
+fn spawn_download(app: &AppHandle) {
+    let app = app.clone();
+    let (base_url, loaded_hash) = {
+        let core = lock_core(&app);
+        (core.config.data_url.clone(), core.data_hash.clone())
+    };
+    std::thread::spawn(move || {
+        let result = download_update(&data_cache_dir(), &base_url, &loaded_hash, FETCH_TIMEOUT);
+        if let Err(e) = &result {
+            eprintln!("atualização dos dados: {e}");
+        }
+        let effects = lock_core(&app).on_update_result(result);
+        run_effects(&app, effects);
     });
 }
 
@@ -345,7 +370,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![get_snapshot, set_appearance, select_character,
-            get_full_guide, hide_full_guide,
+            get_full_guide, hide_full_guide, update_guides,
             click_step, drag::drag_begin, drag::drag_update, drag::drag_end
         ])
         .setup(|app| {
@@ -358,9 +383,10 @@ pub fn run() {
                 && (!cfg!(debug_assertions) || std::env::var_os("POE2_DATA_UPDATE").is_some());
             let data_url = config.data_url.clone();
             let loaded = load_data(&data_cache_dir(), auto_update);
-            let content_hash = loaded.content_hash;
+            let data_hash = loaded.content_hash;
             let mut core = AppCore::new(loaded.route, loaded.areas, progress, config, config_warning.is_none());
             core.progress_writable = progress_writable;
+            core.data_hash = data_hash.clone();
             let (list, hotkey_warnings) = bindings(&core.config.hotkeys);
             let edit_shortcut = list.iter().find(|(_, a)| *a == HotkeyAction::ToggleEdit).map(|(s, _)| *s);
             core.warnings.extend(hotkey_warnings.iter().cloned());
@@ -390,7 +416,7 @@ pub fn run() {
             }
             watcher::spawn_watcher(handle.clone());
             if auto_update {
-                spawn_data_update(handle, data_url, content_hash);
+                spawn_update_check(handle, data_url, data_hash);
             }
             Ok(())
         })

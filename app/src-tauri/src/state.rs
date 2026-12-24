@@ -139,24 +139,14 @@ impl Tracker {
     pub fn new(mut progress: Progress, route: &Route) -> Tracker {
         let current = progress.last_character.clone().unwrap_or_default();
         progress.characters.entry(current.clone()).or_default();
-        // Rota pode ter mudado: com âncora, segue a zona; sem, só ajusta ao tamanho.
-        let visits = route.visits();
-        let keys = step_keys(&visits);
-        for ch in progress.characters.values_mut() {
-            match &ch.anchor {
-                Some(anchor) => {
-                    ch.cursor = reanchor(ch.cursor, anchor, &visits);
-                    ch.anchor = anchor_at(&visits, ch.cursor.visit);
-                }
-                None => ch.cursor = clamp_cursor(ch.cursor, &visits),
-            }
-            // Progresso antigo (sem `done`): tudo antes do cursor conta como concluído.
-            if ch.done.is_none() {
-                ch.done = Some(keys_before(&keys, ch.cursor));
-            }
-            normalize(ch, &visits, &keys);
-        }
+        reposition(&mut progress, route);
         Tracker { progress, current, off_route: None }
+    }
+
+    /// Troca a rota com o app aberto: mesmo resultado de reabri-lo, sem perder o personagem atual
+    /// nem o aviso "fora da rota".
+    pub fn change_route(&mut self, route: &Route) {
+        reposition(&mut self.progress, route);
     }
 
     fn cur(&self) -> &CharProgress {
@@ -404,6 +394,27 @@ impl Tracker {
     }
 }
 
+/// Ajusta todos os personagens à rota, que pode ter mudado desde a gravação do progresso.
+fn reposition(progress: &mut Progress, route: &Route) {
+    // Com âncora, segue a zona; sem, só ajusta ao tamanho.
+    let visits = route.visits();
+    let keys = step_keys(&visits);
+    for ch in progress.characters.values_mut() {
+        match &ch.anchor {
+            Some(anchor) => {
+                ch.cursor = reanchor(ch.cursor, anchor, &visits);
+                ch.anchor = anchor_at(&visits, ch.cursor.visit);
+            }
+            None => ch.cursor = clamp_cursor(ch.cursor, &visits),
+        }
+        // Progresso antigo (sem `done`): tudo antes do cursor conta como concluído.
+        if ch.done.is_none() {
+            ch.done = Some(keys_before(&keys, ch.cursor));
+        }
+        normalize(ch, &visits, &keys);
+    }
+}
+
 /// Chaves de todos os passos, `[visita][passo]`; a ocorrência conta visitas anteriores da mesma zona.
 pub fn step_keys(visits: &[(u8, &Visit)]) -> Vec<Vec<StepKey>> {
     let mut seen: HashMap<&str, usize> = HashMap::new();
@@ -639,6 +650,33 @@ mod tests {
         let (r, _) = fixture(); let v = r.visits();
         assert_eq!(anchor_at(&v, 3), anc("G1_2", 1));
         assert_eq!(anchor_at(&v, 4), None);
+    }
+
+    #[test] fn change_route_equals_reopening_and_keeps_area_level() {
+        let (old, a) = fixture();
+        let mut t = at(0, 0, &old);
+        // "A" para em G1_3; "B", o atual, em G1_2; os dois com passos feitos.
+        t.apply(&lvl("A", 2), &old, &a);
+        t.apply(&area_ev("G1_3"), &old, &a);
+        t.apply(&lvl("B", 2), &old, &a);
+        t.apply(&area_ev("G1_2"), &old, &a);
+        assert!(t.step_next(&old));
+        t.apply(&area_ev("Abyss_Hub"), &old, &a);
+        let old_visit = t.cursor().visit;
+        assert_eq!(t.progress().characters["A"].cursor, c(2, 0));
+        let new = route_of(&[("G1_4", 1), ("G1_1", 3), ("G1_2", 2), ("G1_3", 1), ("G1_2", 2)]);
+
+        let reopened = Tracker::new(t.progress().clone(), &new);
+        t.change_route(&new);
+
+        assert_eq!(t.progress(), reopened.progress());
+        assert_eq!(t.cursor(), c(old_visit + 1, 1));
+        assert_eq!(t.progress().characters["A"].cursor, c(3, 0));
+        assert_eq!(t.character().as_deref(), Some("B"));
+        let view = t.view(&new, &a);
+        assert_eq!(view.area_level, Some(1));
+        assert_eq!(view.off_route.as_deref(), Some("Abyss_Hub"));
+        assert_eq!(view.steps.iter().map(|s| s.done).collect::<Vec<_>>(), [true, false]);
     }
 
     #[test] fn entering_area_ahead_moves_cursor() {

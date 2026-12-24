@@ -11,17 +11,6 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 pub const FETCH_TIMEOUT: Duration = Duration::from_secs(10);
 
-#[derive(Debug, PartialEq)]
-pub enum UpdateOutcome {
-    NotModified,
-    SameAsLoaded,
-    NewRoute { game_version: String },
-}
-
-pub fn update_notice(game_version: &str) -> String {
-    format!("Rota atualizada (versão do jogo {game_version}); reinicie para aplicar")
-}
-
 fn file_url(base_url: &str, name: &str) -> String {
     format!("{}/{name}", base_url.trim_end_matches('/'))
 }
@@ -147,23 +136,6 @@ pub fn download_update(
     }))
 }
 
-pub fn fetch_update(
-    dir: &Path,
-    base_url: &str,
-    loaded_hash: &str,
-    timeout: Duration,
-) -> Result<UpdateOutcome, String> {
-    let Some(p) = fetch_published(dir, base_url, timeout)? else {
-        return Ok(UpdateOutcome::NotModified);
-    };
-    save(dir, &p)?;
-    if content_hash(&p.route_json, &p.areas_json) == loaded_hash {
-        Ok(UpdateOutcome::SameAsLoaded)
-    } else {
-        Ok(UpdateOutcome::NewRoute { game_version: p.meta.game_version })
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -271,47 +243,14 @@ mod tests {
     }
 
     #[test]
-    fn first_download_writes_cache() {
-        let d = tmp("first");
-        let (base, _) = server(ok("\"r1\"", ROUTE), ok("\"a1\"", AREAS));
-        let r = fetch_update(&d, &base, "x", T);
-        assert_eq!(r, Ok(UpdateOutcome::NewRoute { game_version: "1.0.x".into() }));
-        let c = read_cache(&d).unwrap();
-        assert_eq!(c.route_json, ROUTE);
-        assert_eq!(c.areas_json, AREAS);
-        assert_eq!(c.meta.route_etag.as_deref(), Some("\"r1\""));
-        assert_eq!(c.meta.areas_etag.as_deref(), Some("\"a1\""));
-        assert_eq!(c.meta.embedded_hash, embedded_hash());
-    }
-
-    #[test]
-    fn same_content_as_loaded_is_silent() {
-        let d = tmp("same");
-        let (base, _) = server(ok("\"r1\"", ROUTE), ok("\"a1\"", AREAS));
-        let r = fetch_update(&d, &base, &content_hash(ROUTE, AREAS), T);
-        assert_eq!(r, Ok(UpdateOutcome::SameAsLoaded));
-    }
-
-    #[test]
-    fn not_modified_sends_etags_and_keeps_cache() {
-        let d = seeded("nm", &embedded_hash());
-        let (base, log) = server(nm(), nm());
-        assert_eq!(fetch_update(&d, &base, "x", T), Ok(UpdateOutcome::NotModified));
-        let reqs = log.lock().unwrap().join("\n").to_lowercase();
-        assert!(reqs.contains("if-none-match: \"r1\""), "{reqs}");
-        assert!(reqs.contains("if-none-match: \"a1\""), "{reqs}");
-        assert_seeded(&d);
-    }
-
-    #[test]
     fn other_build_cache_sends_no_etag() {
         let d = seeded("other", "outra-build");
         let (base, log) = server(
             Reply { etag: Some("\"r1\""), body: ROUTE.into(), ..nm() },
             Reply { etag: Some("\"a1\""), body: AREAS.into(), ..nm() },
         );
-        let r = fetch_update(&d, &base, "x", T);
-        assert!(matches!(r, Ok(UpdateOutcome::NewRoute { .. })), "{r:?}");
+        let r = download_update(&d, &base, "x", T);
+        assert!(matches!(r, Ok(Some(_))));
         assert!(!log.lock().unwrap().join("\n").to_lowercase().contains("if-none-match"));
         assert_eq!(read_cache(&d).unwrap().meta.embedded_hash, embedded_hash());
     }
@@ -323,8 +262,8 @@ mod tests {
         v["acts"][0]["zones"][0]["steps"][0]["text"] = "Texto novo.".into();
         let new_route = v.to_string();
         let (base, _) = server(ok("\"r2\"", &new_route), nm());
-        let r = fetch_update(&d, &base, "x", T);
-        assert!(matches!(r, Ok(UpdateOutcome::NewRoute { .. })), "{r:?}");
+        let r = download_update(&d, &base, "x", T);
+        assert!(matches!(r, Ok(Some(_))));
         let c = read_cache(&d).unwrap();
         assert_eq!(c.route_json, new_route);
         assert_eq!(c.areas_json, AREAS);
@@ -333,20 +272,10 @@ mod tests {
     }
 
     #[test]
-    fn inconsistent_pair_keeps_cache() {
-        let d = seeded("incons", &embedded_hash());
-        let mut v: serde_json::Value = serde_json::from_str(ROUTE).unwrap();
-        v["acts"][0]["zones"][1]["areaId"] = "G9_9".into();
-        let (base, _) = server(ok("\"r2\"", &v.to_string()), nm());
-        assert!(fetch_update(&d, &base, "x", T).is_err());
-        assert_seeded(&d);
-    }
-
-    #[test]
     fn truncated_body_keeps_cache() {
         let d = seeded("trunc", &embedded_hash());
         let (base, _) = server(ok("\"r2\"", &ROUTE[..ROUTE.len() / 2]), nm());
-        assert!(fetch_update(&d, &base, "x", T).is_err());
+        assert!(download_update(&d, &base, "x", T).is_err());
         assert_seeded(&d);
     }
 
@@ -354,16 +283,8 @@ mod tests {
     fn oversized_body_is_rejected() {
         let d = tmp("big");
         let (base, _) = server(ok("\"r1\"", &" ".repeat(MAX_DATA_BYTES + 1)), ok("\"a1\"", AREAS));
-        assert!(fetch_update(&d, &base, "x", T).is_err());
+        assert!(download_update(&d, &base, "x", T).is_err());
         assert!(!d.join("route.json").exists());
-    }
-
-    #[test]
-    fn server_error_is_rejected() {
-        let d = tmp("500");
-        let (base, _) = server(Reply { status: 500, etag: None, body: "erro".into(), not_modified_if_etag: false }, ok("\"a1\"", AREAS));
-        assert!(fetch_update(&d, &base, "x", T).is_err());
-        assert!(!d.join("meta.json").exists());
     }
 
     #[test]
@@ -373,7 +294,7 @@ mod tests {
             let l = TcpListener::bind("127.0.0.1:0").unwrap();
             l.local_addr().unwrap().port()
         };
-        assert!(fetch_update(&d, &format!("http://127.0.0.1:{port}/data"), "x", T).is_err());
+        assert!(download_update(&d, &format!("http://127.0.0.1:{port}/data"), "x", T).is_err());
         assert_eq!(fs::read_dir(&d).unwrap().count(), 0);
     }
 
@@ -389,7 +310,7 @@ mod tests {
             }
         });
         let t = Instant::now();
-        let r = fetch_update(&d, &format!("http://127.0.0.1:{port}/data"), "x", Duration::from_millis(300));
+        let r = download_update(&d, &format!("http://127.0.0.1:{port}/data"), "x", Duration::from_millis(300));
         assert!(r.is_err());
         assert!(t.elapsed() < Duration::from_secs(3), "{:?}", t.elapsed());
     }
@@ -460,11 +381,6 @@ mod tests {
         let (base, _) = server(ok("\"r1\"", ROUTE), ok("\"a1\"", AREAS));
         let r = download_update(&d, &base, &content_hash(ROUTE, AREAS), T);
         assert!(matches!(r, Ok(None)));
-    }
-
-    #[test]
-    fn update_notice_text() {
-        assert_eq!(update_notice("1.0.0.5.3"), "Rota atualizada (versão do jogo 1.0.0.5.3); reinicie para aplicar");
     }
 
     #[test]
