@@ -396,7 +396,7 @@ impl Tracker {
 
 /// Ajusta todos os personagens à rota, que pode ter mudado desde a gravação do progresso.
 fn reposition(progress: &mut Progress, route: &Route) {
-    // Com âncora, segue a zona; sem, só ajusta ao tamanho.
+    // Com âncora, segue a zona; sem, ajusta ao tamanho.
     let visits = route.visits();
     let keys = step_keys(&visits);
     for ch in progress.characters.values_mut() {
@@ -405,7 +405,14 @@ fn reposition(progress: &mut Progress, route: &Route) {
                 ch.cursor = reanchor(ch.cursor, anchor, &visits);
                 ch.anchor = anchor_at(&visits, ch.cursor.visit);
             }
-            None => ch.cursor = clamp_cursor(ch.cursor, &visits),
+            None => {
+                ch.cursor = clamp_cursor(ch.cursor, &visits);
+                // Já adiante na rota: ancora para acompanhar a zona numa troca de rota. No início
+                // fica sem âncora e começa pelas zonas que entrarem antes.
+                if ch.cursor != Cursor::default() {
+                    ch.anchor = anchor_at(&visits, ch.cursor.visit);
+                }
+            }
         }
         // Progresso antigo (sem `done`): tudo antes do cursor conta como concluído.
         if ch.done.is_none() {
@@ -595,7 +602,7 @@ mod tests {
         let r = route_of(&[("G1_1", 3), ("G1_4", 1), ("G1_2", 2), ("G1_3", 1), ("G1_2", 2)]);
         let t = at(3, 0, &r);
         assert_eq!(t.cursor(), c(3, 0));
-        assert_eq!(t.progress().characters[""].anchor, None);
+        assert_eq!(t.progress().characters[""].anchor, anc("G1_3", 0));
     }
     #[test] fn anchor_matching_saved_index_keeps_cursor() {
         let (r, _) = fixture(); let t = anchored(3, 1, "G1_2", 1, &r);
@@ -677,6 +684,22 @@ mod tests {
         assert_eq!(view.area_level, Some(1));
         assert_eq!(view.off_route.as_deref(), Some("Abyss_Hub"));
         assert_eq!(view.steps.iter().map(|s| s.done).collect::<Vec<_>>(), [true, false]);
+    }
+
+    #[test] fn change_route_follows_zone_of_progress_saved_without_anchor() {
+        let (old, _) = fixture();
+        let mut p = Progress::default();
+        p.characters.insert("A".into(), CharProgress { cursor: c(2, 0), ..Default::default() });
+        p.characters.insert("B".into(), CharProgress::default());
+        let mut t = Tracker::new(p, &old);
+        let done = t.progress().characters["A"].done.clone();
+        let new = route_of(&[("G1_4", 1), ("G1_1", 3), ("G1_5", 1), ("G1_2", 2), ("G1_3", 1), ("G1_2", 2)]);
+        t.change_route(&new);
+        let a = &t.progress().characters["A"];
+        assert_eq!((a.cursor, &a.anchor, &a.done), (c(4, 0), &anc("G1_3", 0), &done));
+        // Quem ainda está no início começa pelas zonas novas.
+        let b = &t.progress().characters["B"];
+        assert_eq!((b.cursor, &b.anchor), (c(0, 0), &None));
     }
 
     #[test] fn entering_area_ahead_moves_cursor() {
