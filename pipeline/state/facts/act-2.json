@@ -140,5 +140,91 @@
       "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
       "https://poe2db.tw/us/Act_2"
     ]
+  },
+  {
+    "id": "F2-14",
+    "statement": "Rudja, the Dread Engineer (arena Munitions Bunker) solta Uncut Skill Gem de nível 6. Só a wiki afirma a gema; a página de área a atribui à arena, sem repetir o nome do chefe.",
+    "kind": "reward",
+    "area": "Mawdun Mine",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Mawdun_Mine"
+    ]
+  },
+  {
+    "id": "F2-15",
+    "statement": "Balbala, the Traitor solta Balbala's Barya, que abre o Trial of the Sekhemas, e Uncut Skill Gem de nível 6. A Barya consta na wiki e na recompensa de Ascent to Power no poe2db; o Maxroll a chama de Djinn Barya. Só a wiki afirma a gema.",
+    "kind": "reward",
+    "area": "Traitor's Passage",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Traitor%27s_Passage",
+      "https://www.poe2wiki.net/wiki/Balbala%27s_Barya",
+      "https://poe2db.tw/us/Act_2",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide"
+    ]
+  },
+  {
+    "id": "F2-16",
+    "statement": "L'im the Impaler é um raro de nome fixo, opcional, na tenda de comando antes do segundo portão; os corpos empalados ao redor soltam armas mágicas (só a wiki). O texto do guia no poe2db cita Uncut Skill Gem de nível 6 para L'im; wiki e Maxroll não citam, então não entra na rota.",
+    "kind": "boss",
+    "area": "The Halani Gates",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Halani_Gates",
+      "https://www.poe2wiki.net/wiki/L%27im_the_Impaler",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-17",
+    "statement": "Depois de Jamanra, the Risen King, Zarka no caravan dá Uncut Skill Gem de nível 7. Afirmam o Maxroll e o poe2db; a wiki não.",
+    "kind": "reward",
+    "area": "The Halani Gates",
+    "urls": [
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-18",
+    "statement": "Mastodon Tusks (item de quest) caem depois de derrotar Iktab, the Deathlord e Ekbab, Ancient Steed na Blackrib Pit.",
+    "kind": "reward",
+    "area": "The Bone Pits",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Mastodon_Tusks",
+      "https://www.poe2wiki.net/wiki/The_Bone_Pits",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-19",
+    "statement": "Kabala, Constrictor Queen solta, além dos +2 pontos de passiva de Weapon Set, Uncut Skill Gem de nível 6 (área 21) ou 7 (área 22 ou 25). Só a wiki afirma a gema.",
+    "kind": "reward",
+    "area": "Keth",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/Keth"
+    ]
+  },
+  {
+    "id": "F2-20",
+    "statement": "Zalmarath, the Colossus solta The Flame Ruby (item de quest).",
+    "kind": "reward",
+    "area": "The Titan Grotto",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Flame_Ruby",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
+  },
+  {
+    "id": "F2-21",
+    "statement": "Tor Gul, the Defiler (arena The Defiled Spire) solta Uncut Skill Gem de nível 8. Só a wiki afirma a gema. O +10% de resistência a raio vem do monumento das Sisters of Garukhan, não do chefe.",
+    "kind": "reward",
+    "area": "The Spires of Deshar",
+    "urls": [
+      "https://www.poe2wiki.net/wiki/The_Spires_of_Deshar",
+      "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+      "https://poe2db.tw/us/Act_2"
+    ]
   }
 ]

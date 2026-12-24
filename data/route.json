@@ -728,12 +728,14 @@
             },
             {
               "text": "Mate {boss:Rudja, the Dread Engineer}: o dano é de fogo, então leve resistência a fogo.",
+              "reward": "Uncut Skill Gem de nível 6",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_2",
-                "https://www.poe2wiki.net/wiki/Act_2"
+                "https://www.poe2wiki.net/wiki/Act_2",
+                "https://www.poe2wiki.net/wiki/Mawdun_Mine"
               ]
             },
             {
@@ -795,13 +797,16 @@
               ]
             },
             {
-              "text": "Mate {boss:Balbala, the Traitor} se quiser: ele libera o {trial:Trial of the Sekhemas}. É difícil em nível baixo.",
+              "text": "Mate {boss:Balbala, the Traitor} se quiser. É difícil em nível baixo.",
+              "reward": "Balbala's Barya (abre o {trial:Trial of the Sekhemas}) e Uncut Skill Gem de nível 6",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_2",
-                "https://www.poe2wiki.net/wiki/Act_2"
+                "https://www.poe2wiki.net/wiki/Act_2",
+                "https://www.poe2wiki.net/wiki/Traitor%27s_Passage",
+                "https://www.poe2wiki.net/wiki/Balbala%27s_Barya"
               ]
             },
             {
@@ -827,7 +832,18 @@
               ]
             },
             {
+              "text": "Se quiser, mate {boss:L'im the Impaler} na tenda de comando, antes de Jamanra; os corpos empalados ao redor soltam armas mágicas.",
+              "kind": "boss",
+              "optional": true,
+              "sources": [
+                "https://www.poe2wiki.net/wiki/The_Halani_Gates",
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2"
+              ]
+            },
+            {
               "text": "Mate {boss:Jamanra, the Risen King}: dano de raio e físico; suba de nível e equipamento antes, se precisar.",
+              "reward": "Uncut Skill Gem de nível 7, entregue por Zarka no caravan",
               "kind": "boss",
               "optional": false,
               "sources": [
@@ -905,12 +921,14 @@
               ]
             },
             {
-              "text": "Mate {boss:Iktab, the Deathlord} e {boss:Ekbab, Ancient Steed} para pegar as presas de {quest:A Theft of Ivory}.",
+              "text": "Mate {boss:Iktab, the Deathlord} e {boss:Ekbab, Ancient Steed}, parte de {quest:A Theft of Ivory}.",
+              "reward": "Mastodon Tusks (item de quest)",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
-                "https://poe2db.tw/us/Act_2"
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/Mastodon_Tusks"
               ]
             },
             {
@@ -946,13 +964,14 @@
             },
             {
               "text": "Mate {boss:Kabala, Constrictor Queen}, opcional; ele também é parte de {quest:Ancient Vows}.",
-              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente) e Uncut Skill Gem de nível 6 ou 7",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_2",
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://www.poe2wiki.net/wiki/Keth"
               ]
             },
             {
@@ -1092,13 +1111,15 @@
               ]
             },
             {
-              "text": "Mate {boss:Zalmarath, the Colossus} e pegue a Flame Ruby de {quest:A Crown of Stone}.",
+              "text": "Mate {boss:Zalmarath, the Colossus}, parte de {quest:A Crown of Stone}.",
+              "reward": "The Flame Ruby (item de quest)",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_2",
-                "https://www.poe2wiki.net/wiki/Act_2"
+                "https://www.poe2wiki.net/wiki/Act_2",
+                "https://www.poe2wiki.net/wiki/The_Flame_Ruby"
               ]
             },
             {
@@ -1192,13 +1213,25 @@
             },
             {
               "text": "Mate {boss:Tor Gul, the Defiler}.",
-              "reward": "{buff:+10% de resistência a raio} no monumento das Sisters of Garukhan (permanente)",
+              "reward": "Uncut Skill Gem de nível 8",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_2",
                 "https://www.poe2wiki.net/wiki/Act_2",
+                "https://www.poe2wiki.net/wiki/The_Spires_of_Deshar"
+              ]
+            },
+            {
+              "text": "Interaja com o monumento das Sisters of Garukhan antes de sair.",
+              "reward": "{buff:+10% de resistência a raio} (permanente)",
+              "kind": "quest",
+              "optional": true,
+              "sources": [
+                "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+                "https://poe2db.tw/us/Act_2",
+                "https://www.poe2wiki.net/wiki/The_Spires_of_Deshar",
                 "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
               ]
             },
