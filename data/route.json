@@ -1297,13 +1297,15 @@
               ]
             },
             {
-              "text": "Mate {boss:Rootdredge} se quiser: ele solta uma Uncut Skill Gem de nível 9.",
+              "text": "Mate {boss:Rootdredge} se quiser.",
+              "reward": "Uncut Skill Gem de nível 9",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
-                "https://www.poe2wiki.net/wiki/Act_3"
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/Sandswept_Marsh"
               ]
             },
             {
@@ -1330,14 +1332,15 @@
             },
             {
               "text": "Mate {boss:Mighty Silverfist} se quiser: esquive do golpe e da pancada no chão.",
-              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente)",
+              "reward": "{buff:+2 pontos de passiva de Weapon Set} (permanente) e Uncut Skill Gem de nível 9",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
                 "https://www.poe2wiki.net/wiki/Act_3",
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://www.poe2wiki.net/wiki/Jungle_Ruins"
               ]
             },
             {
@@ -1412,12 +1415,14 @@
             },
             {
               "text": "Mate {boss:Xyclucian, the Chimera}: quebre a plataforma sob ele nos marcos de 25% de vida para atordoá-lo.",
+              "reward": "Chimeral Inscribed Ultimatum (abre o {trial:Trial of Chaos}) e Uncut Skill Gem de nível 9",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
-                "https://www.poe2wiki.net/wiki/Act_3"
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/Chimeral_Wetlands"
               ]
             },
             {
@@ -1443,15 +1448,16 @@
               ]
             },
             {
-              "text": "Mate {boss:Blackjaw, the Remnant} e pegue a Flame Core.",
-              "reward": "{buff:+10% de resistência a fogo} (permanente)",
+              "text": "Mate {boss:Blackjaw, the Remnant}.",
+              "reward": "The Flame Core: {buff:+10% de resistência a fogo} (permanente)",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
                 "https://www.poe2wiki.net/wiki/Act_3",
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://www.poe2wiki.net/wiki/Jiquani%27s_Machinarium"
               ]
             },
             {
@@ -1477,13 +1483,15 @@
               ]
             },
             {
-              "text": "Mate {boss:Zicoatl, Warden of the Core}: fique perto dos vértices do golpe triangular. Ele solta o Large Soul Core, que abre o caminho para {area:The Matlan Waterways}.",
+              "text": "Mate {boss:Zicoatl, Warden of the Core}: fique perto dos vértices do golpe triangular.",
+              "reward": "Large Soul Core (item de quest, abre o caminho para {area:The Matlan Waterways}) e Uncut Skill Gem de nível 10",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
-                "https://www.poe2wiki.net/wiki/Act_3"
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/Jiquani%27s_Sanctum"
               ]
             },
             {
@@ -1552,14 +1560,15 @@
             },
             {
               "text": "Mate {boss:Ignagduk, the Bog Witch}, em duas fases.",
-              "reward": "{buff:+30 de Spirit} (permanente) e uma Uncut Spirit Gem de nível 10",
+              "reward": "{buff:+30 de Spirit} (permanente), uma Uncut Spirit Gem de nível 10 e Ignagduk's Ghastly Spear (entregue a Servi por um charm mágico à escolha)",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
                 "https://www.poe2wiki.net/wiki/Act_3",
-                "https://www.poe2wiki.net/wiki/List_of_quest_rewards"
+                "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+                "https://www.poe2wiki.net/wiki/The_Azak_Bog"
               ]
             },
             {
@@ -1617,12 +1626,14 @@
             },
             {
               "text": "Mate {boss:Mektul, the Forgemaster} em menos de quatro minutos, antes que o ouro derretido cubra o aqueduto; é parte de {quest:Treasures of Utzaal}.",
+              "reward": "The Hammer of Kamasa: entregue a Oswald por uma Uncut Skill Gem, um Artificer's Orb e a Forgemaster's Bench",
               "kind": "boss",
               "optional": true,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
-                "https://www.poe2wiki.net/wiki/Act_3"
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/The_Molten_Vault"
               ]
             },
             {
@@ -1648,13 +1659,15 @@
               ]
             },
             {
-              "text": "Mate {boss:The Queen of Filth}: ela é muito móvel, evite o chão amaldiçoado. Ela solta a chave do templo (Temple Door).",
+              "text": "Mate {boss:The Queen of Filth}: ela é muito móvel, evite o chão amaldiçoado.",
+              "reward": "Temple Door Idol (item de quest, a chave do templo)",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
-                "https://www.poe2wiki.net/wiki/Act_3"
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/Apex_of_Filth"
               ]
             },
             {
@@ -1692,12 +1705,14 @@
             },
             {
               "text": "Mate {boss:Ketzuli, High Priest of the Sun}: bolas de fogo, buraco negro e lasers. Depois, invoque Alva.",
+              "reward": "Uncut Skill Gem de nível 11",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
-                "https://www.poe2wiki.net/wiki/Act_3"
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/Temple_of_Kopec"
               ]
             },
             {
@@ -1724,12 +1739,14 @@
             },
             {
               "text": "Mate {boss:Viper Napuatzi}, a luta mais difícil do ato: meteoros, cobras venenosas e arena que encolhe. Suba de nível antes, se precisar.",
+              "reward": "Uncut Skill Gem de nível 11 e Uncut Support Gem de nível 3",
               "kind": "boss",
               "optional": false,
               "sources": [
                 "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
                 "https://poe2db.tw/us/Act_3",
-                "https://www.poe2wiki.net/wiki/Act_3"
+                "https://www.poe2wiki.net/wiki/Act_3",
+                "https://www.poe2wiki.net/wiki/Utzaal"
               ]
             },
             {
