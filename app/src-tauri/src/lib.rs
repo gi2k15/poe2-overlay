@@ -11,6 +11,7 @@ mod full_window;
 mod geometry;
 mod hotkeys;
 pub mod log;
+pub mod map;
 mod paths;
 mod placement;
 pub mod route;
@@ -130,6 +131,7 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                 let update = lock_core(app).update;
                 tray::set_update_item(app, matches!(update, GuideUpdate::Available | GuideUpdate::Failed));
             }
+            Effect::ShowMap | Effect::EmitMap => {} // ligados na criação da janela do mapa
             Effect::Quit => {
                 full_window::save_on_quit(app);
                 app.exit(0);

@@ -2,7 +2,9 @@
 
 use crate::config::{Config, FONT_SIZE_RANGE, OPACITY_RANGE};
 use crate::hotkeys::{hotkey_label, HotkeyAction};
-use crate::log::{parse_line, LogHistory, World};
+use crate::layouts::LayoutImage;
+use crate::log::{parse_line, LogEvent, LogHistory, World};
+use crate::map::{MapRequest, MapState, MapView};
 use crate::route::{Areas, Route};
 use crate::data::LoadedData;
 use crate::full_guide::{build_full_guide, FullGuide, GuideUpdate};
@@ -27,6 +29,10 @@ pub enum Effect {
     UpdateGuides,
     /// Atualiza o menu da bandeja conforme `AppCore::update`.
     SyncTray,
+    /// Pede as imagens do mapa (exibida e pré-busca) e reenvia o estado à janela.
+    ShowMap,
+    /// Só reenvia o estado à janela de mapa.
+    EmitMap,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -73,6 +79,7 @@ pub struct AppCore {
     pub update: GuideUpdate,
     /// Hash dos dados em uso, comparado com o publicado.
     pub data_hash: String,
+    pub map: MapState,
 }
 
 impl AppCore {
@@ -93,6 +100,7 @@ impl AppCore {
             warnings: Vec::new(),
             update: GuideUpdate::None,
             data_hash: String::new(),
+            map: MapState::default(),
         }
     }
 
@@ -123,12 +131,71 @@ impl AppCore {
         if changed { vec![Effect::EmitView, Effect::SaveProgress] } else { vec![] }
     }
 
+    fn map_images(&self) -> Vec<LayoutImage> {
+        self.map.current().map_or_else(Vec::new, |area| self.route.layout_images(area))
+    }
+
+    pub fn map_visible(&self) -> bool {
+        self.effective_visible() && (self.edit_mode || !self.map_images().is_empty())
+    }
+
+    pub fn map_view(&self) -> MapView {
+        let mut images = self.map_images();
+        let count = images.len();
+        let index = self.map.index(count);
+        MapView {
+            visible: self.map_visible(),
+            edit_mode: self.edit_mode,
+            opacity: self.config.map.opacity,
+            index,
+            count,
+            hotkey: hotkey_label(&self.config.hotkeys.next_layout),
+            image: (count > 0).then(|| images.swap_remove(index)),
+        }
+    }
+
+    /// A imagem exibida, as outras da área e as das próximas 2 visitas da rota, sem repetir URL.
+    pub fn map_request(&self) -> MapRequest {
+        let mut request = MapRequest { show: None, urls: Vec::new() };
+        if self.map.current().is_none() {
+            return request;
+        }
+        let mut images = self.map_images();
+        let index = self.map.index(images.len());
+        images.rotate_left(index);
+        request.show = images.first().map(|i| i.url.clone());
+        let next = self.tracker.cursor().visit + 1;
+        let ahead = self.route.visits().into_iter().skip(next).take(2);
+        let ahead = ahead.flat_map(|(_, v)| self.route.layout_images(&v.area_id));
+        for image in images.into_iter().chain(ahead) {
+            if !request.urls.contains(&image.url) {
+                request.urls.push(image.url);
+            }
+        }
+        request
+    }
+
+    /// Regra única ao trocar de área, abrir o log e aplicar rota.
+    fn map_effect(&self, had_image: bool, effects: &mut Vec<Effect>) {
+        if !self.map_request().urls.is_empty() {
+            effects.push(Effect::ShowMap);
+        } else if had_image {
+            effects.push(Effect::EmitMap);
+        }
+    }
+
     pub fn on_log_line(&mut self, line: &str) -> Vec<Effect> {
         let Some(ev) = parse_line(line) else { return vec![] };
         let before = self.effective_visible();
         self.world.observe(&ev);
         let mut effects = Self::changed(self.tracker.apply(&ev, &self.route, &self.areas));
         self.visibility_effect(before, &mut effects);
+        // Depois do `apply`, que move o cursor usado na pré-busca.
+        if let LogEvent::AreaGenerated { area_id, seed, .. } = &ev {
+            let had_image = !self.map_images().is_empty();
+            self.map.enter(area_id, seed, &self.areas);
+            self.map_effect(had_image, &mut effects);
+        }
         effects
     }
 
@@ -146,6 +213,12 @@ impl AppCore {
             }
         }
         self.visibility_effect(before, &mut effects);
+        let had_image = !self.map_images().is_empty();
+        match &history.last_area {
+            Some((area_id, seed)) => self.map.enter(area_id, seed, &self.areas),
+            None => self.map.clear(),
+        }
+        self.map_effect(had_image, &mut effects);
         effects
     }
 
@@ -182,8 +255,14 @@ impl AppCore {
             // Sair do modo edição salva a geometria do overlay.
             HotkeyAction::Quit if self.edit_mode => vec![Effect::SetEditMode(false), Effect::Quit],
             HotkeyAction::Quit => vec![Effect::Quit],
-            // Até existir a janela do mapa.
-            HotkeyAction::NextLayout => vec![],
+            HotkeyAction::NextLayout => {
+                let count = self.map_images().len();
+                if count == 0 || !self.map_visible() {
+                    return vec![];
+                }
+                self.map.advance(count);
+                vec![Effect::ShowMap]
+            }
             HotkeyAction::UpdateGuides => match self.update {
                 GuideUpdate::Available | GuideUpdate::Failed => {
                     self.update = GuideUpdate::Applying;
@@ -203,8 +282,15 @@ impl AppCore {
     /// Fim do download. `Ok(None)`: o publicado já é o que está em uso.
     pub fn on_update_result(&mut self, r: Result<Option<LoadedData>, String>) -> Vec<Effect> {
         let mut effects = vec![Effect::EmitView];
+        // Só há o que refazer no mapa quando a rota é trocada.
+        let mut had_image = None;
         match r {
             Ok(Some(data)) => {
+                had_image = Some(!self.map_images().is_empty());
+                let remembered = self.map.remembered().map(str::to_string);
+                if remembered.is_some_and(|a| self.route.layout_images(&a) != data.route.layout_images(&a)) {
+                    self.map.reset();
+                }
                 self.tracker.change_route(&data.route);
                 self.route = data.route;
                 self.areas = data.areas;
@@ -216,6 +302,9 @@ impl AppCore {
             Err(_) => self.update = GuideUpdate::Failed,
         }
         effects.push(Effect::SyncTray);
+        if let Some(had_image) = had_image {
+            self.map_effect(had_image, &mut effects);
+        }
         effects
     }
 
@@ -352,6 +441,7 @@ impl AppCore {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::map::MapRequest;
     use crate::state::Cursor;
     use crate::route::load_sample;
 
@@ -735,5 +825,185 @@ mod tests {
         c.set_log_status(LogStatus::Watching("/x".into()));
         assert_eq!(c.add_warning("Rota atualizada (versão do jogo 9); reinicie para aplicar".into()), vec![Effect::EmitView]);
         assert_eq!(c.view().notice.as_deref(), Some("Rota atualizada (versão do jogo 9); reinicie para aplicar"));
+    }
+
+    /// Rota de exemplo com layouts: `G1_2` = a, b; `G1_3` = c; `G1_4` = d.
+    fn map_route(areas: &[(&str, &[&str])]) -> Route {
+        let mut v: serde_json::Value = serde_json::from_str(include_str!("../tests/fixtures/route-sample.json")).unwrap();
+        let areas: serde_json::Map<_, _> = areas
+            .iter()
+            .map(|(id, names)| {
+                let images: Vec<String> = names.iter().map(|n| format!("{n}.png")).collect();
+                (id.to_string(), serde_json::json!({ "source": "s", "images": images }))
+            })
+            .collect();
+        v["layouts"] = serde_json::json!({
+            "sources": { "s": { "repo": "a/b", "commit": "0123456789abcdef0123456789abcdef01234567",
+                "basePath": "base", "credit": "crédito", "outdated": false } },
+            "areas": areas,
+        });
+        crate::route::parse_route(&v.to_string()).unwrap()
+    }
+
+    const MAPS: &[(&str, &[&str])] = &[("G1_2", &["a", "b"]), ("G1_3", &["c"]), ("G1_4", &["d"])];
+
+    fn core_with_maps() -> AppCore {
+        let (_, areas) = load_sample();
+        let mut c = AppCore::new(map_route(MAPS), areas, Progress::default(), Config::default(), true);
+        c.set_log_status(LogStatus::Watching("/x/Client.txt".into()));
+        c
+    }
+
+    fn url(name: &str) -> String {
+        format!("https://raw.githubusercontent.com/a/b/0123456789abcdef0123456789abcdef01234567/base/{name}.png")
+    }
+
+    fn request(show: Option<&str>, urls: &[&str]) -> MapRequest {
+        MapRequest { show: show.map(url), urls: urls.iter().map(|n| url(n)).collect() }
+    }
+
+    fn gen_line(area: &str, seed: u32) -> String {
+        GEN.replace("G1_2", area).replace("seed 1", &format!("seed {seed}"))
+    }
+
+    fn enter(c: &mut AppCore, area: &str, seed: u32) -> Vec<Effect> {
+        c.on_log_line(&gen_line(area, seed))
+    }
+
+    fn apply_route(c: &mut AppCore, route: Route) -> Vec<Effect> {
+        let (_, areas) = load_sample();
+        c.on_update_result(Ok(Some(LoadedData { route, areas, from_cache: true, content_hash: "novo".into() })))
+    }
+
+    #[test]
+    fn entering_a_zone_requests_its_images_first() {
+        let mut c = core_with_maps();
+        assert!(enter(&mut c, "G1_2", 1).contains(&Effect::ShowMap));
+        assert_eq!(c.map_request(), request(Some("a"), &["a", "b", "c"]));
+        assert!(c.map_visible());
+        let v = c.map_view();
+        assert_eq!((v.visible, v.edit_mode, v.index, v.count), (true, false, 0, 2));
+        assert_eq!((v.hotkey.as_str(), v.opacity), ("Alt+→", 0.82));
+        assert_eq!(v.image.unwrap().url, url("a"));
+    }
+
+    #[test]
+    fn next_layout_cycles() {
+        let mut c = core_with_maps();
+        enter(&mut c, "G1_2", 1);
+        assert_eq!(c.on_action(HotkeyAction::NextLayout), vec![Effect::ShowMap]);
+        assert_eq!(c.map_view().index, 1);
+        assert_eq!(c.map_request(), request(Some("b"), &["b", "a", "c"]));
+        c.on_action(HotkeyAction::NextLayout);
+        assert_eq!(c.map_view().index, 0);
+        enter(&mut c, "G1_3", 1);
+        assert_eq!(c.on_action(HotkeyAction::NextLayout), vec![Effect::ShowMap]);
+        assert_eq!(c.map_view().index, 0);
+    }
+
+    #[test]
+    fn next_layout_needs_a_visible_map() {
+        let blocked = |c: &mut AppCore| {
+            assert_eq!(c.on_action(HotkeyAction::NextLayout), vec![]);
+            assert_eq!(c.map.index(2), 0);
+        };
+        let mut c = core_with_maps();
+        enter(&mut c, "G1_1", 1);
+        blocked(&mut c);
+        enter(&mut c, "G1_2", 1);
+        enter(&mut c, "G1_town", 1);
+        blocked(&mut c);
+        enter(&mut c, "G1_2", 1);
+        c.on_action(HotkeyAction::ToggleVisible);
+        blocked(&mut c);
+        c.on_action(HotkeyAction::ToggleVisible);
+        leave_game(&mut c);
+        blocked(&mut c);
+    }
+
+    #[test]
+    fn choice_belongs_to_the_instance() {
+        let mut c = core_with_maps();
+        let choose = |c: &mut AppCore| {
+            enter(c, "G1_2", 1);
+            c.on_action(HotkeyAction::NextLayout);
+            assert_eq!(c.map_view().index, 1);
+        };
+        choose(&mut c);
+        enter(&mut c, "G1_town", 9);
+        enter(&mut c, "G1_2", 1);
+        assert_eq!(c.map_view().index, 1);
+        enter(&mut c, "G1_2", 2);
+        assert_eq!(c.map_view().index, 0);
+        choose(&mut c);
+        enter(&mut c, "G1_3", 1);
+        enter(&mut c, "G1_2", 1);
+        assert_eq!(c.map_view().index, 0);
+    }
+
+    #[test]
+    fn town_clears_the_area() {
+        let mut c = core_with_maps();
+        for town in ["G1_town", "HideoutShoreline"] {
+            enter(&mut c, "G1_2", 1);
+            assert!(enter(&mut c, town, 1).contains(&Effect::EmitMap), "{town}");
+            assert_eq!(c.map.current(), None);
+            assert!(!c.map_visible());
+        }
+    }
+
+    #[test]
+    fn zone_without_map_still_prefetches() {
+        let mut c = core_with_maps();
+        assert!(enter(&mut c, "G1_1", 1).contains(&Effect::ShowMap));
+        assert_eq!(c.map_request(), request(None, &["a", "b", "c"]));
+        assert!(!c.map_visible());
+    }
+
+    #[test]
+    fn edit_mode_shows_the_empty_frame() {
+        let mut c = core_with_maps();
+        c.edit_mode = true;
+        assert!(c.map_visible());
+        assert_eq!(c.map_view().image, None);
+        c.visible = false;
+        assert!(!c.map_visible());
+    }
+
+    #[test]
+    fn opening_mid_zone_shows_the_map() {
+        let mut c = core_with_maps();
+        assert!(open_log(&mut c, &[GEN]).contains(&Effect::ShowMap));
+        assert_eq!(c.map.current(), Some("G1_2"));
+        c.on_action(HotkeyAction::NextLayout);
+        assert!(open_log(&mut c, &[GEN]).contains(&Effect::ShowMap));
+        assert_eq!(c.map_view().index, 1);
+        assert!(open_log(&mut c, &[GEN, &gen_line("G1_town", 1)]).contains(&Effect::EmitMap));
+        assert_eq!(c.map.current(), None);
+        open_log(&mut c, &[GEN]);
+        open_log(&mut c, &[LOGIN]);
+        assert_eq!(c.map.current(), None);
+    }
+
+    #[test]
+    fn new_route_resets_only_when_images_changed() {
+        let mut c = core_with_maps();
+        enter(&mut c, "G1_2", 1);
+        c.on_action(HotkeyAction::NextLayout);
+        assert!(apply_route(&mut c, map_route(MAPS)).contains(&Effect::ShowMap));
+        assert_eq!(c.map_view().index, 1);
+        let fx = apply_route(&mut c, map_route(&[("G1_2", &["a", "e"])]));
+        assert_eq!(fx.last(), Some(&Effect::ShowMap));
+        assert_eq!(c.map_view().index, 0);
+
+        c.on_action(HotkeyAction::NextLayout);
+        enter(&mut c, "G1_town", 1);
+        apply_route(&mut c, map_route(&[("G1_2", &["a"])]));
+        enter(&mut c, "G1_2", 1);
+        assert_eq!(c.map_view().index, 0);
+
+        let fx = apply_route(&mut c, load_sample().0);
+        assert_eq!(fx.last(), Some(&Effect::EmitMap));
+        assert!(!c.map_visible());
     }
 }
