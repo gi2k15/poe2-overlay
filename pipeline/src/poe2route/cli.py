@@ -99,7 +99,9 @@ def _validate(args, acts: set[int]) -> int:
             print(f"erro de coleta: {e}", file=sys.stderr)
             return 2
         # fora do try: falha do GitHub é aviso, não erro de coleta
-        issues += layout_tree_issues(fetcher, route)
+        # com erro de schema, layouts pode estar incompleto
+        if not any(i.message.startswith("schema: ") for i in issues):
+            issues += layout_tree_issues(fetcher, route)
     for i in issues:
         print(f"{i.level} [{i.where}] {i.message}")
     return 1 if has_errors(issues) else 0

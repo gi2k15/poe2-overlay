@@ -367,6 +367,19 @@ def test_validate_online_github_down_only_warns(env, monkeypatch, capsys):
     assert "árvore de layouts não conferida" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("broken", [
+    lambda layouts: layouts.pop("areas"),
+    lambda layouts: layouts["areas"]["G1_2"].pop("images"),
+])
+def test_validate_online_prints_schema_errors_for_broken_layouts(env, capsys, broken):
+    def mutate(route):
+        add_layouts(route)
+        broken(route["layouts"])
+    put_route(env, mutate)
+    assert main(["validate"]) == 1
+    assert "schema: " in capsys.readouterr().out
+
+
 def test_check_never_asks_for_the_layout_tree(env, monkeypatch):
     put_route(env, add_layouts)
     urls = []

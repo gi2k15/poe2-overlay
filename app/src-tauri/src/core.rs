@@ -1020,7 +1020,7 @@ mod tests {
 
         c.on_action(HotkeyAction::NextLayout);
         enter(&mut c, "G1_town", 1);
-        apply_route(&mut c, map_route(&[("G1_2", &["a"])]));
+        apply_route(&mut c, map_route(&[("G1_2", &["a", "b"])]));
         enter(&mut c, "G1_2", 1);
         assert_eq!(c.map_view().index, 0);
 

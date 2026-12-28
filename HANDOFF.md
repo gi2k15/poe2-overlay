@@ -10,7 +10,7 @@
   - tem modo edição (opacidade, fonte, personagem, mover e redimensionar);
   - segue a rota de exemplo do Ato 1 (`data/`).
 - **Janela de mapa (28/12, 0.73.0):** layout da zona atual nos Atos 1–4; créditos em `app/README.md`.
-- **Testes (28/12):** 269 em Rust (lib + integração), 108 em Vitest e 217 em pytest.
+- **Testes (28/12):** 269 em Rust (lib + integração), 108 em Vitest e 219 em pytest.
 
 **Decisões:**
 - **Versão:** `0.73.0`. SemVer 2.0.0 adotado em 28/12 (resposta do Bruno: sim), com tags `vX.Y.Z` e Conventional Commits; declarada em `package.json`, `tauri.conf.json`, `Cargo.toml` e `pyproject.toml`.
@@ -60,7 +60,7 @@
 0. **Bruno testa no jogo (reiniciar o app antes):** F11 com outro app em foco (não deve abrir), F11 com o jogo (foco, repaint, F11 repetido, Alt+Tab), clique/Ctrl+clique/Shift+clique entre atos, personagem novo, progresso antigo abrindo no mesmo passo, legenda na base com poucos passos nas duas janelas.
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
 2. Enriquecer os Atos 5–6 (dicas, fim de ato, ordem) quando surgirem guias; conferir os Atos 2–6 no jogo.
-3. **Bruno testa o mapa no jogo:**
+3. **Bruno testa o mapa no jogo** (design: `docs/superpowers/specs/2026-12-19-mapa-layouts-design.md`; plano: `docs/superpowers/plans/2026-12-28-mapa-layouts.md`):
    1. Abrir o app já numa zona do Ato 1: o mapa aparece à esquerda do overlay sem trocar de zona.
    2. Clicar em cima do mapa: o clique vai para o jogo.
    3. Trocar de zona: o mapa troca. Na cidade, some. Voltar pelo portal depois de um `Alt+→`: a imagem escolhida continua.
