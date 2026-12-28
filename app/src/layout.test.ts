@@ -20,3 +20,10 @@ test('rodapé preso à base nas duas janelas', () => {
 test('a barra de edição não encolhe em janelas baixas (os botões cairiam sobre o texto)', () => {
   expect(rule(css('styles.css'), '.barra')).toContain('flex-shrink: 0');
 });
+
+test('janela do mapa: imagem inteira, rodapé cinza e entrada no build', () => {
+  const map = css('map.css');
+  expect(rule(map, '.mapa img')).toContain('object-fit: contain');
+  expect(rule(map, '.mapa > .rodape')).toContain('color: #999999');
+  expect(css('../vite.config.ts')).toContain('map.html');
+});

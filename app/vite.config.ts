@@ -15,6 +15,7 @@ export default defineConfig(() => ({
       input: {
         main: resolve(import.meta.dirname, "index.html"),
         full: resolve(import.meta.dirname, "full.html"),
+        map: resolve(import.meta.dirname, "map.html"),
       },
     },
   },

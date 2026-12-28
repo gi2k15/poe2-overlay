@@ -64,3 +64,18 @@ export interface FullGuide {
 
 /** O que o clique num passo pede (`ClickMode` no Rust). */
 export type ClickMode = 'go' | 'done' | 'doneUpTo';
+
+/** `MapPayload` do Rust (map_images.rs). */
+export interface MapPayload {
+  revision: number;
+  visible: boolean;
+  editMode: boolean;
+  opacity: number;
+  index: number;
+  count: number;
+  hotkey: string;
+  credit: string;
+  outdated: boolean;
+  status: 'empty' | 'loading' | 'ready' | 'unavailable';
+  imagePath: string | null;
+}
