@@ -12,6 +12,7 @@ mod geometry;
 mod hotkeys;
 pub mod log;
 pub mod map;
+pub mod map_images;
 mod paths;
 mod placement;
 pub mod route;
