@@ -3,6 +3,7 @@ pub mod core;
 pub mod data;
 pub mod data_loader;
 pub mod full_guide;
+pub mod layouts;
 #[cfg(target_os = "linux")]
 pub mod focus;
 mod drag;

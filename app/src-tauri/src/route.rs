@@ -1,3 +1,4 @@
+use crate::layouts::{LayoutImage, Layouts};
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -8,6 +9,8 @@ pub struct Route {
     pub generated_at: String,
     pub sources: Vec<Source>,
     pub acts: Vec<Act>,
+    #[serde(default, deserialize_with = "crate::layouts::lenient")]
+    pub layouts: Option<Layouts>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -100,6 +103,18 @@ impl Route {
             .iter()
             .flat_map(|a| a.zones.iter().map(move |v| (a.act, v)))
             .collect()
+    }
+
+    /// Imagens de layout da área; vazio = sem mapa.
+    pub fn layout_images(&self, area_id: &str) -> Vec<LayoutImage> {
+        let Some(layouts) = &self.layouts else { return Vec::new() };
+        layouts
+            .images(area_id)
+            .or_else(|| {
+                let (_, visit) = self.visits().into_iter().find(|(_, v)| v.matches(area_id))?;
+                std::iter::once(&visit.area_id).chain(&visit.alt_area_ids).find_map(|id| layouts.images(id))
+            })
+            .unwrap_or_default()
     }
 }
 
