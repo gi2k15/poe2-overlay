@@ -56,7 +56,7 @@ impl Default for Config {
             auto_update_data: true,
             data_url: DEFAULT_DATA_URL.into(),
             guide: WindowGeometry { x: None, y: None, width: 380, height: 520, opacity: 0.82 },
-            map: WindowGeometry { x: None, y: None, width: 300, height: 300, opacity: 0.82 },
+            map: WindowGeometry { x: None, y: None, width: 420, height: 380, opacity: 0.82 },
             full_guide_window: WindowGeometry { x: None, y: None, width: 760, height: 860, opacity: 0.9 },
             hotkeys: HotkeysConfig::default(),
             only_when_game_focused: true,
@@ -84,7 +84,8 @@ impl Default for HotkeysConfig {
 }
 
 impl Config {
-    /// Força tamanho de fonte e opacidades para dentro dos limites permitidos.
+    /// Força tamanho de fonte e opacidades para dentro dos limites permitidos e troca o tamanho
+    /// antigo do mapa (300×300, sem posição salva) pelo atual.
     pub fn clamped(mut self) -> Config {
         self.font_size = self.font_size.clamp(*FONT_SIZE_RANGE.start(), *FONT_SIZE_RANGE.end());
         for g in [&mut self.guide, &mut self.map, &mut self.full_guide_window] {
@@ -93,6 +94,11 @@ impl Config {
             } else {
                 g.opacity.clamp(*OPACITY_RANGE.start(), *OPACITY_RANGE.end())
             };
+        }
+        let map = &mut self.map;
+        if (map.x.is_none() || map.y.is_none()) && (map.width, map.height) == (300, 300) {
+            let new = Config::default().map;
+            (map.width, map.height) = (new.width, new.height);
         }
         self
     }
@@ -152,7 +158,7 @@ mod tests {
         let c = Config::default();
         assert_eq!((c.guide.width, c.guide.opacity), (380, 0.82));
         assert_eq!(c.guide.height, 520);
-        assert_eq!((c.map.width, c.map.opacity), (300, 0.82));
+        assert_eq!((c.map.width, c.map.height, c.map.opacity), (420, 380, 0.82));
         assert_eq!(c.font_size, 14);
         assert_eq!(c.font_family, "Inter, Noto Sans, sans-serif");
         assert_eq!(c.hotkeys.step_next, "Alt+ArrowDown");
@@ -165,6 +171,17 @@ mod tests {
         assert!(c.guide.x.is_none());
         assert!(c.auto_update_data);
         assert_eq!(c.data_url, DEFAULT_DATA_URL);
+    }
+
+    #[test]
+    fn old_map_size_without_position_gets_the_new_default() {
+        let load = |text: &str| toml::from_str::<Config>(text).unwrap().clamped().map;
+        let g = load("[map]\nwidth = 300\nheight = 300\nopacity = 0.5\n");
+        assert_eq!((g.width, g.height, g.opacity), (420, 380, 0.5));
+        let g = load("[map]\nx = 10\ny = 20\nwidth = 300\nheight = 300\n");
+        assert_eq!((g.width, g.height), (300, 300));
+        let g = load("[map]\nwidth = 310\nheight = 300\n");
+        assert_eq!((g.width, g.height), (310, 300));
     }
 
     #[test]

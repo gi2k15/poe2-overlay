@@ -332,6 +332,17 @@ impl AppCore {
         effects
     }
 
+    pub fn set_map_geometry(&mut self, x: i32, y: i32, width: u32, height: u32) -> Vec<Effect> {
+        let g = &mut self.config.map;
+        g.x = Some(x);
+        g.y = Some(y);
+        g.width = width;
+        g.height = height;
+        let mut effects = Vec::new();
+        self.save_config_effect(&mut effects);
+        effects
+    }
+
     pub fn set_full_guide_geometry(&mut self, x: i32, y: i32, width: u32, height: u32) -> Vec<Effect> {
         let g = &mut self.config.full_guide_window;
         if (g.x, g.y, g.width, g.height) == (Some(x), Some(y), width, height) {
@@ -730,6 +741,17 @@ mod tests {
         let g = &c.config.full_guide_window;
         assert_eq!((g.x, g.y, g.width, g.height), (Some(1), Some(2), 500, 600));
         assert_eq!(c.config.guide.x, None);
+    }
+
+    #[test]
+    fn map_geometry_is_saved() {
+        let mut c = core();
+        let guide = c.config.guide.clone();
+        assert_eq!(c.set_map_geometry(1, 2, 500, 400), vec![Effect::SaveConfig]);
+        let g = &c.config.map;
+        assert_eq!((g.x, g.y, g.width, g.height), (Some(1), Some(2), 500, 400));
+        assert_eq!(c.config.guide, guide);
+        assert_eq!(core_with(false).set_map_geometry(1, 2, 500, 400), vec![]);
     }
 
     /// Rota de exemplo com uma zona nova antes de todas.

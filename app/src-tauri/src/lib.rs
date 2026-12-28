@@ -13,6 +13,7 @@ mod hotkeys;
 pub mod log;
 pub mod map;
 pub mod map_images;
+mod map_window;
 mod paths;
 mod placement;
 pub mod route;

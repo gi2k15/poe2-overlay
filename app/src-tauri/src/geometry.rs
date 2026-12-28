@@ -83,6 +83,29 @@ pub fn top_right(width: u32, height: u32, monitor: Rect, margin: u32) -> Rect {
     Rect { x: to_i32(x), y: to_i32(monitor.y as i64 + margin as i64), width, height }
 }
 
+/// Ao lado de `anchor`, no monitor que contém o centro dele (senão, no primeiro): à esquerda, senão à
+/// direita, senão na borda esquerda do monitor. Na altura do `anchor`, limitada para a janela caber.
+pub fn beside(width: u32, height: u32, anchor: Rect, monitors: &[Rect], margin: u32) -> Rect {
+    let (x, y) = (anchor.x as i64, anchor.y as i64);
+    let (w, h, gap) = (width as i64, height as i64, margin as i64);
+    let (on_left, on_right) = (x - gap - w, x + anchor.width as i64 + gap);
+    let (cx, cy) = (x + anchor.width as i64 / 2, y + anchor.height as i64 / 2);
+    let monitor = monitors
+        .iter()
+        .find(|m| {
+            let (left, top) = (m.x as i64, m.y as i64);
+            (left..left + m.width as i64).contains(&cx) && (top..top + m.height as i64).contains(&cy)
+        })
+        .or_else(|| monitors.first());
+    let Some(m) = monitor else { return Rect { x: to_i32(on_left), y: anchor.y, width, height } };
+    let (left, top) = (m.x as i64, m.y as i64);
+    let (right, bottom) = (left + m.width as i64, top + m.height as i64);
+    let nx = [on_left, on_right].into_iter().find(|&nx| nx >= left && nx + w <= right).unwrap_or(left);
+    // min/max em vez de clamp, como em `keep_reachable`.
+    let ny = y.min(bottom - h).max(top);
+    Rect { x: to_i32(nx), y: to_i32(ny), width, height }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -123,6 +146,23 @@ mod tests {
     }
     #[test] fn top_right_corner() {
         assert_eq!(top_right(380, 520, r(1920, 0, 2560, 1440), 24), r(4076, 24, 380, 520));
+    }
+    #[test] fn beside_the_guide() {
+        let a = [r(0, 0, 1920, 1080)];
+        let at = |guide, monitors: &[Rect]| beside(420, 380, guide, monitors, 24);
+        assert_eq!(at(r(1516, 24, 380, 520), &a), r(1072, 24, 420, 380));
+        // Não cabe à esquerda: vai à direita.
+        assert_eq!(at(r(0, 24, 380, 520), &a), r(404, 24, 420, 380));
+        // Não cabe de nenhum lado: borda esquerda do monitor.
+        assert_eq!(at(r(396, 24, 380, 520), &[r(0, 0, 800, 600)]), r(0, 24, 420, 380));
+        assert_eq!(at(r(1516, 900, 380, 520), &a).y, 700);
+        // Fica no monitor do guia.
+        let two = [r(0, 0, 1920, 1080), r(1920, 0, 2560, 1440)];
+        assert_eq!(at(r(1930, 24, 380, 520), &two).x, 2334);
+    }
+    #[test] fn beside_without_monitors_does_not_panic() {
+        beside(420, 380, r(1516, 24, 380, 520), &[], 24);
+        beside(u32::MAX, u32::MAX, r(i32::MIN, i32::MAX, u32::MAX, u32::MAX), &[], u32::MAX);
     }
     #[test] fn centered_fits() {
         assert_eq!(centered(760, 860, r(1920, 0, 2560, 1440)), r(2820, 290, 760, 860));

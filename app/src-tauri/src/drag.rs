@@ -3,6 +3,7 @@
 
 use crate::full_window::FULL_GUIDE;
 use crate::geometry::{moved, resized, Limits, Rect};
+use crate::map_window::MAP;
 use crate::GUIDE;
 use std::sync::{Mutex, MutexGuard};
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
@@ -10,6 +11,7 @@ use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 /// Tamanhos mínimos lógicos.
 pub const GUIDE_MIN: (f64, f64) = (280.0, 200.0);
 pub const FULL_GUIDE_MIN: (f64, f64) = (420.0, 320.0);
+pub const MAP_MIN: (f64, f64) = (240.0, 220.0);
 /// Parte do topo da janela (lógica) que nunca sai de vista.
 const HEADER: f64 = 40.0;
 const VISIBLE: f64 = 120.0;
@@ -65,10 +67,18 @@ pub fn is_dragging(app: &AppHandle, label: &str) -> bool {
     lock(app).as_ref().is_some_and(|d| d.label == label)
 }
 
+pub fn min_size(label: &str) -> (f64, f64) {
+    match label {
+        FULL_GUIDE => FULL_GUIDE_MIN,
+        MAP => MAP_MIN,
+        _ => GUIDE_MIN,
+    }
+}
+
 pub fn limits(window: &WebviewWindow) -> tauri::Result<Limits> {
     let scale = window.scale_factor()?;
     let px = |v: f64| (v * scale).round() as u32;
-    let min = if window.label() == FULL_GUIDE { FULL_GUIDE_MIN } else { GUIDE_MIN };
+    let min = min_size(window.label());
     let monitors = window
         .available_monitors()?
         .iter()
@@ -80,7 +90,7 @@ pub fn limits(window: &WebviewWindow) -> tauri::Result<Limits> {
 fn begin(window: &WebviewWindow, kind: DragKind) -> tauri::Result<()> {
     let app = window.app_handle();
     // O Esc pode ter saído da edição entre o clique e este comando.
-    if window.label() == GUIDE && !crate::lock_core(app).edit_mode {
+    if matches!(window.label(), GUIDE | MAP) && !crate::lock_core(app).edit_mode {
         return Ok(());
     }
     let (pos, size) = (window.outer_position()?, window.inner_size()?);
@@ -116,10 +126,10 @@ pub fn finish_drag(app: &AppHandle, label: &str) {
     let Some(r) = take(&mut lock(app), label).and_then(|d| d.last) else { return };
     let effects = {
         let mut core = crate::lock_core(app);
-        if label == FULL_GUIDE {
-            core.set_full_guide_geometry(r.x, r.y, r.width, r.height)
-        } else {
-            core.set_guide_geometry(r.x, r.y, r.width, r.height)
+        match label {
+            FULL_GUIDE => core.set_full_guide_geometry(r.x, r.y, r.width, r.height),
+            MAP => core.set_map_geometry(r.x, r.y, r.width, r.height),
+            _ => core.set_guide_geometry(r.x, r.y, r.width, r.height),
         }
     };
     crate::run_effects(app, effects);
@@ -176,6 +186,16 @@ mod tests {
         assert!(slot.is_some());
         assert_eq!(take(&mut slot, "guide").unwrap().last, Some(want));
         assert!(slot.is_none());
+    }
+    #[test] fn min_size_by_window() {
+        assert_eq!(min_size("guide"), (280.0, 200.0));
+        assert_eq!(min_size("full-guide"), (420.0, 320.0));
+        assert_eq!(min_size("map"), (240.0, 220.0));
+    }
+    #[test] fn take_ignores_other_window_during_map_drag() {
+        let mut slot = Some(ActiveDrag { label: "map".into(), ..drag(DragKind::Move, 1.0) });
+        assert!(take(&mut slot, "guide").is_none());
+        assert!(take(&mut slot, "map").is_some());
     }
     /// O clique simples manda `end(0, 0)`: não pode gravar a posição corrigida ao abrir por cima da salva.
     #[test] fn click_without_movement_saves_nothing() {
