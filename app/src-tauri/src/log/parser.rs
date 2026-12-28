@@ -5,7 +5,8 @@ use std::sync::LazyLock;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum LogEvent {
-    AreaGenerated { level: u32, area_id: String },
+    /// A seed só é comparada, nunca calculada: como texto, um número enorme não perde a zona.
+    AreaGenerated { level: u32, area_id: String, seed: String },
     Entered { area_name: String },
     LevelUp { character: String, class: String, level: u32 },
     /// Saiu do mundo: login, seleção de personagem, queda de conexão, jogo abrindo ou fechando.
@@ -24,7 +25,7 @@ pub enum Scene {
 }
 
 static AREA_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"^[^\]]*\] Generating level (\d+) area "([^"]+)" with seed \d+$"#).unwrap());
+    LazyLock::new(|| Regex::new(r#"^[^\]]*\] Generating level (\d+) area "([^"]+)" with seed (\d+)$"#).unwrap());
 static LEVEL_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[^\]]*\] : (\S+) \(([^)]+)\) is now level (\d+)$").unwrap());
 /// Voltar à seleção de personagem reconecta ao servidor de login; trocar de zona, não.
@@ -44,7 +45,7 @@ static ENTERED_RE: LazyLock<Regex> =
 pub fn parse_line(line: &str) -> Option<LogEvent> {
     let line = line.trim_end_matches('\r');
     if let Some(c) = AREA_RE.captures(line) {
-        return Some(LogEvent::AreaGenerated { level: c[1].parse().ok()?, area_id: c[2].to_string() });
+        return Some(LogEvent::AreaGenerated { level: c[1].parse().ok()?, area_id: c[2].to_string(), seed: c[3].to_string() });
     }
     if let Some(c) = LEVEL_RE.captures(line) {
         return Some(LogEvent::LevelUp {
@@ -80,8 +81,19 @@ mod tests {
     fn area_generated() {
         assert_eq!(
             parse_line(r#"2026/12/11 18:27:37 4580049 2caa05ff [DEBUG Client 316] Generating level 1 area "G1_1" with seed 2189550375"#),
-            Some(LogEvent::AreaGenerated { level: 1, area_id: "G1_1".into() })
+            Some(LogEvent::AreaGenerated { level: 1, area_id: "G1_1".into(), seed: "2189550375".into() })
         );
+    }
+
+    #[test]
+    fn huge_seed_is_still_an_area() {
+        for seed in ["99999999999999999999999", "007"] {
+            let line = format!(r#"{P} [DEBUG Client 316] Generating level 3 area "G1_2" with seed {seed}"#);
+            assert_eq!(
+                parse_line(&line),
+                Some(LogEvent::AreaGenerated { level: 3, area_id: "G1_2".into(), seed: seed.into() })
+            );
+        }
     }
 
     #[test]

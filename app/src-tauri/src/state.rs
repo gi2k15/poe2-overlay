@@ -544,7 +544,7 @@ mod tests {
         (parse_route(&route.to_string()).unwrap(), parse_areas(&areas.to_string()).unwrap())
     }
 
-    fn area_ev_lvl(level: u32, id: &str) -> LogEvent { LogEvent::AreaGenerated { level, area_id: id.into() } }
+    fn area_ev_lvl(level: u32, id: &str) -> LogEvent { LogEvent::AreaGenerated { level, area_id: id.into(), seed: "1".into() } }
     fn area_ev(id: &str) -> LogEvent { area_ev_lvl(1, id) }
     fn lvl(name: &str, n: u32) -> LogEvent { LogEvent::LevelUp { character: name.into(), class: "Warrior".into(), level: n } }
 
