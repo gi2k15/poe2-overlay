@@ -9,18 +9,20 @@
   - tem config, progresso por personagem e a janela guia conforme o mockup;
   - tem modo edição (opacidade, fonte, personagem, mover e redimensionar);
   - segue a rota de exemplo do Ato 1 (`data/`).
-- **Testes (24/12):** 233 em Rust, 96 em Vitest e 191 em pytest.
+- **Janela de mapa (28/12, 0.73.0):** layout da zona atual nos Atos 1–4; créditos em `app/README.md`.
+- **Testes (28/12):** 269 em Rust (lib + integração), 108 em Vitest e 217 em pytest.
 
 **Decisões:**
-- **Versão:** `0.72.1`. SemVer 2.0.0 adotado em 28/12 (resposta do Bruno: sim), com tags `vX.Y.Z` e Conventional Commits; declarada em `package.json`, `tauri.conf.json`, `Cargo.toml` e `pyproject.toml`.
+- **Versão:** `0.73.0`. SemVer 2.0.0 adotado em 28/12 (resposta do Bruno: sim), com tags `vX.Y.Z` e Conventional Commits; declarada em `package.json`, `tauri.conf.json`, `Cargo.toml` e `pyproject.toml`.
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
-- **Atalhos:** Alt+↓ conclui o passo atual (no último passo da visita avança para a próxima) e Alt+↑ desmarca o anterior dentro da visita, Alt+→, F9 para o modo edição (o Esc só vale dentro dele), F10 para mostrar e ocultar e F11 para o guia completo (F8 é o screenshot do jogo; atalhos não podem repetir os do jogo, conferir `[ACTION_KEYS]` no `poe2_production_Config.ini`).
+- **Atalhos:** Alt+↓ conclui o passo atual (no último passo da visita avança para a próxima) e Alt+↑ desmarca o anterior dentro da visita, Alt+→ troca a imagem do mapa, F9 para o modo edição (o Esc só vale dentro dele), F10 para mostrar e ocultar e F11 para o guia completo (F8 é o screenshot do jogo; atalhos não podem repetir os do jogo, conferir `[ACTION_KEYS]` no `poe2_production_Config.ini`).
 - **Cor:** cinza `#999999`.
 - **Opcionais:** "(OPCIONAL)" na frente do passo, nas duas janelas (vem da tela; o texto desses passos não diz "opcional", "se quiser" nem parecido).
 - **Ajustes do spike:** o F10 esconde por CSS, sem `hide()`. O Esc tem flush pelo re-registro da tecla de edição, por um bug do `global-hotkey` 0.8. Usa `WEBKIT_DISABLE_DMABUF_RENDERER=1` (NVIDIA). A geometria é salva em pixels físicos.
 - **Arquivos inválidos:** um `config.toml` inválido nunca é sobrescrito. Um `progress.json` ilegível vai para `.corrupt`.
 
-**Janelas (Fase 6, parte 1, 23/12):** overlay e guia completo são X11 `override-redirect` (`unmanaged.rs`): ficam por cima do jogo **sem regra no KWin** nem em outro desktop. Testado só no KDE; nos demais com XWayland é experimental; jogo como cliente Wayland nativo não é suportado. Consequências:
+**Janelas (Fase 6, parte 1, 23/12):** mapa, overlay (`guide`) e guia completo (empilhados nessa ordem) são X11 `override-redirect` (`unmanaged.rs`): ficam por cima do jogo **sem regra no KWin** nem em outro desktop. Testado só no KDE; nos demais com XWayland é experimental; jogo como cliente Wayland nativo não é suportado. Consequências:
+- **Mapa (`map`):** `MapDisplay` é sempre travado antes do lock do núcleo. As imagens ficam em `~/.cache/poe2-overlay/layouts/`, e o protocolo `asset` só libera essa pasta. Para corrigir um mapa: editar `layouts` no `route.json`, push e "Atualizar guias".
 - O gerenciador não move nem dá teclado a essas janelas. Mover e redimensionar são do app (`drag.ts` mede o ponteiro; `drag.rs` + `geometry.rs` calculam, aplicam e gravam **ao soltar**; é o único caminho de gravação). Controles só com mouse: nada de `<select>`, campo de texto ou `startDragging`.
 - `make_unmanaged` declara a janela "decorada" de propósito: sem isso o tao/Tauri captura o clique a 5 px da borda e a alça morre.
 - `placement.rs` corrige a posição ao abrir, ao entrar na edição, no F11 e quando o jogo ganha foco (monitor desligado), sem regravar o config. O `focus.rs` roda sempre e reergue as janelas quando o jogo ganha foco.
@@ -28,7 +30,7 @@
 - **Só dentro do jogo (24/12):** o overlay some no login e na seleção de personagem (`log/world.rs`). Entrar = `Generating level`; sair = cena `(null)` seguida de `(unknown)` (menu principal), nova conexão ao servidor de login, queda, jogo abrindo ou fechando. A loja do jogo também mostra `(unknown)`, mas vinda de uma cena com nome. Vale também com `only_when_game_focused = false`; o modo edição e o guia completo (F11) continuam abrindo no menu, e sem `Client.txt` o overlay aparece para mostrar o aviso.
 - **Personagem pelo log antigo (24/12):** ao abrir, `log/history.rs` lê o log inteiro e usa o último personagem que subiu de nível. Não troca um personagem já em uso, só o acrescenta à lista.
 
-**Estado atual:** todo o código está pronto, revisado e na `main`. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho. Outro achado do teste: com a janela transparente e o WebKit sem DMA-BUF, um repaint parcial (hover de slider/select, caret) apaga o resto da janela. `app/src/repaint.ts` força um repaint total no mesmo quadro de cada evento de ponteiro, foco ou input (camada `#repaint-layer`), e o caret do campo de fonte fica invisível.
+**Estado atual:** código pronto e revisado. Mapa conferido em tela (28/12): abre à esquerda do overlay, a imagem carrega pelo `asset` (caminho do cache com espaço), modo edição e F10 pela bandeja e sumiço na cidade funcionam; `Alt+→` e o clique atravessando **não** foram testados em tela. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho. Outro achado do teste: com a janela transparente e o WebKit sem DMA-BUF, um repaint parcial (hover de slider/select, caret) apaga o resto da janela. `app/src/repaint.ts` força um repaint total no mesmo quadro de cada evento de ponteiro, foco ou input (camada `#repaint-layer`), e o caret do campo de fonte fica invisível.
 
 **Rumo novo (18/12): sem API do Claude.** A API exige créditos pagos à parte do plano Pro, então o pipeline LLM foi removido (`272ebc6`). A rota (`data/route.json`) agora é escrita localmente pelo Claude Code (pesquisa na web + dados do RePoE/wiki) e o Bruno sobe pelo GitHub. O `pipeline/` ficou só determinístico: `poe2route areas` gera `data/areas.json` (RePoE, versão 1.0.0.5.2, já gerado) e `poe2route validate [--acts 1,2] [--offline]` confere a rota (schema, cobertura de áreas, recompensas da wiki, marcações, ≥2 domínios e ≥1 URL de fato, cópia literal). Notas de pesquisa: `pipeline/state/facts/act-N.json` (as URLs citadas num passo precisam estar ali). Sem workflow de geração; `ci.yml` testa pipeline e app.
 
@@ -58,8 +60,16 @@
 0. **Bruno testa no jogo (reiniciar o app antes):** F11 com outro app em foco (não deve abrir), F11 com o jogo (foco, repaint, F11 repetido, Alt+Tab), clique/Ctrl+clique/Shift+clique entre atos, personagem novo, progresso antigo abrindo no mesmo passo, legenda na base com poucos passos nas duas janelas.
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
 2. Enriquecer os Atos 5–6 (dicas, fim de ato, ordem) quando surgirem guias; conferir os Atos 2–6 no jogo.
-3. **Layouts (janela de mapa, Fase 5): design aprovado e plano escrito em 28/12; falta executar, em sessão nova.** Plano (10 tarefas, versão final 0.73.0): `docs/superpowers/plans/2026-12-28-mapa-layouts.md`. Decidido: imagens anteriores ao 1.0, com aviso no rodapé; Path of Levelling 2 como base e Exile-UI só em `G1_3`, `G1_12`, `G3_4` e `G3_9` (59 das 62 zonas dos Atos 1–4), baixadas sob demanda de commits fixos; a lista "zona → imagens" vai num campo `layouts` do `route.json`, para corrigir mapas pelo "Atualizar guias". Nada para os Atos 5–6. Design: `docs/superpowers/specs/2026-12-19-mapa-layouts-design.md`.
-4. Na próxima rota publicada, o Bruno testa com o jogo aberto: aviso, clique em "Atualizar guias" e progresso mantido. Depois: Fase 5 (mapa, item 3) e Fase 6 (empacotamento).
+3. **Bruno testa o mapa no jogo:**
+   1. Abrir o app já numa zona do Ato 1: o mapa aparece à esquerda do overlay sem trocar de zona.
+   2. Clicar em cima do mapa: o clique vai para o jogo.
+   3. Trocar de zona: o mapa troca. Na cidade, some. Voltar pelo portal depois de um `Alt+→`: a imagem escolhida continua.
+   4. F9: mover e redimensionar; Esc no meio de um arraste; reabrir o app e conferir a posição. F9 na cidade: moldura "posição do mapa".
+   5. F10, Alt+Tab e F11: o mapa some e volta com o overlay e nunca fica por cima do guia completo nem de outro programa.
+   6. Repaint: passar o mouse na barra em modo edição e trocar de zona várias vezes, sem piscar nem apagar. Se piscar, vale o plano B do design (janela opaca).
+   7. Sem internet, numa zona nova: "mapa indisponível"; religar e apertar `Alt+→`.
+   8. Legibilidade no Ato 4 (imagens largas) e, no Ato 1, anotar as zonas em que o mapa não bate com o jogo.
+4. Na próxima rota publicada, o Bruno testa com o jogo aberto: aviso, clique em "Atualizar guias" e progresso mantido. Depois: Fase 6 (empacotamento).
 5. Limpeza menor: os docs do plano da Fase 3 (`docs/superpowers/plans/2026-12-17-pipeline-rota.md`) descrevem o pipeline com LLM, hoje obsoleto; e-mail do autor em `pipeline/pyproject.toml`.
 
 **Data loader (Fase 4):** o app lê `~/.cache/poe2-overlay/data/` (o cache só vale com o mesmo hash dos dados embutidos). Ao abrir, só consulta a `main` em segundo plano, sem gravar; havendo rota nova, avisa e o clique em "Atualizar guias" baixa e aplica sem reiniciar, mantendo o progresso (remapeado por âncora de zona). `auto_update_data = false` desliga também a consulta; `data_url` fica no `config.toml`. O `raw.githubusercontent` pode levar ~5 min para refletir um push. Em `pnpm tauri dev` (debug) o cache e a consulta ficam desligados; use `POE2_DATA_UPDATE=1` para testar. O `update-guides` carimba `generatedAt` quando a rota muda.

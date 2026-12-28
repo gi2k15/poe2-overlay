@@ -1,6 +1,6 @@
 [package]
 name = "poe2-overlay"
-version = "0.72.1"
+version = "0.73.0"
 description = "Overlay da campanha do Path of Exile 2 para Linux"
 authors = ["gi2k15"]
 edition = "2024"
