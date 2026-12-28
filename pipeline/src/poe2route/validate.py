@@ -15,7 +15,7 @@ from .rewards import Reward
 from .sources import Source
 
 # Aviso esperado nos Atos 5–6 (a wiki não tem tabela de recompensas): não conta como mudança.
-EXPECTED_WARNING = re.compile(r"Ato [56] sem tabela de recompensas na wiki")
+EXPECTED_WARNING = re.compile(r"Ato [56] sem tabela de recompensas na wiki|árvore de layouts não conferida")
 
 
 @dataclass(frozen=True)

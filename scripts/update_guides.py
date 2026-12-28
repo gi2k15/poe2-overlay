@@ -32,15 +32,15 @@ CLAUDE_TOOLS = ",".join([
 ])
 
 
-# Fontes candidatas de layouts de zona (repositório, pasta das imagens). A janela de mapa só usa
-# imagens com commit depois do lançamento do 1.0 (11/12/2026); ver docs/superpowers/specs/2026-12-19-mapa-layouts-design.md.
-LAYOUT_SOURCES = [("Kami-Guru/path-of-levelling-2", "assets/Layout Images/poe2")]
-RELEASE_1_0 = "2026-12-11"
+# Fontes dos layouts de zona: id em route.json → branch com as imagens (None = o padrão do repositório).
+LAYOUT_SOURCES: dict[str, str | None] = {"pol2": None, "exile-ui": "layouts_2"}
 
 
-def layout_source_date(repo: str, path: str, get=None) -> str | None:
-    """Data (AAAA-MM-DD) do último commit que mexeu em `path` no repositório, ou None se falhar."""
+def last_image_commit(repo: str, path: str, ref: str | None, get=None) -> tuple[str, str] | None:
+    """(sha, data AAAA-MM-DD) do último commit que mexeu em `path` a partir de `ref`, ou None se falhar."""
     url = f"https://api.github.com/repos/{repo}/commits?per_page=1&path={path.replace(' ', '%20')}"
+    if ref:
+        url += f"&sha={ref}"
     try:
         if get is None:
             req = urllib.request.Request(url, headers={"User-Agent": "poe2-overlay-update-guides"})
@@ -48,21 +48,26 @@ def layout_source_date(repo: str, path: str, get=None) -> str | None:
                 data = json.load(r)
         else:
             data = get(url)
-        return data[0]["commit"]["committer"]["date"][:10]
+        return data[0]["sha"], data[0]["commit"]["committer"]["date"][:10]
     except Exception:
         return None
 
 
-def layout_report(get=None) -> list[str]:
+def layout_report(layouts: dict | None, get=None) -> list[str]:
+    """Avisa se alguma fonte tem imagens mais novas que o commit fixado na rota."""
+    if layouts is None:
+        return ["a rota não tem layouts"]
     out = []
-    for repo, path in LAYOUT_SOURCES:
-        d = layout_source_date(repo, path, get)
-        if d is None:
+    for name, source in layouts["sources"].items():
+        repo, path, commit = source["repo"], source["basePath"], source["commit"]
+        head = last_image_commit(repo, path, LAYOUT_SOURCES.get(name), get)
+        pinned = last_image_commit(repo, path, commit, get)
+        if head is None or pinned is None:
             out.append(f"{repo}: não deu para consultar")
-        elif d >= RELEASE_1_0:
-            out.append(f"{repo}: imagens atualizadas em {d}, DEPOIS do 1.0 → rever a janela de mapa (design em espera)")
+        elif head[0] == pinned[0]:
+            out.append(f"{repo}: sem imagens novas")
         else:
-            out.append(f"{repo}: última atualização das imagens em {d} (antes do 1.0)")
+            out.append(f"{repo}: imagens mais novas ({head[1]}) que o commit fixo {commit[:7]}")
     return out
 
 
@@ -136,6 +141,7 @@ def build_prompt(report: str) -> str:
 
 Regras (leia HANDOFF.md e pipeline/README.md antes):
 - Edite só data/route.json e pipeline/state/facts/act-N.json. Não mexa em data/areas.json (já foi atualizado pelo script) nem em pipeline/state/sources-seen.json (o script cuida dele).
+- Não mexa em "layouts".
 - Nas páginas listadas em "Fontes mudadas", reveja só os passos que as citam.
 - Pesquise na web (poe2wiki, Maxroll, poe2db; ≥2 domínios por passo com URL) só o que mudou: áreas novas, removidas ou renomeadas, páginas em "Fontes mudadas" e o que o validador apontou. Reescreva com palavras próprias; não copie frases das fontes.
 - Passos com "optional": true já aparecem com "(OPCIONAL)" na tela: não escreva neles "opcional", "se quiser" nem parecido.
@@ -201,7 +207,7 @@ def main() -> int:
         count = f"{count} (consulta incompleta)" if changed else "não deu para consultar tudo"
     lines += [f"- Fontes mudadas desde a última revisão: {count}"]
     lines += [f"  {l}" for l in changed + failed]
-    lines += ["- Fontes de layouts (janela de mapa em espera):"] + [f"  {l}" for l in layout_report()]
+    lines += ["- Fontes de layouts (janela de mapa):"] + [f"  {l}" for l in layout_report(route.get("layouts"))]
     report = "\n".join(lines)
     (out_dir / "update-report.md").write_text(report + "\n", encoding="utf-8")
     print("\n" + report + "\n(relatório em pipeline/out/update-report.md)")

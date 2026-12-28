@@ -39,20 +39,47 @@ def test_prompt_forbids_commit_and_api_files():
     assert "NÃO faça commit" in p and "data/areas.json" in p and "rel" in p
 
 
-def test_layout_report_flags_only_post_1_0_sources(monkeypatch):
-    monkeypatch.setattr(ug, "LAYOUT_SOURCES", [("a/old", "x"), ("b/new", "y"), ("c/down", "z")])
-    dates = {"a/old": "2026-05-28", "b/new": "2026-12-12"}
+def test_problems_ignores_unchecked_layout_tree():
+    assert ug.problems("warning [layouts] árvore de layouts não conferida: x") == []
 
-    def get(url):
-        for repo, d in dates.items():
-            if f"/{repo}/" in url:
-                return [{"commit": {"committer": {"date": d + "T10:00:00Z"}}}]
+
+def test_layout_report_compares_with_the_pinned_commit():
+    pinned = "4fb0749" + "0" * 33
+    layouts = {"sources": {
+        "pol2": {"repo": "a/pol", "commit": pinned, "basePath": "assets/Layout Images/poe2"},
+        "exile-ui": {"repo": "b/exile", "commit": "2" * 40, "basePath": "zones 2"},
+    }}
+    urls = []
+
+    def commit(sha, date):
+        return [{"sha": sha, "commit": {"committer": {"date": date + "T10:00:00Z"}}}]
+
+    def getter(pol2_head):
+        def get(url):
+            urls.append(url)
+            if "/a/pol/" in url:
+                return commit("old", "2026-05-28") if pinned in url else pol2_head
+            return commit("same", "2026-06-01")
+        return get
+
+    out = ug.layout_report(layouts, getter(commit("old", "2026-05-28")))
+    assert len(out) == 2 and all("sem imagens novas" in l for l in out)
+    assert any("path=zones%202" in u and "sha=layouts_2" in u for u in urls)
+    assert "https://api.github.com/repos/a/pol/commits?per_page=1&path=assets/Layout%20Images/poe2" in urls
+
+    out = ug.layout_report(layouts, getter(commit("new", "2026-12-20")))
+    assert "mais novas" in out[0] and "2026-12-20" in out[0] and "4fb0749" in out[0]
+    assert "sem imagens novas" in out[1]
+
+    def down(url):
         raise OSError("sem rede")
 
-    out = ug.layout_report(get)
-    assert "antes do 1.0" in out[0]
-    assert "DEPOIS do 1.0" in out[1]
-    assert "não deu para consultar" in out[2]
+    assert all("não deu para consultar" in l for l in ug.layout_report(layouts, down))
+    assert ug.layout_report(None) == ["a rota não tem layouts"]
+
+
+def test_prompt_forbids_touching_layouts():
+    assert 'Não mexa em "layouts".' in ug.build_prompt("rel")
 
 
 ROUTE = '{\n  "gameVersion": "1",\n  "generatedAt": "2026-12-18T00:00:00Z",\n  "acts": []\n}\n'
@@ -103,7 +130,7 @@ def _run_main(monkeypatch, tmp_path, *args, validate_code=0, sources_out="", sou
     (data / "areas.json").write_text("[]", encoding="utf-8")
     monkeypatch.setattr(ug, "ROOT", tmp_path)
     monkeypatch.setattr(ug, "DATA", data)
-    monkeypatch.setattr(ug, "layout_report", lambda: [])
+    monkeypatch.setattr(ug, "layout_report", lambda *a: [])
     monkeypatch.setattr(ug.shutil, "which", which)
     calls = [] if calls is None else calls
 

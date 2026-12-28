@@ -22,13 +22,17 @@ DATA_1 = "2026-12-01T00:00:00Z"
 DATA_2 = "2026-12-20T00:00:00Z"
 
 
-def make_fetcher(root, fail=False, date=DATA_1, asked=None):
+def make_fetcher(root, fail=False, date=DATA_1, asked=None, github=None, urls=None):
     quest = (FIX / "wiki_quest.txt").read_text(encoding="utf-8")
     rewards = (FIX / "wiki_rewards.txt").read_text(encoding="utf-8")
     dom = (FIX / "domistae_act.html").read_text(encoding="utf-8")
 
     def handler(req: httpx.Request) -> httpx.Response:
         url = str(req.url)
+        if urls is not None:
+            urls.append(url)
+        if req.url.host == "api.github.com":
+            return github or httpx.Response(403)
         if fail:
             return httpx.Response(500, text="erro")
         if "raw.githubusercontent.com" in url:
@@ -329,3 +333,43 @@ def test_check_network_down_keeps_pending_finding_and_issue(env, monkeypatch):
     assert main(args) == 0 and main(args) == 0  # na terceira, o corpo ganha as falhas
     assert [c[:2] for c in calls if c[1] != "list"] == [["issue", "edit"]]
     assert finding in issue["body"]
+
+
+def add_layouts(route):
+    route["layouts"] = {
+        "sources": {"pol2": {
+            "repo": "a/b", "commit": "0" * 40, "basePath": "x",
+            "credit": "c", "license": "MIT", "outdated": True,
+        }},
+        "areas": {"G1_2": {"source": "pol2", "images": ["sumiu.png"]}},
+    }
+
+
+def use_github(monkeypatch, response, urls=None):
+    import poe2route.cli as cli
+    monkeypatch.setattr(cli, "_build_fetcher", lambda r, c: make_fetcher(r, github=response, urls=urls))
+
+
+def test_validate_online_reports_missing_layout_file(env, monkeypatch, capsys):
+    put_route(env, add_layouts)
+    use_github(monkeypatch, httpx.Response(200, json={"tree": []}))
+    assert main(["validate"]) == 1
+    assert "x/sumiu.png" in capsys.readouterr().out
+
+
+def test_validate_online_github_down_only_warns(env, monkeypatch, capsys):
+    put_route(env)
+    use_github(monkeypatch, httpx.Response(403))
+    without = main(["validate"])
+    capsys.readouterr()
+    put_route(env, add_layouts)
+    assert main(["validate"]) == without
+    assert "árvore de layouts não conferida" in capsys.readouterr().out
+
+
+def test_check_never_asks_for_the_layout_tree(env, monkeypatch):
+    put_route(env, add_layouts)
+    urls = []
+    use_github(monkeypatch, httpx.Response(403), urls)
+    assert main(["check", "--state", str(env / "estado/state.json")]) == 0
+    assert urls and not [u for u in urls if "/git/trees/" in u]

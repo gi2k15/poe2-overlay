@@ -18,6 +18,7 @@ from .check import CheckState, all_clear, merge_state, needs_notice, run_checks
 from .config import load_config
 from .fetch import FetchError, Fetcher
 from .issue import render_body, sync
+from .layouts import layout_tree_issues
 from .online import load_facts, validate_online
 from .source_dates import (
     SeenError,
@@ -97,6 +98,8 @@ def _validate(args, acts: set[int]) -> int:
         except FetchError as e:
             print(f"erro de coleta: {e}", file=sys.stderr)
             return 2
+        # fora do try: falha do GitHub é aviso, não erro de coleta
+        issues += layout_tree_issues(fetcher, route)
     for i in issues:
         print(f"{i.level} [{i.where}] {i.message}")
     return 1 if has_errors(issues) else 0

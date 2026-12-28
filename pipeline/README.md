@@ -6,6 +6,8 @@ as notas de pesquisa ficam em `pipeline/state/facts/act-N.json` (lista de
 
 - `poe2route areas [--dry-run]`: baixa o RePoE e grava `data/areas.json`.
 - `poe2route validate [--offline] [--acts 1,2]`: valida a rota (schema, cobertura, recompensas, marcações, fontes, cópia literal).
+  Só online, confere também se os arquivos de `layouts` existem no commit fixo de cada fonte (falha do
+  GitHub é aviso, não erro).
 - `poe2route sources [--out ARQ] [--mark-seen [--from ARQ]]`: confere as datas de edição das páginas do
   poe2wiki e do Maxroll citadas pela rota (o poe2db fica de fora) e lista o que mudou desde a última
   revisão, registrada em `state/sources-seen.json`. Falha de rede aparece como `falha DOMÍNIO` e não conta
