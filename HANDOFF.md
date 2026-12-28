@@ -2,7 +2,7 @@
 
 **Objetivo:** overlay para Linux (CachyOS/KDE Wayland) que guia a campanha do Path of Exile 2 1.0 com o máximo de dicas e com layouts de mapa. Ele lê o `Client.txt` e mostra o guia da zona atual.
 
-**Feito (na `main`):**
+**Feito** (a janela de mapa está só no branch `feat/mapa-layouts`, ainda sem merge)**:**
 - **Fase 1, spike:** a janela fica por cima do jogo, o clique atravessa e os atalhos globais funcionam com o jogo em foco. O resultado está em `docs/superpowers/spike-result.md`.
 - **Fase 2, núcleo local (`app/`):**
   - lê o log (parser, tail e descoberta pela Steam);
@@ -57,6 +57,7 @@
 **Depois: Fase 6, parte 2 (distribuição)**, com design próprio: download, instalação, instruções, licença e conteúdo de terceiros.
 
 **Próximos passos:**
+- **Primeiro:** testar o mapa a partir de `.worktrees/mapa-layouts` (ou do branch `feat/mapa-layouts`); depois, merge na `main`, tag `v0.73.0` no último commit do branch e `git push --follow-tags` (decisão do Bruno em 28/12: manter o branch até testar).
 0. **Bruno testa no jogo (reiniciar o app antes):** F11 com outro app em foco (não deve abrir), F11 com o jogo (foco, repaint, F11 repetido, Alt+Tab), clique/Ctrl+clique/Shift+clique entre atos, personagem novo, progresso antigo abrindo no mesmo passo, legenda na base com poucos passos nas duas janelas.
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
 2. Enriquecer os Atos 5–6 (dicas, fim de ato, ordem) quando surgirem guias; conferir os Atos 2–6 no jogo.
