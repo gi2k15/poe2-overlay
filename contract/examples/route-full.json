@@ -26,5 +26,13 @@
       ]
     }
   ],
-  "excluded": [{ "act": 2, "areaId": "G2_9", "reason": "Área sem relevância para a rota." }]
+  "excluded": [{ "act": 2, "areaId": "G2_9", "reason": "Área sem relevância para a rota." }],
+  "layouts": {
+    "sources": {
+      "pol2": {"repo": "Kami-Guru/path-of-levelling-2", "commit": "4fb074906b2dbdd6b60d97c07cd8957efb6b869c", "basePath": "assets/Layout Images/poe2", "credit": "PoL2 (Kami-Guru) / Lolcohol", "license": "MIT", "outdated": true}
+    },
+    "areas": {
+      "G2_3": { "source": "pol2", "images": ["G2_3 The Halani Gates/Halani_Gates_SC.png"] }
+    }
+  }
 }

@@ -222,4 +222,8 @@ def validate_route(
                     "error", n, where, f"cópia literal da fonte {name}: \"{snippet}\"",
                 ))
 
+    # import local: layouts.py importa Issue deste módulo
+    from .layouts import layout_issues
+
+    issues += layout_issues(route, areas_rows)
     return issues

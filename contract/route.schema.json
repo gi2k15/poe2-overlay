@@ -10,7 +10,8 @@
     "generatedAt": { "type": "string" },
     "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
     "acts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/act" } },
-    "excluded": { "type": "array", "items": { "$ref": "#/$defs/excluded" } }
+    "excluded": { "type": "array", "items": { "$ref": "#/$defs/excluded" } },
+    "layouts": { "$ref": "#/$defs/layouts" }
   },
   "$defs": {
     "actNumber": { "type": "integer", "minimum": 1, "maximum": 6 },
@@ -77,6 +78,41 @@
         "act": { "$ref": "#/$defs/actNumber" },
         "areaId": { "type": "string" },
         "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "layouts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "areas"],
+      "properties": {
+        "sources": { "type": "object", "additionalProperties": { "$ref": "#/$defs/layoutSource" } },
+        "areas": { "type": "object", "additionalProperties": { "$ref": "#/$defs/layoutArea" } }
+      }
+    },
+    "layoutSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "commit", "basePath", "credit", "license", "outdated"],
+      "properties": {
+        "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "basePath": { "type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$)).+$" },
+        "credit": { "type": "string" },
+        "license": { "type": "string" },
+        "outdated": { "type": "boolean" }
+      }
+    },
+    "layoutArea": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "images"],
+      "properties": {
+        "source": { "type": "string" },
+        "images": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$)).+\\.(png|jpg|jpeg)$" }
+        }
       }
     }
   }

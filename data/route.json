@@ -3287,5 +3287,405 @@
       "areaId": "Conquerors_Temples",
       "reason": "Missão (Conquerors) opcional; fora do guia do Ato 5 por enquanto."
     }
-  ]
+  ],
+  "layouts": {
+    "sources": {
+      "pol2": {
+        "repo": "Kami-Guru/path-of-levelling-2",
+        "commit": "4fb074906b2dbdd6b60d97c07cd8957efb6b869c",
+        "basePath": "assets/Layout Images/poe2",
+        "credit": "PoL2 (Kami-Guru) / Lolcohol",
+        "license": "MIT",
+        "outdated": true
+      },
+      "exile-ui": {
+        "repo": "Lailloken/Exile-UI",
+        "commit": "299465000cdca442856a623f04b2c362aa9005e0",
+        "basePath": "zones 2",
+        "credit": "Exile-UI (Lailloken)",
+        "license": "MIT",
+        "outdated": true
+      }
+    },
+    "areas": {
+      "G1_2": {
+        "source": "pol2",
+        "images": [
+          "G1_2 Clearfell/Clearfell_1.png",
+          "G1_2 Clearfell/Clearfell_2.png"
+        ]
+      },
+      "G1_3": {
+        "source": "exile-ui",
+        "images": [
+          "g1_3 1.jpg",
+          "g1_3 2.jpg"
+        ]
+      },
+      "G1_4": {
+        "source": "pol2",
+        "images": [
+          "G1_4 The Grelwood/Grelwood_1.png"
+        ]
+      },
+      "G1_5": {
+        "source": "pol2",
+        "images": [
+          "G1_5 The Red Vale/Red_Vale_1.png"
+        ]
+      },
+      "G1_6": {
+        "source": "pol2",
+        "images": [
+          "G1_6 The Grim Tangle/Grim_Tangle_1.png",
+          "G1_6 The Grim Tangle/Grim_Tangle_2.png",
+          "G1_6 The Grim Tangle/Grim_Tangle_3.png"
+        ]
+      },
+      "G1_7": {
+        "source": "pol2",
+        "images": [
+          "G1_7 Cemetary Of The Eternals/Cemetary_1.png",
+          "G1_7 Cemetary Of The Eternals/Cemetary_2.png"
+        ]
+      },
+      "G1_9": {
+        "source": "pol2",
+        "images": [
+          "G1_9 Tomb Of The Consort/Consort_1.png"
+        ]
+      },
+      "G1_8": {
+        "source": "pol2",
+        "images": [
+          "G1_8 Mausoleum Of The Praetor/Praetor_1.png"
+        ]
+      },
+      "G1_11": {
+        "source": "pol2",
+        "images": [
+          "G1_11 Hunting Grounds/Hunting_1.png"
+        ]
+      },
+      "G1_12": {
+        "source": "exile-ui",
+        "images": [
+          "g1_12 1.jpg",
+          "g1_12 2.jpg"
+        ]
+      },
+      "G1_13_1": {
+        "source": "pol2",
+        "images": [
+          "G1_13_1 Ogham Farmlands/Farmlands_1.png",
+          "G1_13_1 Ogham Farmlands/Farmlands_2.png",
+          "G1_13_1 Ogham Farmlands/Farmlands_Una_Tile.png"
+        ]
+      },
+      "G1_13_2": {
+        "source": "pol2",
+        "images": [
+          "G1_13_2 Ogham Village/Ogham_Village_1.png"
+        ]
+      },
+      "G1_14": {
+        "source": "pol2",
+        "images": [
+          "G1_14 The Manor Ramparts/Manor_Ramparts.png"
+        ]
+      },
+      "G1_15": {
+        "source": "pol2",
+        "images": [
+          "G1_15 Ogham Manor/Ogham_Manor_Floor_1.png",
+          "G1_15 Ogham Manor/Ogham_Manor_Floor_2.png",
+          "G1_15 Ogham Manor/Ogham_Manor_Floor_3.png"
+        ]
+      },
+      "G2_1": {
+        "source": "pol2",
+        "images": [
+          "G2_1 Vastiri Outskirts/Vastiri_Outskirts_1.png"
+        ]
+      },
+      "G2_10_1": {
+        "source": "pol2",
+        "images": [
+          "G2_10_1 Mawdun Quarry/Mawdun_Quarry_1.png",
+          "G2_10_1 Mawdun Quarry/Mawdun_Quarry_2.png"
+        ]
+      },
+      "G2_10_2": {
+        "source": "pol2",
+        "images": [
+          "G2_10_2 Mawdun Mine/Mawdun_Mine_1.png"
+        ]
+      },
+      "G2_3": {
+        "source": "pol2",
+        "images": [
+          "G2_3 The Halani Gates/Halani_Gates_SC.png"
+        ]
+      },
+      "G2_2": {
+        "source": "pol2",
+        "images": [
+          "G2_2 Traitor's Passage/Traitors_Passage_1.png",
+          "G2_2 Traitor's Passage/Traitors_Passage_2.png"
+        ]
+      },
+      "G2_5_1": {
+        "source": "pol2",
+        "images": [
+          "G2_5_1 Mastodon Badlands/Mastodon_Badlands_1.png"
+        ]
+      },
+      "G2_5_2": {
+        "source": "pol2",
+        "images": [
+          "G2_5_2 The Bone Pits/Bone_Pits_1.png",
+          "G2_5_2 The Bone Pits/Bone_Pits_2.png"
+        ]
+      },
+      "G2_4_1": {
+        "source": "pol2",
+        "images": [
+          "G2_4_1 Keth/Keth_1.png",
+          "G2_4_1 Keth/Keth_2.png",
+          "G2_4_1 Keth/Keth_Head_Tile.png"
+        ]
+      },
+      "G2_4_2": {
+        "source": "pol2",
+        "images": [
+          "G2_4_2 The Lost City/Lost_City_1.png"
+        ]
+      },
+      "G2_4_3": {
+        "source": "pol2",
+        "images": [
+          "G2_4_3 Buried Shrines/Buried_Shrines_1.png",
+          "G2_4_3 Buried Shrines/Buried_Shrines_2.png"
+        ]
+      },
+      "G2_7": {
+        "source": "pol2",
+        "images": [
+          "G2_7 The Titan Grotto/Titan_Grotto_1.png",
+          "G2_7 The Titan Grotto/Titan_Grotto_2.png"
+        ]
+      },
+      "G2_8": {
+        "source": "pol2",
+        "images": [
+          "G2_8 Deshar/Deshar_1.png"
+        ]
+      },
+      "G2_9_1": {
+        "source": "pol2",
+        "images": [
+          "G2_9_1 Path Of Mourning/Mourning_1.png",
+          "G2_9_1 Path Of Mourning/Mourning_2.png"
+        ]
+      },
+      "G2_9_2": {
+        "source": "pol2",
+        "images": [
+          "G2_9_2 The Spires Of Deshar/Spires_1.png",
+          "G2_9_2 The Spires Of Deshar/Spires_Garukhan_Tile.png"
+        ]
+      },
+      "G2_12": {
+        "source": "pol2",
+        "images": [
+          "G2_12_1 The Dreadnought/Dreadnought_1.png",
+          "G2_12_2 Drednought Vanguard/Dreadnought_Vanguard_1.png"
+        ]
+      },
+      "G3_1": {
+        "source": "pol2",
+        "images": [
+          "G3_1 Sandswept Marsh/image.png"
+        ]
+      },
+      "G3_3": {
+        "source": "pol2",
+        "images": [
+          "G3_3 Jungle Ruins/Jungle_Ruins_1.png"
+        ]
+      },
+      "G3_4": {
+        "source": "exile-ui",
+        "images": [
+          "g3_4 1.jpg",
+          "g3_4 2.jpg",
+          "g3_4 3.jpg"
+        ]
+      },
+      "G3_2_1": {
+        "source": "pol2",
+        "images": [
+          "G3_2_1 Infested Barrens/Barrens_1.png"
+        ]
+      },
+      "G3_5": {
+        "source": "pol2",
+        "images": [
+          "G3_5 Chimeral Wetlands/Wetlands_1.png"
+        ]
+      },
+      "G3_6_1": {
+        "source": "pol2",
+        "images": [
+          "G3_6_1 Jiquani's Machinarium/Machinarium_1.png"
+        ]
+      },
+      "G3_6_2": {
+        "source": "pol2",
+        "images": [
+          "G3_6_2 Jiquani's Sanctum/Sanctum_1.png"
+        ]
+      },
+      "G3_2_2": {
+        "source": "pol2",
+        "images": [
+          "G3_2_2 The Matlan Waterways/Waterways_1.png"
+        ]
+      },
+      "G3_7": {
+        "source": "pol2",
+        "images": [
+          "G3_7 The Azak Bog/Azak_Bog_1.png"
+        ]
+      },
+      "G3_8": {
+        "source": "pol2",
+        "images": [
+          "G3_8 The Drowned City/image.png"
+        ]
+      },
+      "G3_9": {
+        "source": "exile-ui",
+        "images": [
+          "g3_9 1.jpg"
+        ]
+      },
+      "G3_11": {
+        "source": "pol2",
+        "images": [
+          "G3_11 Apex Of Filth/Filth_1.png"
+        ]
+      },
+      "G3_12": {
+        "source": "pol2",
+        "images": [
+          "G3_12 Temple of Kopec/Kopec_Floor_1.png",
+          "G3_12 Temple of Kopec/Kopec_Floor_2.png"
+        ]
+      },
+      "G3_14": {
+        "source": "pol2",
+        "images": [
+          "G3_14 Utzaal/Utzaal_1.png",
+          "G3_14 Utzaal/Utzaal_Boss_Tile.png"
+        ]
+      },
+      "G3_16": {
+        "source": "pol2",
+        "images": [
+          "G3_16 Aggorat/Aggorat_1.png"
+        ]
+      },
+      "G3_17": {
+        "source": "pol2",
+        "images": [
+          "G3_17 The Black Chambers/Chambers_1.png"
+        ]
+      },
+      "G4_1_1": {
+        "source": "pol2",
+        "images": [
+          "G4_1_1 Isle of Kin/A4-01-Isle_of_Kin.png"
+        ]
+      },
+      "G4_1_2": {
+        "source": "pol2",
+        "images": [
+          "G4_1_2 Volcanic Warrens/A4-02-Volcanic-Warrens.png"
+        ]
+      },
+      "G4_2_1": {
+        "source": "pol2",
+        "images": [
+          "G4_2_1 Kedge Bay/A4-03-Kedge Bay.png"
+        ]
+      },
+      "G4_2_2": {
+        "source": "pol2",
+        "images": [
+          "G4_2_2 Journey's End/A4-04-Journeys_End.png"
+        ]
+      },
+      "G4_5_2": {
+        "source": "pol2",
+        "images": [
+          "G4_5_2 Solitary Confinement/A4-09-Solitary-Confinement.png"
+        ]
+      },
+      "G4_3_1": {
+        "source": "pol2",
+        "images": [
+          "G4_3_1 Whakapanu Island/A4-06-Whakapanu_Island.png"
+        ]
+      },
+      "G4_3_2": {
+        "source": "pol2",
+        "images": [
+          "G4_3_2 Singing Caverns/A4-07-Singing-Caverns.png"
+        ]
+      },
+      "G4_7": {
+        "source": "pol2",
+        "images": [
+          "G4_7 Shrike Island/A4-05-Shrike Island.png"
+        ]
+      },
+      "G4_4_1": {
+        "source": "pol2",
+        "images": [
+          "G4_4_1 Eye of Hinekora/A4-10-Eye of Hinekora.png"
+        ]
+      },
+      "G4_4_2": {
+        "source": "pol2",
+        "images": [
+          "G4_4_2 Halls of the Dead/A4-11-Halls-of-the-Dead.png"
+        ]
+      },
+      "G4_8a": {
+        "source": "pol2",
+        "images": [
+          "G4_8b Arastas/A4-12-Arastas.png"
+        ]
+      },
+      "G4_10": {
+        "source": "pol2",
+        "images": [
+          "G4_10 The Excavation/A4-13-Excavation.png"
+        ]
+      },
+      "G4_11_1a": {
+        "source": "pol2",
+        "images": [
+          "G4_11_1a Ngakanu/A4-14-Ngakanu.png"
+        ]
+      },
+      "G4_11_2": {
+        "source": "pol2",
+        "images": [
+          "G4_11_2 Heart of the Tribe/A4-15-Heart-of-the-tribe.png"
+        ]
+      }
+    }
+  }
 }

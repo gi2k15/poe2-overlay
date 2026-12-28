@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from jsonschema import Draft202012Validator
 
 from poe2route import paths
@@ -31,3 +32,26 @@ def test_generated_data_matches_contract():
     assert not list(Draft202012Validator(load("areas.schema.json")).iter_errors(areas))
     if route["generatedAt"] != "exemplo-manual":
         assert not list(Draft202012Validator(load("route.schema.json")).iter_errors(route))
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda s, a: s.update(commit="0" * 39),
+        lambda s, a: a.update(images=["../x.png"]),
+        lambda s, a: a.update(images=["a/../x.png"]),
+        lambda s, a: a.update(images=["/x.png"]),
+        lambda s, a: a.update(images=["x.gif"]),
+        lambda s, a: a.update(images=[]),
+        lambda s, a: s.pop("outdated"),
+        lambda s, a: s.update(extra=1),
+    ],
+    ids=[
+        "commit-curto", "sobe-pasta", "sobe-pasta-no-meio", "absoluto",
+        "extensao", "sem-imagens", "sem-outdated", "propriedade-desconhecida",
+    ],
+)
+def test_schema_rejects_bad_layouts(mutate):
+    route = load_example("route-full.json")
+    mutate(route["layouts"]["sources"]["pol2"], route["layouts"]["areas"]["G2_3"])
+    assert list(Draft202012Validator(load("route.schema.json")).iter_errors(route))
