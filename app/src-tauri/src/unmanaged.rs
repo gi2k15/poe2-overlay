@@ -3,6 +3,7 @@
 //! são responsabilidade do app, e elas não recebem foco de teclado.
 
 use crate::full_window::{is_shown, FULL_GUIDE};
+use crate::map_window::MAP;
 use crate::GUIDE;
 use gtk::prelude::*;
 use tauri::{AppHandle, Manager, WebviewWindow};
@@ -22,12 +23,16 @@ pub fn make_unmanaged(window: &WebviewWindow) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Traz as janelas visíveis para a frente; o guia completo por último, para ficar sobre o overlay.
+/// Ordem de reerguer, de baixo para cima.
+const STACK: [&str; 3] = [MAP, GUIDE, FULL_GUIDE];
+
+/// Traz as janelas visíveis para a frente; o mapa primeiro, para ficar sob o overlay, e o guia completo
+/// por último, para ficar sobre ele.
 /// Não bloqueia: só agenda na thread principal.
 pub fn raise_windows(app: &AppHandle) {
     let handle = app.clone();
     let result = app.run_on_main_thread(move || {
-        for label in [GUIDE, FULL_GUIDE] {
+        for label in STACK {
             if label == FULL_GUIDE && !is_shown() {
                 continue;
             }
@@ -39,5 +44,15 @@ pub fn raise_windows(app: &AppHandle) {
     });
     if let Err(e) = result {
         eprintln!("não foi possível reerguer as janelas: {e}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn map_stays_below_the_guides() {
+        assert_eq!(STACK, ["map", "guide", "full-guide"]);
     }
 }

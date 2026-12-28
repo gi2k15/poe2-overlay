@@ -31,6 +31,7 @@ use crate::full_window::{create_full_guide_window, FULL_GUIDE};
 use crate::hotkeys::{bindings, HotkeyAction, EXIT_EDIT_KEY};
 use crate::data::load_data;
 use crate::data_loader::{download_update, update_available, FETCH_TIMEOUT};
+use crate::map_window::{create_map_window, emit_map, show_map, MAP};
 use crate::paths::{config_path, data_cache_dir, progress_path};
 use crate::storage::{load_progress, save_progress};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -115,10 +116,15 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                     let _ = w.set_ignore_cursor_events(!visible || !edit);
                 }
                 let _ = app.emit_to(GUIDE, "visible", effective);
+                if let Some(w) = app.get_webview_window(MAP) {
+                    let _ = w.set_ignore_cursor_events(!visible || !edit);
+                }
+                emit_map(app);
             }
             Effect::SetEditMode(on) => set_edit_mode(app, on),
             Effect::ToggleFullGuide { can_show } => full_window::toggle_full_guide(app, can_show),
             Effect::RaiseWindows => {
+                placement::reposition(app, MAP);
                 placement::reposition(app, GUIDE);
                 if full_window::is_shown() {
                     placement::reposition(app, FULL_GUIDE);
@@ -133,7 +139,8 @@ pub fn run_effects(app: &AppHandle, effects: Vec<Effect>) {
                 let update = lock_core(app).update;
                 tray::set_update_item(app, matches!(update, GuideUpdate::Available | GuideUpdate::Failed));
             }
-            Effect::ShowMap | Effect::EmitMap => {} // ligados na criação da janela do mapa
+            Effect::ShowMap => show_map(app),
+            Effect::EmitMap => emit_map(app),
             Effect::Quit => {
                 full_window::save_on_quit(app);
                 app.exit(0);
@@ -178,11 +185,17 @@ fn set_edit_mode(app: &AppHandle, on: bool) {
     let _ = app.emit_to(GUIDE, "edit-mode", on);
     // Entrar/sair da edição muda a visibilidade efetiva quando o jogo não está em foco.
     let _ = app.emit_to(GUIDE, "visible", effective);
+    if let Some(map) = app.get_webview_window(MAP) {
+        let _ = map.set_ignore_cursor_events(!(on && visible));
+    }
+    emit_map(app);
     sync_exit_key(app);
     if on {
+        placement::reposition(app, MAP);
         placement::reposition(app, GUIDE);
     } else {
         // Sair no meio de um arraste (Esc, F10): encerra e grava a última posição.
+        drag::finish_drag(app, MAP);
         drag::finish_drag(app, GUIDE);
     }
 }
@@ -379,7 +392,7 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![get_snapshot, set_appearance, select_character,
             get_full_guide, hide_full_guide, update_guides,
-            click_step, drag::drag_begin, drag::drag_update, drag::drag_end
+            click_step, map_window::get_map, drag::drag_begin, drag::drag_update, drag::drag_end
         ])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -401,6 +414,7 @@ pub fn run() {
             core.warnings.extend(config_warning.into_iter().chain(progress_warning));
             let guide = core.config.guide.clone();
             let full = core.config.full_guide_window.clone();
+            let map = core.config.map.clone();
             // Estado gerenciado antes da janela e dos atalhos: nada pode chamar state() cedo demais.
             let (action_tx, action_rx) = std::sync::mpsc::channel();
             app.manage(Dispatcher(Mutex::new(action_tx)));
@@ -410,6 +424,16 @@ pub fn run() {
             app.manage(EscKey { lock: Mutex::new(()), registered: AtomicBool::new(false) });
             app.manage(Mutex::new(core));
             app.manage(drag::WindowDrag::default());
+            map_window::manage(&handle);
+            // Antes do overlay, para ficar por baixo dele. Sem o mapa, o guia abre assim mesmo.
+            if let Err(e) = create_map_window(&handle, &map) {
+                eprintln!("não foi possível criar a janela do mapa: {e}");
+                lock_core(&handle).warnings.push(format!("Não foi possível criar a janela do mapa: {e}"));
+                // Janela criada pela metade: sem realização no GTK, mexer no clique dela derruba o app.
+                if let Some(w) = handle.get_webview_window(MAP) {
+                    let _ = w.destroy();
+                }
+            }
             create_window(&handle, &guide)?;
             create_full_guide_window(&handle, &full)?;
             // Sem bandeja (biblioteca ausente, por exemplo) o app segue funcionando pelos atalhos.
@@ -422,6 +446,7 @@ pub fn run() {
                 let h = handle.clone();
                 focus::spawn_poller(move |active| dispatch(&h, HotkeyAction::GameActive(active)));
             }
+            map_window::start(&handle);
             watcher::spawn_watcher(handle.clone());
             if auto_update {
                 spawn_update_check(handle, data_url, data_hash);

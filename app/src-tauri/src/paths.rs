@@ -37,6 +37,11 @@ pub fn data_cache_dir() -> PathBuf {
         .join("data")
 }
 
+/// `$XDG_CACHE_HOME|~/.cache` + `poe2-overlay/layouts`.
+pub fn layouts_cache_dir() -> PathBuf {
+    data_cache_dir().with_file_name("layouts")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -44,6 +49,12 @@ mod tests {
     #[test]
     fn data_cache_dir_ends_in_app_folder() {
         assert!(data_cache_dir().ends_with("poe2-overlay/data"));
+    }
+
+    #[test]
+    fn layouts_cache_dir_is_sibling_of_data() {
+        assert!(layouts_cache_dir().ends_with("poe2-overlay/layouts"));
+        assert_eq!(layouts_cache_dir().parent(), data_cache_dir().parent());
     }
 
     #[test]
