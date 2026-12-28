@@ -1,6 +1,6 @@
 [project]
 name = "poe2route"
-version = "0.1.0"
+version = "0.72.1"
 description = "Pipeline que gera a rota de campanha do PoE2 a partir de fontes públicas"
 readme = "README.md"
 authors = [

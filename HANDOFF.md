@@ -12,6 +12,7 @@
 - **Testes (24/12):** 233 em Rust, 96 em Vitest e 191 em pytest.
 
 **Decisões:**
+- **Versão:** `0.72.1`. SemVer 2.0.0 adotado em 28/12 (resposta do Bruno: sim), com tags `vX.Y.Z` e Conventional Commits; declarada em `package.json`, `tauri.conf.json`, `Cargo.toml` e `pyproject.toml`.
 - **Stack e jogo:** Tauri 2 + TS sem framework, em XWayland, com o jogo em janela sem borda.
 - **Atalhos:** Alt+↓ conclui o passo atual (no último passo da visita avança para a próxima) e Alt+↑ desmarca o anterior dentro da visita, Alt+→, F9 para o modo edição (o Esc só vale dentro dele), F10 para mostrar e ocultar e F11 para o guia completo (F8 é o screenshot do jogo; atalhos não podem repetir os do jogo, conferir `[ACTION_KEYS]` no `poe2_production_Config.ini`).
 - **Cor:** cinza `#999999`.

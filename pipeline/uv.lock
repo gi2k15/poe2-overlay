@@ -144,7 +144,7 @@ wheels = [
 
 [[package]]
 name = "poe2route"
-version = "0.1.0"
+version = "0.72.1"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
