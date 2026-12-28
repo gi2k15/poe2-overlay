@@ -1,6 +1,6 @@
 # Janela de mapa com layouts de zona: design
 
-Data: 2026-12-19, reescrito em 2026-12-28 · Fase 5 do [design do overlay](2026-12-16-overlay-campanha-design.md) · **Status: aguardando aprovação do Bruno.**
+Data: 2026-12-19, reescrito em 2026-12-28 · Fase 5 do [design do overlay](2026-12-16-overlay-campanha-design.md) · **Status: aprovado pelo Bruno em 28/12/2026.**
 
 ## Por quê
 
