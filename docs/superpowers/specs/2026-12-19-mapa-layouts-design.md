@@ -1,6 +1,6 @@
 # Janela de mapa com layouts de zona: design
 
-Data: 2026-12-19 · Fase 5 do [design do overlay](2026-12-16-overlay-campanha-design.md) · **Status: EM ESPERA (19/12). O Bruno só aceita fontes de layouts atualizadas depois do 1.0 (11/12/2026) e não há nenhuma hoje** (ver "Fontes pesquisadas em 19/12"). Versão anterior: aguardava aprovação do Bruno (revisado por um construtor; as dúvidas dele viraram as decisões marcadas abaixo)
+Data: 2026-12-19 · Fase 5 do [design do overlay](2026-12-16-overlay-campanha-design.md) · **Status: a revisar (28/12).** O Bruno passou a aceitar imagens anteriores ao 1.0 nos Atos 1–4, com aviso de que podem divergir. Antes de planejar: escolher entre o Path of Levelling 2 e o Exile-UI (Lailloken, MIT), e atualizar as partes escritas antes das janelas `override-redirect` (regra do KWin) e do data loader.
 
 ## Fontes pesquisadas em 19/12 (nenhuma serve)
 
