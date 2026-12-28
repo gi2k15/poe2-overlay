@@ -2,7 +2,7 @@
 
 **Objetivo:** overlay para Linux (CachyOS/KDE Wayland) que guia a campanha do Path of Exile 2 1.0 com o máximo de dicas e com layouts de mapa. Ele lê o `Client.txt` e mostra o guia da zona atual.
 
-**Feito** (a janela de mapa está só no branch `feat/mapa-layouts`, ainda sem merge)**:**
+**Feito (na `main`):**
 - **Fase 1, spike:** a janela fica por cima do jogo, o clique atravessa e os atalhos globais funcionam com o jogo em foco. O resultado está em `docs/superpowers/spike-result.md`.
 - **Fase 2, núcleo local (`app/`):**
   - lê o log (parser, tail e descoberta pela Steam);
@@ -30,7 +30,7 @@
 - **Só dentro do jogo (24/12):** o overlay some no login e na seleção de personagem (`log/world.rs`). Entrar = `Generating level`; sair = cena `(null)` seguida de `(unknown)` (menu principal), nova conexão ao servidor de login, queda, jogo abrindo ou fechando. A loja do jogo também mostra `(unknown)`, mas vinda de uma cena com nome. Vale também com `only_when_game_focused = false`; o modo edição e o guia completo (F11) continuam abrindo no menu, e sem `Client.txt` o overlay aparece para mostrar o aviso.
 - **Personagem pelo log antigo (24/12):** ao abrir, `log/history.rs` lê o log inteiro e usa o último personagem que subiu de nível. Não troca um personagem já em uso, só o acrescenta à lista.
 
-**Estado atual:** código pronto e revisado. Mapa conferido em tela (28/12): abre à esquerda do overlay, a imagem carrega pelo `asset` (caminho do cache com espaço), modo edição e F10 pela bandeja e sumiço na cidade funcionam; `Alt+→` e o clique atravessando **não** foram testados em tela. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho. Outro achado do teste: com a janela transparente e o WebKit sem DMA-BUF, um repaint parcial (hover de slider/select, caret) apaga o resto da janela. `app/src/repaint.ts` força um repaint total no mesmo quadro de cada evento de ponteiro, foco ou input (camada `#repaint-layer`), e o caret do campo de fonte fica invisível.
+**Estado atual:** código pronto e revisado. Mapa conferido em tela (28/12): abre à esquerda do overlay, a imagem carrega pelo `asset` (caminho do cache com espaço), modo edição e F10 pela bandeja e sumiço na cidade funcionam; o Bruno conferiu `Alt+→` e o clique atravessando. O Bruno testou com o jogo (17/12): zona, cidade, atalhos, modo edição (F9/Esc/slider), Alt+Tab e F10 passaram. O teste achou um deadlock (o handler do atalho bloqueava a thread de eventos do X11 enquanto a thread principal esperava por ela), corrigido com uma fila de ações em `lib.rs` (`Dispatcher`). Regra: nunca bloquear dentro de um handler de atalho. Outro achado do teste: com a janela transparente e o WebKit sem DMA-BUF, um repaint parcial (hover de slider/select, caret) apaga o resto da janela. `app/src/repaint.ts` força um repaint total no mesmo quadro de cada evento de ponteiro, foco ou input (camada `#repaint-layer`), e o caret do campo de fonte fica invisível.
 
 **Rumo novo (18/12): sem API do Claude.** A API exige créditos pagos à parte do plano Pro, então o pipeline LLM foi removido (`272ebc6`). A rota (`data/route.json`) agora é escrita localmente pelo Claude Code (pesquisa na web + dados do RePoE/wiki) e o Bruno sobe pelo GitHub. O `pipeline/` ficou só determinístico: `poe2route areas` gera `data/areas.json` (RePoE, versão 1.0.0.5.2, já gerado) e `poe2route validate [--acts 1,2] [--offline]` confere a rota (schema, cobertura de áreas, recompensas da wiki, marcações, ≥2 domínios e ≥1 URL de fato, cópia literal). Notas de pesquisa: `pipeline/state/facts/act-N.json` (as URLs citadas num passo precisam estar ali). Sem workflow de geração; `ci.yml` testa pipeline e app.
 
@@ -57,11 +57,10 @@
 **Depois: Fase 6, parte 2 (distribuição)**, com design próprio: download, instalação, instruções, licença e conteúdo de terceiros.
 
 **Próximos passos:**
-- **Primeiro:** testar o mapa a partir de `.worktrees/mapa-layouts` (ou do branch `feat/mapa-layouts`); depois, merge na `main`, tag `v0.73.0` no último commit do branch e `git push --follow-tags` (decisão do Bruno em 28/12: manter o branch até testar).
 0. **Bruno testa no jogo (reiniciar o app antes):** F11 com outro app em foco (não deve abrir), F11 com o jogo (foco, repaint, F11 repetido, Alt+Tab), clique/Ctrl+clique/Shift+clique entre atos, personagem novo, progresso antigo abrindo no mesmo passo, legenda na base com poucos passos nas duas janelas.
 1. Bruno confere o Ato 1 jogando (ordem, textos, tamanho dos passos); ajustamos o formato antes dos outros atos.
 2. Enriquecer os Atos 5–6 (dicas, fim de ato, ordem) quando surgirem guias; conferir os Atos 2–6 no jogo.
-3. **Bruno testa o mapa no jogo** (design: `docs/superpowers/specs/2026-12-19-mapa-layouts-design.md`; plano: `docs/superpowers/plans/2026-12-28-mapa-layouts.md`):
+3. **Mapa no jogo: conferir o resto do roteiro** (`Alt+→` e clique atravessando já passaram) (design: `docs/superpowers/specs/2026-12-19-mapa-layouts-design.md`; plano: `docs/superpowers/plans/2026-12-28-mapa-layouts.md`):
    1. Abrir o app já numa zona do Ato 1: o mapa aparece à esquerda do overlay sem trocar de zona.
    2. Clicar em cima do mapa: o clique vai para o jogo.
    3. Trocar de zona: o mapa troca. Na cidade, some. Voltar pelo portal depois de um `Alt+→`: a imagem escolhida continua.
